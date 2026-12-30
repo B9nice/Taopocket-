@@ -1,515 +1,899 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TaoPocket — Your miner, in your pocket</title><meta name="description" content="Monitor Bittensor miners, control them from WhatsApp, and deploy testnet subnets in one click.">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TaoPocket — Your miner, in your pocket</title>
+<meta name="description" content="Monitor Bittensor miners from your phone, get WhatsApp alerts, restart with one reply, and verify TaoPocket's live testnet subnet NetUID 824.">
+<link rel="icon" href="assets/taopocket-logo.jpg">
 <style>
-:root{--navy:#13203A;--navy2:#0D1729;--navy3:#1B2F4D;--sky:#CFE2F3;--tang:#FF8A3D;--ink:#EAF2FA;--mut:#9DB4CC;--line:rgba(207,226,243,.14);--card:rgba(27,47,77,.55);--ok:#3DDC97;--bad:#FF6B6B;--r:18px}
-*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--navy2);color:var(--ink);line-height:1.55}
-a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0}.wrap{max-width:1180px;margin:auto;padding:0 20px}
-.tag{display:inline-flex;gap:6px;align-items:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tang);border:1px solid rgba(255,138,61,.4);padding:5px 10px;border-radius:99px}
-.btn{background:var(--tang);color:#1A1206;font-weight:700;padding:13px 22px;border-radius:12px;display:inline-block;transition:.2s}.btn:hover{transform:translateY(-2px)}
-.btn.ghost{background:transparent;color:var(--sky);border:1px solid var(--line)}
-/* nav */
-nav{position:sticky;top:0;z-index:50;background:rgba(13,23,41,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:26px;height:66px}.logo{font-weight:800;font-size:20px}.logo b{color:var(--tang)}
-nav .links{display:flex;gap:22px;color:var(--mut);font-size:14px;margin-left:auto}nav .links a:hover{color:#fff}
-nav .btn{padding:10px 18px}
-/* hero */
-.hero{padding:76px 0 60px;background:radial-gradient(700px 380px at 85% -5%,rgba(255,138,61,.22),transparent 60%),radial-gradient(800px 500px at 0% 0%,rgba(207,226,243,.12),transparent 55%),var(--navy)}
-.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.05;letter-spacing:-.02em;max-width:760px;margin:20px 0}
-.hero h1 em{color:var(--tang);font-style:normal}.hero p{color:var(--mut);font-size:18px;max-width:600px}
-.cta{display:flex;gap:12px;margin:30px 0 14px;flex-wrap:wrap}.note{font-size:13px;color:var(--mut)}
-.stats{display:flex;gap:34px;margin-top:38px;flex-wrap:wrap}.stats b{font-size:26px;display:block}.stats span{color:var(--mut);font-size:13px}
-/* preview */
-.preview{margin:54px auto 0;background:var(--navy3);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 40px 80px rgba(0,0,0,.45)}
-.preview .bar{display:flex;gap:7px;margin-bottom:14px}.preview .bar i{width:11px;height:11px;border-radius:50%;background:#33507a}.preview .bar i:first-child{background:var(--tang)}
-.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.pcard small{color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-size:11px}.pcard b{font-size:24px;display:block;margin-top:4px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px}.dot.off{background:var(--bad)}
-/* sections */
-section{padding:76px 0}h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.02em;margin:14px 0 10px}.sub{color:var(--mut);max-width:640px}
-.light{background:var(--sky);color:var(--navy)}.light .sub{color:#3D5878}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
-.card{background:#fff;border-radius:var(--r);padding:26px;box-shadow:0 10px 30px rgba(19,32,58,.08)}
-.card .ic{width:46px;height:46px;border-radius:13px;background:var(--navy);color:var(--tang);display:grid;place-items:center;font-size:22px;margin-bottom:16px}
-.card p{color:#3D5878;font-size:15px;margin-top:6px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
-ul.tick{list-style:none;margin-top:20px;display:grid;gap:12px;color:var(--mut)}ul.tick li:before{content:"✓ ";color:var(--tang);font-weight:800}
-/* phone */
-.phone{max-width:360px;margin:auto;background:#0B141A;border-radius:34px;padding:14px;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.5)}
-.phone .head{background:#1F2C34;border-radius:20px 20px 0 0;padding:12px 16px;font-weight:700}
-.chat{background:#0B141A;padding:16px 10px;min-height:300px;display:flex;flex-direction:column;gap:9px}
-.msg{max-width:84%;padding:10px 13px;border-radius:13px;font-size:14px;background:#1F2C34;align-self:flex-start;white-space:pre-line}
-.msg.me{background:#005C4B;align-self:flex-end}.msg.alert{border:1px solid rgba(255,107,107,.5)}
-.chatbar{display:flex;gap:8px}.chatbar input{flex:1;background:#1F2C34;border:1px solid var(--line);border-radius:99px;padding:12px 16px;color:#fff}
-.chatbar button{background:var(--tang);border-radius:99px;padding:0 18px;font-weight:800;color:#1A1206}
-.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:center}
-.quick button{background:var(--navy3);color:var(--sky);border:1px solid var(--line);padding:9px 14px;border-radius:99px;font-size:13px}
-/* deployer */
-.deploy{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;margin-top:36px}
-.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
-.tpl{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;color:var(--ink)}
-.tpl.sel{border-color:var(--tang);box-shadow:0 0 0 1px var(--tang)}.tpl small{color:var(--mut);display:block;margin-top:4px}
-.deploy input[type=text]{width:100%;background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:14px;color:#fff;margin-bottom:14px}
-.step{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--mut);font-size:15px}
-.step .st{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
-.step.done{color:var(--ink)}.step.done .st{background:var(--ok);color:#06281A;border-color:var(--ok);font-weight:800}
-.result{display:none;margin-top:18px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4);border-radius:14px;padding:18px}
-footer{border-top:1px solid var(--line);padding:44px 0;color:var(--mut);font-size:14px}
-footer .wrap{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
-/* ===== dashboard ===== */
-#app{display:none;min-height:100vh;background:var(--navy2)}
-.shell{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
-.side{background:var(--navy);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.side .logo{padding:4px 10px 18px}
-.snav{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;color:var(--mut);padding:11px 12px;border-radius:11px;font-size:15px}
-.snav:hover{color:#fff;background:var(--navy3)}.snav.on{background:var(--tang);color:#1A1206;font-weight:700}
-.snav .bdg{margin-left:auto;background:var(--bad);color:#fff;font-size:11px;border-radius:99px;padding:1px 8px}
-.side .foot{margin-top:auto;color:var(--mut);font-size:12px;padding:10px}
-main{padding:28px;max-width:1060px;width:100%;margin:auto}
-.topbar{display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap}
-.topbar h2{margin:0;font-size:28px}.topbar .sp{flex:1}
-.panel{display:none}.panel.on{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.kpi small{color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-size:11px}.kpi b{font-size:29px;display:block;margin:5px 0 2px}
-.kpi span{font-size:13px;color:var(--mut)}.up{color:var(--ok)!important}.down{color:var(--bad)!important}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
-.box h3{margin-bottom:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--mut);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.09em;padding:9px 8px;border-bottom:1px solid var(--line)}
-td{padding:12px 8px;border-bottom:1px solid var(--line)}
-.pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}.pill.ok{background:rgba(61,220,151,.15);color:var(--ok)}
-.pill.bad{background:rgba(255,107,107,.15);color:var(--bad)}.pill.warn{background:rgba(255,138,61,.18);color:var(--tang)}
-.pill.sky{background:rgba(207,226,243,.14);color:var(--sky)}
-canvas{width:100%;height:190px}
-.note-item{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
-.note-item small{color:var(--mut)}.note-item button{margin-left:auto;background:none;color:var(--tang);font-weight:700;flex:none}
-.setrow{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
-.setrow p{color:var(--mut);font-size:14px}.setrow .sp{flex:1}
-.tgl{width:52px;height:29px;border-radius:99px;background:#33507a;position:relative;flex:none;transition:.2s}
-.tgl:after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.2s}
-.tgl.on{background:var(--tang)}.tgl.on:after{left:26px}
-.mnav{display:none}
-@media(max-width:860px){
- nav .links{display:none}.cards,.split,.grid2{grid-template-columns:1fr}.pgrid,.kpis{grid-template-columns:1fr 1fr}
- .tpls{grid-template-columns:1fr 1fr}section{padding:52px 0}.hero{padding:48px 0 40px}
- .shell{grid-template-columns:1fr}.side{display:none}main{padding:18px 16px 96px}
- .mnav{display:flex;position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;max-height:72px;align-items:center;gap:4px;z-index:60;background:rgba(19,32,58,.97);border-top:1px solid var(--line);border-bottom:0;overflow-x:auto;overflow-y:hidden;padding:8px;scrollbar-width:none}
- .mnav::-webkit-scrollbar{display:none}
- .mnav button{flex:0 0 auto;height:auto;align-self:center;background:none;color:var(--mut);padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.2;white-space:nowrap}
- .mnav button.on{background:var(--tang);color:#1A1206;font-weight:700}
- table{font-size:13px}.hideM{display:none}
+/* TaoPocket design system — Navy #13203A dominant · Sky #CFE2F3 · Tangerine #FF8A3D accent */
+:root{
+ --navy:#13203A;--navy-deep:#0A1424;--navy-2:#0E1B30;--navy-3:#1A2C49;--navy-4:#22365A;
+ --sky:#CFE2F3;--sky-dim:rgba(207,226,243,.72);--sky-faint:rgba(207,226,243,.5);
+ --tang:#FF8A3D;--tang-2:#FFAB61;--ink:#F5F8FD;--mut:#A9BED6;
+ --line:rgba(207,226,243,.14);--line-2:rgba(207,226,243,.24);
+ --surface:rgba(207,226,243,.045);--surface-2:rgba(207,226,243,.08);
+ --ok:#34D399;--warn:#FFB35C;--bad:#FF7A7A;
+ --r:16px;--r-sm:11px;
+ --shadow:0 24px 60px rgba(2,8,20,.5);--shadow-sm:0 10px 30px rgba(2,8,20,.35);
+ --font:Inter,Geist,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
-.demo-banner{background:var(--tang);color:#13203A;padding:14px 18px;border-radius:14px;font-weight:800;line-height:1.45;margin:18px 0}.demo-banner small{display:block;font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:
+ radial-gradient(900px 520px at 92% -6%,rgba(255,138,61,.13),transparent 60%),
+ radial-gradient(820px 560px at -10% 12%,rgba(207,226,243,.10),transparent 55%),
+ linear-gradient(180deg,#101F38 0%,var(--navy) 34%,var(--navy-deep) 100%);
+ background-attachment:fixed;color:var(--ink);line-height:1.55;font-size:15px;overflow-x:hidden}
+::selection{background:var(--tang);color:var(--navy)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--tang);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;width:100%}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.ic.sm{width:14px;height:14px}svg.ic.lg{width:22px;height:22px}
 
-/* Screenshot proportion: Navy dominant / Sky light / Tangerine accent+CTA only */
-:root{--ink:#CFE2F3;--mut:rgba(207,226,243,.72);--card:rgba(207,226,243,.07);--line:rgba(207,226,243,.16);--ok:#CFE2F3;--bad:#FF8A3D}
-body,#app,main,footer,section,.light{background:var(--navy);color:var(--sky)}
-nav{background:rgba(19,32,58,.94)}
-.hero{background:radial-gradient(760px 460px at 88% 0%,rgba(207,226,243,.14),transparent 58%),var(--navy);color:var(--sky)}
-.hero p,.sub,.light .sub,.note,.stats span{color:var(--mut)}
-.tag{color:var(--sky);border-color:rgba(207,226,243,.35);background:rgba(207,226,243,.06)}
-.btn{background:var(--tang);color:#13203A}
-.btn.ghost{background:transparent;color:var(--sky);border-color:rgba(207,226,243,.35)}
-.demo-banner{background:var(--sky);color:var(--navy);border-left:6px solid var(--tang)}
-.preview{background:rgba(207,226,243,.06)}
-.preview .bar i,.preview .bar i:first-child{background:rgba(207,226,243,.45)}
-.pcard,.kpi,.box,.deploy{background:var(--card);color:var(--sky)}
-.pcard b,.kpi b,.stats b,h1,h2,h3{color:var(--sky)}
-.card{background:var(--sky);color:var(--navy)}
-.card p{color:rgba(19,32,58,.72)}
-.card .ic{background:var(--navy);color:var(--sky)}
-ul.tick li:before{color:var(--sky)}
-.phone{background:var(--navy);border-color:rgba(207,226,243,.25)}
-.phone .head{background:rgba(207,226,243,.10);color:var(--sky)}
-.chat{background:var(--navy)}
-.msg{background:rgba(207,226,243,.12);color:var(--sky)}
-.msg.me{background:var(--sky);color:var(--navy)}
-.msg.alert{border-color:var(--tang)}
-.chatbar input{background:rgba(207,226,243,.10);color:var(--sky)}
-.chatbar button{background:var(--tang);color:var(--navy)}
-.quick button{background:transparent;color:var(--sky);border-color:rgba(207,226,243,.35)}
-.tpl{background:rgba(207,226,243,.05);color:var(--sky)}
-.tpl.sel{background:var(--sky);color:var(--navy);border-color:var(--sky);box-shadow:none}
-.tpl.sel small{color:rgba(19,32,58,.7)}
-.deploy input[type=text]{background:rgba(207,226,243,.07);color:var(--sky)}
-.step.done{color:var(--sky)}.step.done .st{background:var(--sky);color:var(--navy);border-color:var(--sky)}
-.result{background:rgba(207,226,243,.10);border-color:rgba(207,226,243,.35);color:var(--sky)}
-.result a,.side .foot a{color:var(--sky)!important}
-footer b{color:var(--sky)!important}
-.side{background:var(--navy)}
-.snav:hover{color:var(--sky);background:rgba(207,226,243,.09)}
-.snav.on,.mnav button.on{background:var(--sky);color:var(--navy)}
-.snav .bdg{background:var(--tang);color:var(--navy)}
-.pill.ok,.pill.sky{background:rgba(207,226,243,.14);color:var(--sky)}
-.pill.bad{background:rgba(255,138,61,.16);color:var(--tang)}
-.pill.warn{background:rgba(207,226,243,.14);color:var(--sky)}
-.note-item button{color:var(--sky)}
-.tgl{background:rgba(207,226,243,.25)}.tgl:after{background:var(--sky)}
-.tgl.on{background:var(--sky)}.tgl.on:after{background:var(--navy)}
-.dot{background:var(--sky)}.dot.off{background:var(--tang)}
-.up{color:var(--sky)!important}.down{color:var(--tang)!important}
+/* ---------- buttons / chips ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:14px;
+ padding:11px 19px;border-radius:12px;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.primary{background:linear-gradient(180deg,var(--tang-2),var(--tang));color:#221103;
+ box-shadow:0 10px 26px rgba(255,138,61,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 14px 32px rgba(255,138,61,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.secondary{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2)}
+.btn.secondary:hover{border-color:rgba(207,226,243,.45);background:rgba(207,226,243,.12)}
+.btn.tertiary{color:var(--sky);padding:11px 12px}
+.btn.tertiary:hover{color:#fff}
+.btn.danger{background:rgba(255,122,122,.12);color:var(--bad);border:1px solid rgba(255,122,122,.4)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn .spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(19,32,58,.35);border-top-color:#221103;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+ color:var(--tang-2);border:1px solid rgba(255,138,61,.4);background:rgba(255,138,61,.08);padding:5px 11px;border-radius:99px}
+.tag.sky{color:var(--sky);border-color:var(--line-2);background:var(--surface)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.pill.bad{background:rgba(255,122,122,.13);color:var(--bad);border:1px solid rgba(255,122,122,.4)}
+.pill.warn{background:rgba(255,138,61,.14);color:var(--tang-2);border:1px solid rgba(255,138,61,.42)}
+.pill.sky{background:var(--surface-2);color:var(--sky);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;flex:none;box-shadow:0 0 0 4px rgba(52,211,153,.16)}
+.dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(255,122,122,.16)}
+.dot.pulse{animation:pulse 1.9s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(52,211,153,.04)}}
 
-/* Vibrancy pass: same Navy/Sky/Tangerine, brighter contrast + depth */
-:root{--ink:#FFFFFF;--mut:rgba(207,226,243,.88);--line:rgba(207,226,243,.30);--card:linear-gradient(145deg,rgba(207,226,243,.14),rgba(207,226,243,.05));--ok:#FF8A3D}
-body,#app,main{background:radial-gradient(820px 460px at 92% -4%,rgba(255,138,61,.20),transparent 58%),radial-gradient(760px 520px at -8% 18%,rgba(207,226,243,.16),transparent 55%),linear-gradient(180deg,#16294A 0%,#13203A 42%,#0D1729 100%);background-attachment:fixed;color:#fff}
-section,footer,.light{background:transparent;color:#fff}
-h1,h2,h3,.logo,.topbar h2{color:#fff}
-.hero{background:radial-gradient(760px 460px at 88% 0%,rgba(255,138,61,.24),transparent 58%),radial-gradient(700px 500px at 0% 0%,rgba(207,226,243,.18),transparent 55%),transparent}
-.hero p,.sub,.note,.stats span{color:var(--mut)}
-.tag{color:var(--tang);border-color:rgba(255,138,61,.65);background:rgba(255,138,61,.12);font-weight:800}
-.btn{box-shadow:0 10px 28px rgba(255,138,61,.38),inset 0 1px 0 rgba(255,255,255,.45)}
-.btn.ghost{color:#fff;border-color:rgba(207,226,243,.55);background:rgba(207,226,243,.08)}
-.stats b{color:var(--tang);text-shadow:0 0 22px rgba(255,138,61,.45)}
-.preview,.pcard,.kpi,.box,.deploy{background:linear-gradient(145deg,rgba(207,226,243,.16),rgba(207,226,243,.055));border:1px solid rgba(207,226,243,.32);box-shadow:0 22px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.18);color:#fff}
-.preview{border-color:rgba(255,138,61,.38)}
-.pcard small,.kpi small{color:rgba(207,226,243,.92);font-weight:700}
-.pcard b,.kpi b{color:#fff;text-shadow:0 2px 18px rgba(207,226,243,.28)}
-#pvScore,#pvUp,#kScore,#kUp,#rEarn{color:var(--tang);text-shadow:0 0 24px rgba(255,138,61,.55)}
-#pvRisk,#kRisk{color:var(--sky)}
-.kpi{position:relative;overflow:hidden}
-.kpi:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--tang),rgba(207,226,243,.9))}
-.kpis .kpi:nth-child(even):before{background:linear-gradient(90deg,var(--sky),var(--tang))}
-.kpi span{color:var(--mut)} .up{color:var(--tang)!important;font-weight:800}
-.dot{background:var(--tang);box-shadow:0 0 0 5px rgba(255,138,61,.18),0 0 18px rgba(255,138,61,.9);animation:pulse 1.8s infinite}
-.dot.off{background:var(--tang);animation:none}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,138,61,.05),0 0 24px rgba(255,138,61,1)}}
-.box h3{color:#fff}
-.pill.sky,.pill.ok{background:var(--tang);color:var(--navy);box-shadow:0 6px 18px rgba(255,138,61,.35)}
-.pill.warn{background:rgba(255,138,61,.22);color:var(--tang);border:1px solid rgba(255,138,61,.55)}
-.card{background:linear-gradient(160deg,#FFFFFF,var(--sky));box-shadow:0 24px 48px rgba(0,0,0,.30),inset 0 1px 0 #fff}
-.card .ic{background:var(--navy);color:var(--tang);box-shadow:0 10px 24px rgba(19,32,58,.35)}
-ul.tick li:before{color:var(--tang)}
-.phone{border-color:rgba(255,138,61,.45);box-shadow:0 32px 70px rgba(0,0,0,.55),0 0 42px rgba(255,138,61,.16)}
-.msg{background:rgba(207,226,243,.18);color:#fff}.msg.me{background:var(--tang);color:var(--navy);font-weight:650}
-.quick button{color:#fff;border-color:rgba(207,226,243,.45);background:rgba(207,226,243,.09)}
-.quick button:hover{border-color:var(--tang);color:var(--tang)}
-.tpl{background:rgba(207,226,243,.09);color:#fff;border-color:rgba(207,226,243,.30)}
-.tpl.sel{background:rgba(255,138,61,.16);color:#fff;border-color:var(--tang);box-shadow:0 0 0 1px var(--tang),0 14px 32px rgba(255,138,61,.22)}
-.tpl.sel small{color:var(--mut)}
-.step.done .st{background:var(--tang);color:var(--navy);border-color:var(--tang)}
-.result{background:rgba(255,138,61,.13);border-color:rgba(255,138,61,.55);color:#fff}
-.result a,.side .foot a{color:var(--tang)!important}
-.snav{color:rgba(207,226,243,.88)} .snav:hover{color:#fff;background:rgba(207,226,243,.13)}
-.snav.on,.mnav button.on{background:var(--tang);color:var(--navy);font-weight:800;box-shadow:0 10px 26px rgba(255,138,61,.38)}
-.mnav{background:rgba(13,23,41,.97);border-top:1px solid rgba(255,138,61,.45);box-shadow:0 -16px 38px rgba(0,0,0,.42)}
-.mnav button{color:rgba(207,226,243,.92)}
-.tgl.on{background:var(--tang)} .tgl.on:after{background:#fff}
-.demo-banner{box-shadow:0 18px 40px rgba(0,0,0,.30),0 0 34px rgba(255,138,61,.18)}
-canvas{filter:drop-shadow(0 8px 18px rgba(255,138,61,.22))}
-th{color:rgba(207,226,243,.92)} td{color:#fff}
+/* ---------- nav ---------- */
+nav.site{position:sticky;top:0;z-index:70;background:rgba(13,25,44,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav.site .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;color:#fff}
+.logo img{width:34px;height:34px;border-radius:10px;object-fit:cover;border:1px solid var(--line-2)}
+.logo b{color:var(--tang);font-weight:800}
+nav.site .links{display:flex;gap:24px;margin-left:auto;font-size:14px;color:var(--mut)}
+nav.site .links a{padding:6px 2px;transition:color .15s}nav.site .links a:hover{color:#fff}
+nav.site .btn{padding:9px 16px}
 
-/* ===== Proof redesign 2026-12-30: tidy, mobile-first, Navy/Sky/Tangerine ===== */
-body{font-size:15px}
-.wrap{padding:0 16px}
-nav .wrap{height:58px;gap:14px}
-.logo{display:inline-flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.01em}
-.logo img{width:34px;height:34px;border-radius:10px;object-fit:cover;flex:none;border:1px solid rgba(207,226,243,.35)}
-nav .btn{padding:9px 14px;font-size:13px;border-radius:10px;white-space:nowrap}
-.hero{padding:44px 0 36px}
-.hero h1{font-size:clamp(32px,8vw,54px);margin:14px 0 10px}
-.hero p{font-size:15.5px}
-section{padding:48px 0}
-h2{font-size:clamp(24px,5.4vw,36px);margin:10px 0 8px}
-.sub{font-size:14.5px}
-.tag{font-size:10px;padding:4px 9px}
-.btn{padding:11px 18px;border-radius:11px;font-size:14px}
-.stats{gap:20px;margin-top:26px}.stats b{font-size:20px}.stats span{font-size:12px}
-.preview{margin-top:34px;padding:14px;border-radius:18px}
-.pcard{padding:13px;border-radius:12px}.pcard b{font-size:19px}
-.cards{gap:12px;margin-top:26px}.card{padding:20px;border-radius:16px}
-.card h3{font-size:16px;color:var(--navy)}.card p{font-size:13.5px}
-.card .ic{width:38px;height:38px;border-radius:11px;font-size:18px;margin-bottom:12px}
-.demo-banner{font-size:14px;padding:13px 15px;border-radius:13px}
-.demo-banner small{font-size:12.5px;margin-top:4px}
-.kpi{padding:15px;border-radius:14px}.kpi b{font-size:22px}
-.box{padding:17px;border-radius:14px}.box h3{font-size:15.5px}
-.topbar h2{font-size:22px}
-main{padding:22px}
-/* live proof card */
-.proof{margin-top:22px;border:1px solid rgba(255,138,61,.5);border-radius:20px;padding:20px;
- background:linear-gradient(150deg,rgba(255,138,61,.14),rgba(207,226,243,.07) 45%,rgba(207,226,243,.03));
- box-shadow:0 24px 54px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16)}
-.proof-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.proof-head img{width:46px;height:46px;border-radius:13px;object-fit:cover;border:1px solid rgba(207,226,243,.4)}
-.proof-head h3{font-size:20px;margin:0}
-.proof-head small{color:var(--mut);display:block;font-size:12px;margin-top:2px}
-.live-badge{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:rgba(255,138,61,.16);
- border:1px solid rgba(255,138,61,.6);color:var(--tang);font-weight:800;font-size:11px;letter-spacing:.08em;
- padding:6px 11px;border-radius:99px;text-transform:uppercase}
-.live-dot{width:8px;height:8px;border-radius:50%;background:var(--tang);box-shadow:0 0 0 4px rgba(255,138,61,.18);animation:pulse 1.8s infinite}
-.live-badge.err{color:var(--sky);border-color:rgba(207,226,243,.5);background:rgba(207,226,243,.1)}
-.live-badge.err .live-dot{background:var(--sky);animation:none;box-shadow:none}
-.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.proof-cell{background:rgba(13,23,41,.45);border:1px solid rgba(207,226,243,.18);border-radius:13px;padding:12px}
-.proof-cell small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
-.proof-cell b{display:block;font-size:17px;margin-top:3px;color:#fff;word-break:break-word}
+/* ---------- hero ---------- */
+.hero{padding:72px 0 64px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px);line-height:1.04;letter-spacing:-.03em;font-weight:800;color:#fff;margin:20px 0 16px}
+.hero h1 em{font-style:normal;background:linear-gradient(92deg,var(--tang),var(--tang-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{color:var(--mut);font-size:17px;line-height:1.65;max-width:540px}
+.cta{display:flex;gap:12px;margin:30px 0 14px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--sky-faint)}
+.hero-proof{display:flex;gap:26px;margin-top:36px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px}
+.hero-proof div b{display:block;font-size:19px;color:#fff;letter-spacing:-.01em}
+.hero-proof div b .accent{color:var(--tang)}
+.hero-proof span{font-size:12px;color:var(--mut)}
+.status-strip{margin-top:26px;display:flex;gap:9px;flex-wrap:wrap}
+.status-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sky);
+ background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 13px}
+.status-chip b{color:#fff;font-weight:650}
+
+/* dashboard visual */
+.preview{background:linear-gradient(160deg,rgba(207,226,243,.09),rgba(207,226,243,.03));
+ border:1px solid var(--line-2);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.preview-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(10,20,36,.5)}
+.preview-bar i{width:10px;height:10px;border-radius:50%;background:var(--navy-4)}
+.preview-bar i:first-child{background:var(--tang)}
+.preview-bar span{margin-left:8px;font-size:12px;color:var(--mut);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-body{display:grid;grid-template-columns:118px 1fr;min-height:340px}
+.preview-side{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:3px;background:rgba(10,20,36,.35)}
+.preview-side .ps{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding:7px 9px;border-radius:8px}
+.preview-side .ps.on{background:rgba(255,138,61,.14);color:var(--tang-2);font-weight:650}
+.preview-side svg{width:14px;height:14px}
+.preview-main{padding:18px;min-width:0}
+.preview-main h4{font-size:14px;color:#fff;display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:rgba(10,20,36,.45);border:1px solid var(--line);border-radius:13px;padding:13px 14px;min-width:0}
+.pcard small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:650}
+.pcard b{display:flex;align-items:center;gap:8px;font-size:19px;color:#fff;margin-top:4px;letter-spacing:-.01em}
+.pcard span.sub{font-size:11.5px;color:var(--mut)}
+.chart-wrap{position:relative;margin-top:12px;background:rgba(10,20,36,.45);border:1px solid var(--line);border-radius:13px;padding:12px 12px 6px}
+.chart-wrap small{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:650}
+canvas.chart{width:100%;height:150px;display:block;touch-action:pan-y}
+.chart-tip{position:absolute;pointer-events:none;background:#0B1728;border:1px solid var(--line-2);border-radius:9px;
+ padding:6px 10px;font-size:12px;color:#fff;opacity:0;transition:opacity .12s;transform:translate(-50%,-130%);white-space:nowrap;z-index:5;box-shadow:var(--shadow-sm)}
+.chart-tip.show{opacity:1}
+
+/* ---------- sections ---------- */
+section.block{padding:84px 0}
+section.block.alt{background:linear-gradient(180deg,transparent,rgba(207,226,243,.035),transparent)}
+h2.title{font-size:clamp(28px,4vw,40px);letter-spacing:-.025em;line-height:1.12;color:#fff;margin:16px 0 12px;font-weight:780}
+.sub{color:var(--mut);font-size:15.5px;max-width:660px;line-height:1.65}
+.section-head{max-width:720px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:42px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;
+ transition:transform .2s,border-color .2s,background .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--line-2);background:var(--surface-2)}
+.card .ic-wrap{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:17px;
+ background:rgba(255,138,61,.12);color:var(--tang);border:1px solid rgba(255,138,61,.3)}
+.card .ic-wrap.sky{background:var(--surface-2);color:var(--sky);border-color:var(--line)}
+.card h3{font-size:16.5px;color:#fff;letter-spacing:-.01em}
+.card p{color:var(--mut);font-size:14px;margin-top:7px;line-height:1.62}
+.card .card-foot{margin-top:16px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+ul.tick{list-style:none;margin-top:24px;display:grid;gap:13px}
+ul.tick li{display:flex;gap:11px;color:var(--mut);font-size:14.5px;line-height:1.55}
+ul.tick li svg{color:var(--tang);margin-top:2px}
+ul.tick li b{color:#fff;font-weight:650}
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:42px}
+.step-card{position:relative;padding:28px 24px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.step-card .num{font-family:var(--mono);font-size:12px;color:var(--tang);font-weight:700;letter-spacing:.1em}
+.step-card h3{color:#fff;font-size:16.5px;margin:12px 0 7px}
+.step-card p{color:var(--mut);font-size:14px;line-height:1.62}
+.honesty{margin-top:22px;display:flex;gap:13px;align-items:flex-start;background:rgba(255,138,61,.07);
+ border:1px solid rgba(255,138,61,.32);border-radius:var(--r);padding:17px 19px;font-size:14px;color:var(--sky);line-height:1.6}
+.honesty svg{color:var(--tang);margin-top:2px}.honesty b{color:#fff}
+
+/* phone / chat */
+.phone{max-width:372px;margin:0 auto;background:#0A1424;border:1px solid var(--line-2);border-radius:34px;
+ padding:12px;box-shadow:var(--shadow)}
+.phone-head{display:flex;align-items:center;gap:11px;padding:10px 12px 13px;border-bottom:1px solid var(--line)}
+.phone-head img{width:36px;height:36px;border-radius:11px;object-fit:cover}
+.phone-head b{color:#fff;font-size:14.5px;display:block;line-height:1.25}
+.phone-head small{color:var(--mut);font-size:11.5px;display:flex;align-items:center;gap:6px}
+.chat{padding:16px 6px;min-height:292px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:86%;padding:10px 13px;border-radius:15px;border-bottom-left-radius:5px;font-size:13.5px;line-height:1.55;
+ background:var(--navy-3);color:var(--ink);align-self:flex-start;white-space:pre-line;overflow-wrap:anywhere}
+.msg.me{background:linear-gradient(180deg,var(--tang-2),var(--tang));color:#221103;font-weight:600;
+ align-self:flex-end;border-radius:15px;border-bottom-right-radius:5px}
+.msg.alert{border:1px solid rgba(255,122,122,.5);background:rgba(255,122,122,.08)}
+.chatbar{display:flex;gap:8px;padding:4px 2px 2px}
+.chatbar input{flex:1;min-width:0;background:var(--navy-3);border:1px solid var(--line);border-radius:99px;
+ padding:12px 16px;color:#fff;font:inherit;font-size:14px}
+.chatbar input::placeholder{color:var(--sky-faint)}
+.chatbar button{background:var(--tang);color:#221103;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.quick button{background:var(--surface);color:var(--sky);border:1px solid var(--line-2);padding:9px 14px;
+ border-radius:99px;font-size:13px;font-weight:600;display:inline-flex;gap:7px;align-items:center;transition:.15s}
+.quick button:hover{border-color:rgba(255,138,61,.55);color:#fff}
+
+/* live proof */
+.proof{margin-top:36px;border:1px solid rgba(255,138,61,.42);border-radius:20px;padding:26px;
+ background:linear-gradient(150deg,rgba(255,138,61,.10),rgba(207,226,243,.05) 46%,rgba(207,226,243,.02));
+ box-shadow:var(--shadow-sm)}
+.proof-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.proof-head img{width:48px;height:48px;border-radius:14px;object-fit:cover;border:1px solid var(--line-2)}
+.proof-head h3{font-size:20px;color:#fff;letter-spacing:-.015em}
+.proof-head small{color:var(--mut);display:block;font-size:12.5px;margin-top:2px;max-width:520px}
+.live-badge{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:rgba(52,211,153,.12);
+ border:1px solid rgba(52,211,153,.45);color:var(--ok);font-weight:750;font-size:11px;letter-spacing:.08em;
+ padding:7px 12px;border-radius:99px;text-transform:uppercase}
+.live-badge.err{color:var(--warn);border-color:rgba(255,179,92,.5);background:rgba(255,179,92,.1)}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:20px}
+.proof-cell{background:rgba(10,20,36,.5);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}
+.proof-cell small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:650}
+.proof-cell b{display:block;font-size:19px;margin-top:4px;color:#fff;overflow-wrap:anywhere;letter-spacing:-.01em}
 .proof-cell span{font-size:11.5px;color:var(--mut)}
-.proof-rows{margin-top:14px;display:grid;gap:0}
-.proof-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid rgba(207,226,243,.14);font-size:13px;min-width:0}
-.proof-row small{color:var(--mut);flex:0 0 118px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
-.proof-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--sky);
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.proof-row a{color:var(--sky);text-decoration:underline;text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.copy-btn{margin-left:auto;flex:none;background:rgba(207,226,243,.1);border:1px solid rgba(207,226,243,.35);
- color:var(--sky);font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:99px}
-.copy-btn:active{background:var(--tang);color:var(--navy)}
-.proof-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mut)}
-.refresh-btn{background:transparent;border:1px solid rgba(255,138,61,.6);color:var(--tang);font-weight:800;
- font-size:12px;padding:7px 13px;border-radius:99px}
+.proof-rows{margin-top:10px}
+.proof-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);font-size:13px;min-width:0}
+.proof-row small{color:var(--mut);flex:0 0 124px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:650}
+.proof-row code{font-family:var(--mono);font-size:12.5px;color:var(--sky);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.proof-row a{color:var(--sky);text-decoration:underline;text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.copy-btn{margin-left:auto;flex:none;background:var(--surface-2);border:1px solid var(--line-2);color:var(--sky);
+ font-size:11.5px;font-weight:650;padding:6px 12px;border-radius:99px;transition:.15s}
+.copy-btn:hover{border-color:rgba(255,138,61,.55);color:#fff}
+.proof-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:12.5px;color:var(--mut)}
 .block-tick{transition:color .3s}.block-tick.flash{color:var(--tang)}
-/* deployer simulation, secondary + tidy */
-.deploy{padding:20px;border-radius:20px;margin-top:16px}
-.deploy h3{font-size:17px}
-.tpls{gap:10px;margin:16px 0}
-.tpl{padding:14px;border-radius:14px;position:relative}
-.tpl .tic{display:block;font-size:19px;margin-bottom:7px;color:var(--tang)}
-.tpl b{font-size:14.5px}.tpl small{font-size:12px}
-.tpl.sel:before{content:"✓";position:absolute;top:9px;right:11px;width:19px;height:19px;border-radius:50%;
+.skeleton{position:relative;overflow:hidden;color:transparent!important}
+.skeleton:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(207,226,243,.14),transparent);animation:shimmer 1.3s infinite}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* deployer */
+.deploy{margin-top:20px;border:1px dashed var(--line-2);border-radius:20px;padding:26px;background:rgba(10,20,36,.35)}
+.deploy h3{font-size:18px;color:#fff}
+.deploy .deploy-sub{color:var(--mut);font-size:14px;margin-top:6px;max-width:640px;line-height:1.62}
+.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:20px 0 14px}
+.tpl{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px;
+ text-align:left;color:var(--ink);transition:.16s}
+.tpl:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.tpl.sel{border-color:var(--tang);background:rgba(255,138,61,.09);box-shadow:0 0 0 1px var(--tang)}
+.tpl .tic{color:var(--tang);display:block;margin-bottom:10px}
+.tpl b{font-size:14.5px;color:#fff}.tpl small{color:var(--mut);display:block;margin-top:3px;font-size:12px;line-height:1.45}
+.tpl.sel:before{content:"✓";position:absolute;top:10px;right:10px;width:19px;height:19px;border-radius:50%;
  background:var(--tang);color:var(--navy);font-size:11px;font-weight:900;display:grid;place-items:center}
-.deploy input[type=text]{padding:12px 13px;border-radius:11px;font-size:14px;margin-bottom:11px}
-.deploy .btn{width:100%;text-align:center}
-.step{padding:9px 0;font-size:13.5px;gap:10px}
-.step .st{width:21px;height:21px;font-size:11px}
-.result{font-size:13.5px;padding:14px;border-radius:13px}
-.sim-note{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.07em;
- text-transform:uppercase;color:var(--sky);border:1px dashed rgba(207,226,243,.45);padding:4px 9px;border-radius:99px;margin-bottom:10px}
-@media(max-width:860px){
- .proof-grid{grid-template-columns:1fr 1fr}
- .proof{padding:16px;border-radius:17px}
- .proof-row small{flex-basis:96px}
- .live-badge{margin-left:0}
- .hero{padding:36px 0 30px}
- main{padding:16px 14px 92px}
- .kpis{gap:10px}.kpi b{font-size:19px}
+.field label{display:block;font-size:12.5px;font-weight:650;color:var(--sky);margin-bottom:7px}
+.field input[type=text]{width:100%;background:rgba(10,20,36,.55);border:1px solid var(--line-2);border-radius:12px;
+ padding:13px 15px;color:#fff;font:inherit;font-size:14.5px;transition:border-color .15s}
+.field input[type=text]:focus{border-color:var(--tang);outline:none;box-shadow:0 0 0 3px rgba(255,138,61,.18)}
+.field .hint{font-size:12px;color:var(--mut);margin-top:6px}
+.field .hint.err{color:var(--bad)}
+.deploy-actions{margin-top:16px;display:flex;gap:11px;flex-wrap:wrap;align-items:center}
+.flow-steps{margin-top:20px;display:grid;gap:0}
+.flow-step{display:flex;gap:13px;padding:11px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px;align-items:center}
+.flow-step .st{width:25px;height:25px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;
+ font-size:11.5px;flex:none;font-family:var(--mono)}
+.flow-step.running{color:#fff}.flow-step.running .st{border-color:var(--tang);color:var(--tang)}
+.flow-step.running .st i{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,138,61,.3);border-top-color:var(--tang);animation:rot .7s linear infinite}
+.flow-step.done{color:var(--sky)}.flow-step.done .st{background:var(--ok);color:#06281A;border-color:var(--ok);font-weight:800}
+.result{display:none;margin-top:18px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.38);
+ border-radius:14px;padding:18px;font-size:14px;line-height:1.65;color:var(--sky)}
+.result b{color:#fff}.result a{color:var(--tang-2);font-weight:700}
+
+.final-cta{text-align:center;padding:84px 0}
+.final-cta h2{font-size:clamp(30px,4.6vw,46px);letter-spacing:-.03em;color:#fff;line-height:1.1}
+.final-cta p{color:var(--mut);margin:16px auto 30px;max-width:560px;font-size:16px}
+footer.site{border-top:1px solid var(--line);padding:52px 0 40px;color:var(--mut);font-size:13.5px;background:rgba(10,20,36,.45)}
+footer.site .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
+footer.site b.h{color:#fff;display:block;margin-bottom:13px;font-size:13px;letter-spacing:.04em}
+footer.site a{display:block;padding:4px 0}footer.site a:hover{color:#fff}
+footer.site .fine{margin-top:38px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:12.5px;color:var(--sky-faint)}
+</style>
+</head><body>
+<style>
+/* ================= dashboard ================= */
+#app{display:none;min-height:100dvh}
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100dvh}
+.side{background:rgba(10,20,36,.72);backdrop-filter:blur(14px);border-right:1px solid var(--line);
+ padding:22px 14px;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.side .logo{padding:2px 10px 20px}
+.side .nav-label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky-faint);font-weight:700;padding:14px 12px 6px}
+.snav{display:flex;gap:11px;align-items:center;width:100%;text-align:left;color:var(--mut);
+ padding:10px 12px;border-radius:11px;font-size:14px;font-weight:550;transition:.15s}
+.snav:hover{color:#fff;background:var(--surface-2)}
+.snav.on{background:rgba(255,138,61,.14);color:var(--tang-2);font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,138,61,.35)}
+.snav .bdg{margin-left:auto;background:var(--tang);color:var(--navy);font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px}
+.side .foot{margin-top:auto;color:var(--mut);font-size:12px;line-height:1.6;padding:14px 10px 4px;border-top:1px solid var(--line)}
+.side .foot a{color:var(--tang-2);font-weight:650}
+main.dash{padding:30px 32px 44px;max-width:1080px;width:100%;margin:0 auto;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h2{font-size:26px;letter-spacing:-.02em;color:#fff}
+.topbar .sp{flex:1}
+.panel{display:none}.panel.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:19px;min-width:0;transition:border-color .15s}
+.kpi:hover{border-color:var(--line-2)}
+.kpi .k-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi small{color:var(--mut);text-transform:uppercase;letter-spacing:.09em;font-size:10.5px;font-weight:700}
+.kpi .k-ic{color:var(--tang);opacity:.9}
+.kpi b{display:flex;align-items:center;gap:9px;font-size:27px;color:#fff;margin:8px 0 3px;letter-spacing:-.02em}
+.kpi span{font-size:12.5px;color:var(--mut);line-height:1.45;display:block}
+.up{color:var(--ok)!important}.down{color:var(--bad)!important}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px;min-width:0}
+.box h3{font-size:15.5px;color:#fff;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+.box .box-sub{color:var(--mut);font-size:13px;margin-bottom:14px;line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>.box{margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mut);text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;
+ padding:10px 9px;border-bottom:1px solid var(--line-2)}
+td{padding:13px 9px;border-bottom:1px solid var(--line);color:var(--sky);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .13s}tbody tr:hover{background:rgba(207,226,243,.04)}
+td b{color:#fff}
+.miner-cards{display:none}
+.miner-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(10,20,36,.4)}
+.miner-card+.miner-card{margin-top:11px}
+.miner-card .mc-head{display:flex;align-items:center;gap:10px}
+.miner-card .mc-head b{color:#fff;font-size:15px}
+.miner-card .mc-head .pill{margin-left:auto}
+.miner-card .mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+.miner-card .mc-grid small{display:block;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.miner-card .mc-grid b{color:#fff;font-size:15px}
+.miner-card .mc-actions{margin-top:14px;display:flex;gap:9px}
+.miner-card .mc-actions .btn{flex:1}
+.activity{display:grid;gap:0}
+.activity-item{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--line);align-items:flex-start;font-size:13.5px}
+.activity-item:last-child{border-bottom:0}
+.activity-item .a-ic{width:32px;height:32px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);
+ display:grid;place-items:center;color:var(--sky);flex:none}
+.activity-item b{color:#fff;font-weight:650}
+.activity-item small{color:var(--mut);display:block;margin-top:1px}
+.activity-item time{margin-left:auto;color:var(--sky-faint);font-size:12px;flex:none;font-family:var(--mono)}
+.note-item{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.note-item:last-child{border-bottom:0}
+.note-item b{color:#fff}.note-item small{color:var(--mut);display:block;margin-top:2px;line-height:1.5}
+.note-item .btn{margin-left:auto;flex:none}
+.setrow{display:flex;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow b{color:#fff;font-size:14.5px}.setrow p{color:var(--mut);font-size:13px;margin-top:2px;line-height:1.5}
+.setrow .sp{flex:1}
+.tgl{width:50px;height:28px;border-radius:99px;background:var(--navy-4);position:relative;flex:none;transition:.2s;border:1px solid var(--line-2)}
+.tgl:after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--sky);transition:.2s}
+.tgl.on{background:var(--tang);border-color:var(--tang)}.tgl.on:after{left:24px;background:#fff}
+.empty{text-align:center;padding:36px 18px;color:var(--mut);font-size:14px}
+.empty svg{color:var(--sky-faint);margin-bottom:10px}
+.empty b{color:#fff;display:block;font-size:15px;margin-bottom:4px}
+.conn-grid{display:grid;gap:11px}
+.conn{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(10,20,36,.4)}
+.conn .c-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+ background:rgba(255,138,61,.12);color:var(--tang);border:1px solid rgba(255,138,61,.3)}
+.conn b{color:#fff;font-size:14.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.conn p{color:var(--mut);font-size:13px;margin-top:3px;line-height:1.55}
+.conn .btn{margin-left:auto;flex:none}
+.deploy-history .note-item{align-items:center}
+.mnav{display:none}
+.more-sheet{display:none}
+
+/* toasts + modal */
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:9px;width:min(430px,calc(100vw - 32px))}
+.toast{display:flex;gap:11px;align-items:flex-start;background:#0D1D33;border:1px solid var(--line-2);border-radius:14px;
+ padding:14px 16px;box-shadow:var(--shadow);font-size:13.5px;color:var(--sky);animation:toastIn .3s ease}
+.toast b{color:#fff;display:block}
+.toast svg{color:var(--ok);margin-top:1px}
+.toast.warn svg{color:var(--tang)}
+.toast.out{opacity:0;transform:translateY(8px);transition:.3s}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}}
+.modal-back{display:none;position:fixed;inset:0;z-index:110;background:rgba(4,10,20,.68);backdrop-filter:blur(5px);
+ align-items:flex-end;justify-content:center;padding:18px}
+.modal-back.open{display:flex}
+.modal{background:#0E1E35;border:1px solid var(--line-2);border-radius:20px;padding:26px;width:min(440px,100%);
+ box-shadow:var(--shadow);animation:toastIn .28s ease}
+.modal h3{color:#fff;font-size:18px;letter-spacing:-.01em}
+.modal p{color:var(--mut);font-size:14px;margin-top:9px;line-height:1.62}
+.modal .m-actions{display:flex;gap:10px;margin-top:22px}
+.modal .m-actions .btn{flex:1}
+@media(min-width:640px){.modal-back{align-items:center}}
+
+/* ================= responsive ================= */
+@media(max-width:1024px){
+ .hero-grid{grid-template-columns:1fr;gap:42px}
+ .preview{max-width:640px}
+ .cards{grid-template-columns:1fr 1fr}
+ .kpis{grid-template-columns:1fr 1fr}
+ footer.site .cols{grid-template-columns:1fr 1fr}
 }
-</style></head><body>
+@media(max-width:860px){
+ nav.site .links{display:none}
+ nav.site .wrap{gap:14px;height:60px}
+ nav.site .btn{margin-left:auto}
+ .hero{padding:44px 0 48px}
+ section.block{padding:56px 0}
+ .split{grid-template-columns:1fr;gap:36px}
+ .steps-row{grid-template-columns:1fr}
+ .proof{padding:19px}.proof-grid{grid-template-columns:1fr 1fr}
+ .proof-row small{flex-basis:98px}
+ .live-badge{margin-left:0}
+ .deploy{padding:19px}.tpls{grid-template-columns:1fr 1fr}
+ .shell{grid-template-columns:1fr}
+ .side{display:none}
+ main.dash{padding:20px 16px 108px}
+ .grid2{grid-template-columns:1fr}
+ .topbar h2{font-size:22px}
+ .topbar .btn{padding:9px 13px;font-size:13px}
+ .mnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:80;align-items:stretch;
+  background:rgba(10,20,36,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line-2);
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:4px}
+ .mnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);
+  font-size:10.5px;font-weight:600;padding:8px 2px;border-radius:11px;min-width:0}
+ .mnav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+ .mnav button.on{color:var(--tang-2);background:rgba(255,138,61,.13)}
+ .more-sheet{display:block;position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:90;
+  background:#0E1E35;border:1px solid var(--line-2);border-radius:18px;padding:12px;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transform:translateY(10px);transition:.22s}
+ .more-sheet.open{opacity:1;pointer-events:auto;transform:none}
+ .more-sheet button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;
+  border-radius:12px;color:var(--sky);font-size:14.5px;font-weight:600}
+ .more-sheet button.on{background:rgba(255,138,61,.13);color:var(--tang-2)}
+ .more-sheet .bdg{margin-left:auto;background:var(--tang);color:var(--navy);font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px}
+ #toasts{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(max-width:640px){
+ .wrap{padding:0 16px}
+ .cards{grid-template-columns:1fr}
+ .preview-body{grid-template-columns:1fr}
+ .preview-side{display:none}
+ .hero-proof{gap:18px}
+ .hero-proof div{flex:1 1 40%}
+ .cta .btn{flex:1}
+ .kpis{grid-template-columns:1fr 1fr;gap:11px}
+ .kpi{padding:15px}.kpi b{font-size:22px}
+ .box{padding:17px}
+ table.miner-table{display:none}
+ .miner-cards{display:block}
+ .hideM{display:none}
+ .conn{flex-wrap:wrap}.conn .btn{margin-left:51px}
+ footer.site .cols{grid-template-columns:1fr 1fr;gap:26px}
+ .proof-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .proof-cell{padding:12px}.proof-cell b{font-size:16px}
+}
+@media(max-width:400px){
+ .tpls{grid-template-columns:1fr 1fr;gap:9px}
+ .tpl{padding:14px}
+ .pgrid{grid-template-columns:1fr 1fr;gap:8px}
+ .pcard b{font-size:16px}
+ .hero h1{font-size:37px}
+ .status-chip{font-size:12px}
+ .proof-row small{flex-basis:86px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
 
 <div id="site">
-<nav><div class="wrap"><a class="logo" href="#"><img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">Tao<b>Pocket</b></a>
-<div class="links"><a href="#features">Features</a><a href="#whatsapp">WhatsApp</a><a href="#deploy">Deployer</a><a href="#security">Security</a></div>
-<button class="btn" onclick="openApp()">Open demo dashboard</button></div></nav>
+<nav class="site"><div class="wrap">
+<a class="logo" href="#top" aria-label="TaoPocket home"><img src="assets/taopocket-logo.jpg" alt="">Tao<b>Pocket</b></a>
+<div class="links">
+<a href="#product">Product</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a>
+</div>
+<button class="btn primary" onclick="openApp()">Open Dashboard</button>
+</div></nav>
 
-<header class="hero"><div class="wrap">
-<span class="tag">Bittensor Developer Tools · WhatsApp-first · Telegram judge fallback · Demo miner</span>
+<header class="hero" id="top"><div class="wrap"><div class="hero-grid">
+<div>
+<span class="tag"><svg class="ic sm"><use href="#i-zap"/></svg>Bittensor Developer Tools</span>
 <h1>Your miner, <em>in your pocket.</em></h1>
-<p>Miners run on servers. Owners live on their phones. TaoPocket is designed to watch your miner, warn you on WhatsApp when it stops, and restart it with one reply.</p><div class="demo-banner">✅ WHATSAPP IS THE MAIN PRODUCT — public number review pending.<small>Meta verified TaoPocket’s WhatsApp webhook; registering the public spare number is paused while Meta reviews the business portfolio. A public <b>Telegram judge fallback</b> is connected so judges can test STATUS / RESTART without registering a phone number: <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">t.me/Taopocketbot</a>. Twilio sandbox: keep this page open, WhatsApp <b>+1 737 250 8034</b>, send <b>join twilio-trial</b> if asked, then <b>STATUS</b>. Demo miner only — no real miner, wallet keys or TAO are touched.</small></div>
-<div class="cta"><button class="btn" onclick="openApp()">Open demo dashboard →</button><a class="btn ghost" href="#whatsapp">Try live WhatsApp</a></div>
+<p class="lead">Monitor your Bittensor miners, stay informed when something goes wrong, and manage essential operations through a simple, mobile-first experience.</p>
+<div class="cta">
+<button class="btn primary" onclick="openApp()">Open Dashboard <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+<a class="btn secondary" href="#how">Explore How It Works</a>
+</div>
 <p class="note">No wallet keys · No seed phrase · No real TAO · Testnet-first</p>
-<div class="stats"><div><b>~12s</b><span>WhatsApp check while page is open</span></div><div><b>1 reply</b><span>RESTART from anywhere</span></div><div><b>7 checks</b><span>before any deployment</span></div><div><b>0 keys</b><span>ever asked for</span></div></div>
+<div class="status-strip" aria-label="Integration status">
+<span class="status-chip"><span class="dot pulse"></span><b>Testnet NetUID 824</b> live</span>
+<span class="status-chip"><span class="dot"></span><b>Telegram</b> judge fallback live</span>
+<span class="status-chip"><span class="dot" style="background:var(--warn);box-shadow:0 0 0 4px rgba(255,179,92,.16)"></span><b>WhatsApp</b> public number in Meta review</span>
+</div>
+<div class="hero-proof">
+<div><b>1 <span class="accent">reply</span></b><span>RESTART from chat</span></div>
+<div><b>NetUID <span class="accent">824</span></b><span>real testnet subnet</span></div>
+<div><b>7 <span class="accent">checks</span></b><span>before any deployment</span></div>
+<div><b>0 <span class="accent">keys</span></b><span>ever asked for</span></div>
+</div>
+</div>
 
-<div class="preview"><div class="bar"><i></i><i></i><i></i></div>
+<div class="preview" aria-label="TaoPocket dashboard preview">
+<div class="preview-bar"><i></i><i></i><i></i><span>taopocket · dashboard · demo miner</span></div>
+<div class="preview-body">
+<div class="preview-side" aria-hidden="true">
+<span class="ps on"><svg class="ic"><use href="#i-grid"/></svg>Overview</span>
+<span class="ps"><svg class="ic"><use href="#i-cpu"/></svg>Miners</span>
+<span class="ps"><svg class="ic"><use href="#i-layers"/></svg>Subnets</span>
+<span class="ps"><svg class="ic"><use href="#i-rocket"/></svg>Deployments</span>
+<span class="ps"><svg class="ic"><use href="#i-message"/></svg>WhatsApp</span>
+<span class="ps"><svg class="ic"><use href="#i-settings"/></svg>Settings</span>
+</div>
+<div class="preview-main">
+<h4>Overview <span class="pill warn">DEMO MINER</span></h4>
 <div class="pgrid">
-<div class="pcard"><small>Miner status · sample</small><b><span class="dot" id="pvDot"></span><span id="pvStatus">Running</span></b></div>
-<div class="pcard"><small>Health score</small><b id="pvScore">94/100</b></div>
-<div class="pcard"><small>Uptime (7d)</small><b id="pvUp">99.2%</b></div>
-<div class="pcard"><small>Rewards at risk</small><b id="pvRisk">Low</b></div>
-</div><canvas id="pvChart" style="height:150px;margin-top:14px"></canvas></div>
-</div></header>
+<div class="pcard"><small>Miner status · sample</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Running</span></b><span class="sub">alpha-01 · heartbeat normal</span></div>
+<div class="pcard"><small>Health score</small><b id="pvScore">92/100</b><span class="sub">healthy range</span></div>
+<div class="pcard"><small>Uptime · 7 days</small><b id="pvUp">99.1%</b><span class="sub">sample data</span></div>
+<div class="pcard"><small>Rewards at risk</small><b id="pvRisk">Low</b><span class="sub">earning normally</span></div>
+</div>
+<div class="chart-wrap"><small>Validator score trend · sample — tap points</small>
+<canvas class="chart" id="pvChart" style="height:132px" aria-label="Sample validator score chart"></canvas>
+<div class="chart-tip" id="pvChartTip"></div></div>
+</div></div></div>
+</div></div></header>
 
-<section class="light" id="features"><div class="wrap">
-<span class="tag">Capabilities</span><h2>Everything a miner owner checks daily</h2>
+<section class="block alt" id="product"><div class="wrap">
+<div class="section-head">
+<span class="tag sky">Product</span>
+<h2 class="title">Miners run on servers. Owners live on their phones.</h2>
+<p class="sub">A miner can stop at 2am and quietly lose a day of emissions before anyone notices. TaoPocket closes that gap: watch health from anywhere, get told the moment something breaks, and fix it from the chat app already in your hand.</p>
+</div>
+<div class="honesty"><svg class="ic lg"><use href="#i-eye"/></svg><div><b>Honest by default.</b> TaoPocket's subnet <b>NetUID 824</b> is real and verifiable live on Bittensor testnet below. The miner in this demo is simulated, dashboard numbers are labelled sample, and WhatsApp's public number is still in Meta review — Telegram is the live public fallback for judges today.</div></div>
+</div></section>
+
+<section class="block" id="features" style="padding-top:20px"><div class="wrap">
+<div class="section-head">
+<span class="tag">Features</span>
+<h2 class="title">Everything a miner owner checks daily</h2>
 <p class="sub">One calm place for health, rewards, subnets and deployments — designed phone-first, honest about what is simulated.</p>
+</div>
 <div class="cards">
-<div class="card"><div class="ic">♥</div><h3>Miner monitoring</h3><p>Planned heartbeat every minute (demo data here). Health score, uptime and score trend at a glance, with plain-English explanations.</p></div>
-<div class="card"><div class="ic">✉</div><h3>WhatsApp automation (live sandbox)</h3><p>Real WhatsApp sandbox replies for STATUS, RESTART, STOP and HELP while this page is open. Demo miner only — allowlisted commands, never shell access.</p></div>
-<div class="card"><div class="ic">⬢</div><h3>Subnet management</h3><p>Track your subnets, templates and deployments. One-click testnet deployer with seven safety checks first.</p></div>
-<div class="card"><div class="ic">◈</div><h3>Rewards & analytics</h3><p>See what is earning, what is at risk, and why — before a silent failure costs a day of emissions.</p></div>
-<div class="card"><div class="ic">🔔</div><h3>Smart notifications</h3><p>Only events that matter: miner stopped, score dropping, deployment finished. No noise, no spam.</p></div>
-<div class="card"><div class="ic">🛡</div><h3>Security by design</h3><p>Never asks for seed phrases or private keys. Testnet first; mainnet stays locked behind explicit cost confirmation.</p></div>
-</div></div></section>
+<div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-heart"/></svg></div><h3>Miner monitoring</h3><p>Heartbeat, health score, uptime and score trend at a glance, with plain-English explanations of what changed and why it matters.</p><div class="card-foot"><span class="pill sky">DEMO DATA LABELLED</span></div></div>
+<div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-message"/></svg></div><h3>WhatsApp automation</h3><p>STATUS, RESTART, STOP and HELP from WhatsApp. Webhook verified with Meta; public number registration is in Meta review, with a Twilio sandbox route active meanwhile.</p><div class="card-foot"><span class="pill warn">PUBLIC NUMBER IN REVIEW</span></div></div>
+<div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-send"/></svg></div><h3>Telegram fallback</h3><p>A public bot judges can test right now — no phone-number registration needed. Same shared miner state as the dashboard.</p><div class="card-foot"><a class="pill ok" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">t.me/Taopocketbot · LIVE</a></div></div>
+<div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-layers"/></svg></div><h3>Subnet management</h3><p>TaoPocket's own subnet is registered and started on testnet as NetUID 824, with on-chain identity. Track templates and deployments beside it.</p><div class="card-foot"><span class="pill ok">NETUID 824 · TESTNET</span></div></div>
+<div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-rocket"/></svg></div><h3>Deployment assistance</h3><p>A guided one-click flow with seven safety checks before anything touches chain — rehearsed in simulation here, never disguised as a real deployment.</p><div class="card-foot"><span class="pill sky">GUIDED SIMULATION</span></div></div>
+<div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-shield"/></svg></div><h3>Security &amp; safety</h3><p>Never asks for seed phrases or private keys. Allowlisted commands only, testnet first, mainnet locked behind explicit cost confirmation.</p><div class="card-foot"><span class="pill sky">0 KEYS EVER</span></div></div>
+</div>
+</div></section>
 
-<section id="whatsapp"><div class="wrap"><div class="split">
-<div><span class="tag">WhatsApp control · LIVE SANDBOX — real messages, demo miner</span><h2>It stops. You know. You fix it.</h2>
-<p class="sub"><strong>Real WhatsApp, demo miner.</strong> Keep this page open and message <b>+1 737 250 8034</b> on WhatsApp: send <b>join twilio-trial</b> if asked, then <b>STATUS</b>. The phone preview below is a simulation, but sandbox replies to your phone are real while this page stays open.</p>
-<ul class="tick"><li>Heartbeat from the miner server, every minute</li><li>Live sandbox check about every 12 seconds while this page is open</li><li>RESTART / STATUS commands, allowlisted and logged</li><li>Dashboard, miners table and rewards update together</li></ul>
-<div class="quick" style="justify-content:flex-start">
-<button onclick="simulateStop()">⚠ Simulate miner stopping</button>
+<section class="block alt" id="how"><div class="wrap">
+<div class="section-head">
+<span class="tag">How it works</span>
+<h2 class="title">It stops. You know. You fix it.</h2>
+<p class="sub">Three steps between a silent failure and a recovered miner.</p>
+</div>
+<div class="steps-row">
+<div class="step-card"><span class="num">STEP 01</span><h3>Watch</h3><p>A small agent on the miner server sends a heartbeat. TaoPocket tracks health score, uptime and validator trend in one dashboard.</p></div>
+<div class="step-card"><span class="num">STEP 02</span><h3>Alert</h3><p>Heartbeat stops or score drops — you get a chat alert with what happened, what it costs, and the one reply that fixes it.</p></div>
+<div class="step-card"><span class="num">STEP 03</span><h3>Recover</h3><p>Reply RESTART. The allowlisted command runs, state updates everywhere, and STATUS confirms the miner is earning again.</p></div>
+</div>
+</div></section>
+<section class="block" id="whatsapp"><div class="wrap"><div class="split">
+<div>
+<span class="tag">WhatsApp control</span>
+<h2 class="title">Control from the chat you already use</h2>
+<p class="sub">WhatsApp is TaoPocket's main control room. The Meta webhook is verified; registering the public spare number is paused while Meta reviews the business portfolio. Until that clears, a Twilio sandbox route answers real WhatsApp messages while this page stays open, and Telegram gives judges a public route today.</p>
+<ul class="tick">
+<li><svg class="ic"><use href="#i-check"/></svg><span><b>Real messages, demo miner.</b> Message <b>+1 737 250 8034</b>, send <b>join twilio-trial</b> if asked, then <b>STATUS</b>.</span></li>
+<li><svg class="ic"><use href="#i-check"/></svg><span><b>Allowlisted commands only</b> — RESTART, STATUS, STOP, HELP. Never shell access.</span></li>
+<li><svg class="ic"><use href="#i-check"/></svg><span><b>One shared state.</b> Dashboard, Telegram and WhatsApp read the same miner state, so STOP anywhere shows everywhere.</span></li>
+<li><svg class="ic"><use href="#i-check"/></svg><span><b>Judge fallback:</b> <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">t.me/Taopocketbot</a> — send /start, then STATUS.</span></li>
+</ul>
+<div class="quick">
+<button onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Simulate miner stopping</button>
 <button onclick="sendCmd('RESTART')">Reply RESTART</button>
-<button onclick="sendCmd('STATUS')">Reply STATUS</button></div></div>
-<p class="note" id="pollStatus">WhatsApp auto-check starting… keep this page open.</p><p class="note"><strong>Judge fallback:</strong> <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">t.me/Taopocketbot</a> — send /start, then STATUS. WhatsApp remains the main product; Meta public-number registration is under review. Twilio sandbox fallback stays active until Meta is phone-tested.</p>
-<div class="phone"><div class="head">TaoPocket <span class="pill sky">DEMO MINER</span></div>
+<button onclick="sendCmd('STATUS')">Reply STATUS</button>
+</div>
+<p class="note" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
+</div>
+<div class="phone" aria-label="WhatsApp chat preview">
+<div class="phone-head"><img src="assets/taopocket-logo.jpg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Demo miner · sandbox</small></div><span class="pill warn" style="margin-left:auto">DEMO</span></div>
 <div class="chat" id="chat"></div>
-<div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()">➤</button></div></div>
+<div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" aria-label="Chat command" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()" aria-label="Send command"><svg class="ic"><use href="#i-send"/></svg></button></div>
+</div>
 </div></div></section>
 
-<section id="deploy" style="background:transparent"><div class="wrap">
-<span class="tag">Live testnet proof · NetUID 824</span><h2>Running on Bittensor testnet — check it live</h2>
+<section class="block alt" id="deploy"><div class="wrap">
+<div class="section-head">
+<span class="tag">Live testnet proof · NetUID 824</span>
+<h2 class="title">Running on Bittensor testnet — check it live</h2>
 <p class="sub">This card reads the Bittensor testnet chain directly, every few seconds. If the chain says Started, TaoPocket is running there. No screenshot, no claim — live chain data.</p>
+</div>
 
 <div class="proof" id="proofCard">
- <div class="proof-head">
-  <img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">
-  <div><h3 id="proofName">TaoPocket · NetUID 824</h3><small id="proofDesc">Bittensor testnet subnet</small></div>
-  <span class="live-badge" id="proofBadge"><span class="live-dot"></span><span id="proofBadgeText">Checking chain…</span></span>
- </div>
- <div class="proof-grid">
-  <div class="proof-cell"><small>Subnet state</small><b id="proofState">—</b><span>from chain storage</span></div>
-  <div class="proof-cell"><small>Current block</small><b class="block-tick" id="proofBlock">—</b><span id="proofPeers">testnet RPC</span></div>
-  <div class="proof-cell"><small>Registered at</small><b id="proofRegBlock">8,775,234</b><span id="proofAge">—</span></div>
-  <div class="proof-cell"><small>Owner balance</small><b id="proofBalance">—</b><span>test TAO · no cash value</span></div>
- </div>
- <div class="proof-rows">
-  <div class="proof-row"><small>Owner coldkey</small><code id="proofOwner">5CRvXC…i5hVB</code><button class="copy-btn" data-copy="owner">Copy</button></div>
-  <div class="proof-row"><small>Owner hotkey</small><code id="proofHotkey">5DF3xx…ZJbZ</code><button class="copy-btn" data-copy="hotkey">Copy</button></div>
-  <div class="proof-row"><small>Registration</small><code>Extrinsic 8775234-0006</code><button class="copy-btn" data-copy="tx">Copy tx</button></div>
-  <div class="proof-row"><small>On-chain site</small><a id="proofSite" href="https://taopocket-be-nice-hackathon-and-project.vercel.app" target="_blank" rel="noopener">taopocket…vercel.app</a></div>
-  <div class="proof-row"><small>On-chain repo</small><a id="proofRepo" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">github.com/B9nice/Taopocket-</a></div>
- </div>
- <div class="proof-foot">
-  <button class="refresh-btn" id="proofRefresh">↻ Refresh proof</button>
-  <span id="proofChecked">Last checked: —</span>
-  <span>·</span><span>Source: test.finney.opentensor.ai</span>
- </div>
- <p id="proofError" style="display:none;margin-top:12px;font-size:13px;color:var(--tang)"></p>
+<div class="proof-head">
+<img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">
+<div><h3 id="proofName">TaoPocket · NetUID 824</h3><small id="proofDesc">Bittensor testnet subnet</small></div>
+<span class="live-badge" id="proofBadge"><span class="dot pulse"></span><span id="proofBadgeText">Checking chain…</span></span>
+</div>
+<div class="proof-grid">
+<div class="proof-cell"><small>Subnet state</small><b id="proofState" class="skeleton">Started</b><span>from chain storage</span></div>
+<div class="proof-cell"><small>Current block</small><b class="block-tick skeleton" id="proofBlock">8,776,000</b><span id="proofPeers">testnet RPC</span></div>
+<div class="proof-cell"><small>Registered at</small><b id="proofRegBlock">8,775,234</b><span id="proofAge">—</span></div>
+<div class="proof-cell"><small>Owner balance</small><b id="proofBalance" class="skeleton">τ8.998</b><span>test TAO · no cash value</span></div>
+</div>
+<div class="proof-rows">
+<div class="proof-row"><small>Owner coldkey</small><code id="proofOwner">5CRvXC…i5hVB</code><button class="copy-btn" data-copy="owner">Copy</button></div>
+<div class="proof-row"><small>Owner hotkey</small><code id="proofHotkey">5DF3xx…ZJbZ</code><button class="copy-btn" data-copy="hotkey">Copy</button></div>
+<div class="proof-row"><small>Registration</small><code>Extrinsic 8775234-0006</code><button class="copy-btn" data-copy="tx">Copy tx</button></div>
+<div class="proof-row"><small>On-chain site</small><a id="proofSite" href="https://taopocket-be-nice-hackathon-and-project.vercel.app" target="_blank" rel="noopener">taopocket…vercel.app</a></div>
+<div class="proof-row"><small>On-chain repo</small><a id="proofRepo" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">github.com/B9nice/Taopocket-</a></div>
+</div>
+<div class="proof-foot">
+<button class="btn secondary sm" id="proofRefresh"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh proof</button>
+<span id="proofChecked">Last checked: —</span><span aria-hidden="true">·</span><span>Source: test.finney.opentensor.ai</span>
+</div>
+<p id="proofError" style="display:none;margin-top:13px;font-size:13.5px;color:var(--warn);line-height:1.6"></p>
 </div>
 
 <div class="deploy">
-<span class="sim-note">🧪 Guided simulation</span>
-<h3>Try the deployer flow</h3>
-<p style="color:var(--mut);margin:7px 0 2px;font-size:13.5px">NetUID 824 above is the real one. This button does <strong style="color:var(--sky)">not</strong> create another subnet — it only rehearses the steps TaoPocket guides you through.</p>
-<div class="tpls" id="tpls"></div>
-<input type="text" id="subnetName" placeholder="Subnet name — e.g. ProofNet" maxlength="32">
-<button class="btn" id="deployBtn" onclick="deploy()">Simulate another deploy →</button>
-<div id="steps" style="margin-top:14px"></div>
-<div class="result" id="deployResult"></div>
-</div></div></section>
-
-<section id="security"><div class="wrap"><div class="split">
-<div><span class="tag">Security & infrastructure</span><h2>Built to be trusted with infrastructure</h2>
-<ul class="tick"><li>Small open-source agent on the miner server — heartbeat + safe restart allowlist</li><li>WhatsApp-first: Meta Cloud API webhook verified, public number under Meta review; Telegram public fallback for judges; Twilio sandbox as backup</li><li>Bittensor testnet SDK for registration and hyperparameters</li><li>Owner authentication before any production command</li><li>Mainnet locked until cost is shown and confirmed by the owner</li></ul></div>
-<div class="box"><h3>Honest by default</h3><p style="color:var(--mut)">NetUID 824 is a real Bittensor testnet registration (block 8,775,234, extrinsic 8775234-0006). Other dashboard numbers are labelled sample or simulation. TaoPocket never displays fabricated live miner statistics or rewards as genuine data, and never promises mining profit.</p>
-<p style="color:var(--mut);margin-top:12px">Production path: server agent → WhatsApp API → testnet SDK → audited owner commands.</p></div>
-</div></div></section>
-
-<footer><div class="wrap"><div><a class="logo" href="#"><img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">Tao<b>Pocket</b></a><p style="margin-top:8px">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
-<div><b style="color:#fff">Product</b><br><a href="#features">Features</a><br><a href="#whatsapp">WhatsApp control</a><br><a href="#deploy">Subnet deployer</a></div>
-<div><b style="color:#fff">Trust</b><br><a href="#security">Security</a><br>Simulation labelled<br>No keys, ever</div>
-<div><b style="color:#fff">App</b><br><a href="#" onclick="openApp();return false">Open demo dashboard</a><br>Testnet first<br>MIT open source</div></div></footer>
+<span class="tag sky">Guided simulation</span>
+<h3 style="margin-top:13px">Try the deployer flow</h3>
+<p class="deploy-sub">NetUID 824 above is the real one. This flow does <strong style="color:#fff">not</strong> create another subnet — it rehearses the seven checks TaoPocket guides you through before a real testnet registration.</p>
+<div class="tpls" id="tpls" role="radiogroup" aria-label="Subnet template"></div>
+<div class="field">
+<label for="subnetName">Subnet name</label>
+<input type="text" id="subnetName" placeholder="e.g. ProofNet" maxlength="32" autocomplete="off">
+<p class="hint" id="nameHint">Letters, numbers and spaces. Simulation only — nothing is registered.</p>
 </div>
+<div class="deploy-actions">
+<button class="btn primary" id="deployBtn" onclick="deploy()"><svg class="ic sm"><use href="#i-rocket"/></svg>Simulate another deploy</button>
+<span class="note">Real subnet remains NetUID 824</span>
+</div>
+<div class="flow-steps" id="steps"></div>
+<div class="result" id="deployResult" role="status"></div>
+</div>
+</div></section>
 
+<section class="block" id="security"><div class="wrap"><div class="split">
+<div>
+<span class="tag">Security</span>
+<h2 class="title">Built to be trusted with infrastructure</h2>
+<ul class="tick">
+<li><svg class="ic"><use href="#i-shield"/></svg><span><b>Small open-source agent</b> on the miner server — heartbeat plus a safe-restart allowlist, nothing more.</span></li>
+<li><svg class="ic"><use href="#i-message"/></svg><span><b>WhatsApp-first:</b> Meta Cloud API webhook verified, public number under Meta review; Telegram public fallback; Twilio sandbox as backup.</span></li>
+<li><svg class="ic"><use href="#i-layers"/></svg><span><b>Testnet SDK</b> for registration and hyperparameters — NetUID 824 proves the path end to end.</span></li>
+<li><svg class="ic"><use href="#i-wallet"/></svg><span><b>No keys, ever.</b> TaoPocket never asks for seed phrases or private keys, and never promises mining profit.</span></li>
+<li><svg class="ic"><use href="#i-alert"/></svg><span><b>Mainnet stays locked</b> until cost is shown and explicitly confirmed by the owner.</span></li>
+</ul>
+</div>
+<div class="box" style="margin:0">
+<h3><svg class="ic"><use href="#i-eye"/></svg>What is real, what is demo</h3>
+<p class="box-sub">Judges should never have to guess.</p>
+<div class="conn-grid">
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-layers"/></svg></div><div><b>Testnet subnet <span class="pill ok">REAL</span></b><p>NetUID 824, registered block 8,775,234, identity on chain, live proof above.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram bot <span class="pill ok">LIVE</span></b><p>Public judge fallback with shared demo-miner state.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp <span class="pill warn">IN REVIEW</span></b><p>Meta webhook verified; public number pending portfolio review. Twilio sandbox answers meanwhile.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><b>Miner &amp; rewards <span class="pill sky">DEMO / SAMPLE</span></b><p>Simulated miner, labelled sample numbers. No real TAO moves.</p></div></div>
+</div>
+</div>
+</div></div></section>
+
+<section class="final-cta"><div class="wrap">
+<span class="tag">TaoPocket</span>
+<h2 style="margin-top:18px">Your miner, in your pocket.</h2>
+<p>Open the dashboard, stop the demo miner, and bring it back with one reply — then verify NetUID 824 on chain.</p>
+<div class="cta" style="justify-content:center;margin:0">
+<button class="btn primary" onclick="openApp()">Open Dashboard <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+<a class="btn secondary" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Try Telegram bot</a>
+</div>
+</div></section>
+
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><a class="logo" href="#top"><img src="assets/taopocket-logo.jpg" alt="">Tao<b>Pocket</b></a>
+<p style="margin-top:13px;max-width:300px;line-height:1.65">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
+<div><b class="h">Product</b><a href="#product">Overview</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#deploy">Testnet proof</a></div>
+<div><b class="h">Control</b><a href="#whatsapp">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
+<div><b class="h">Trust</b><a href="#security">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub · MIT</a><span style="display:block;padding:4px 0">Simulation labelled</span><span style="display:block;padding:4px 0">No keys, ever</span></div>
+</div>
+<div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>Demo miner · Sample data labelled · NetUID 824 live on testnet</span></div>
+</div></footer>
+</div>
 <!-- ================= DASHBOARD ================= -->
 <div id="app"><div class="shell">
-<aside class="side"><div class="logo"><img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">Tao<b>Pocket</b></div>
-<button class="snav on" data-p="overview" onclick="showPanel('overview',this)">▦ Overview</button>
-<button class="snav" data-p="miners" onclick="showPanel('miners',this)">♥ Miners</button>
-<button class="snav" data-p="subnets" onclick="showPanel('subnets',this)">⬢ Subnets</button>
-<button class="snav" data-p="deployments" onclick="showPanel('deployments',this)">🚀 Deployments</button>
-<button class="snav" data-p="rewards" onclick="showPanel('rewards',this)">◈ Rewards</button>
-<button class="snav" data-p="analytics" onclick="showPanel('analytics',this)">📈 Analytics</button>
-<button class="snav" data-p="whatsappP" onclick="showPanel('whatsappP',this)">✉ WhatsApp</button>
-<button class="snav" data-p="notes" onclick="showPanel('notes',this)">🔔 Notifications <span class="bdg" id="noteBdg">2</span></button>
-<button class="snav" data-p="settings" onclick="showPanel('settings',this)">⚙ Settings</button>
-<div class="foot">DEMO MINER · LIVE WHATSAPP SANDBOX<br>No keys · No real TAO<br><a href="#" onclick="closeApp();return false" style="color:var(--tang)">← Back to website</a></div>
+<aside class="side" aria-label="Dashboard navigation">
+<div class="logo"><img src="assets/taopocket-logo.jpg" alt="">Tao<b>Pocket</b></div>
+<div class="nav-label">Monitor</div>
+<button class="snav on" data-p="overview" onclick="showPanel('overview')"><svg class="ic"><use href="#i-grid"/></svg>Overview</button>
+<button class="snav" data-p="miners" onclick="showPanel('miners')"><svg class="ic"><use href="#i-cpu"/></svg>Miners</button>
+<button class="snav" data-p="subnets" onclick="showPanel('subnets')"><svg class="ic"><use href="#i-layers"/></svg>Subnets</button>
+<button class="snav" data-p="deployments" onclick="showPanel('deployments')"><svg class="ic"><use href="#i-rocket"/></svg>Deployments</button>
+<div class="nav-label">Insights</div>
+<button class="snav" data-p="rewards" onclick="showPanel('rewards')"><svg class="ic"><use href="#i-wallet"/></svg>Rewards</button>
+<button class="snav" data-p="analytics" onclick="showPanel('analytics')"><svg class="ic"><use href="#i-chart"/></svg>Analytics</button>
+<div class="nav-label">Control</div>
+<button class="snav" data-p="whatsappP" onclick="showPanel('whatsappP')"><svg class="ic"><use href="#i-message"/></svg>WhatsApp</button>
+<button class="snav" data-p="notes" onclick="showPanel('notes')"><svg class="ic"><use href="#i-bell"/></svg>Notifications<span class="bdg" id="noteBdg">2</span></button>
+<button class="snav" data-p="settings" onclick="showPanel('settings')"><svg class="ic"><use href="#i-settings"/></svg>Settings</button>
+<div class="foot">DEMO MINER · NETUID 824 TESTNET<br>No keys · No real TAO<br><a href="#" onclick="closeApp();return false">← Back to website</a></div>
 </aside>
 
-<main>
-<div class="topbar"><h2 id="panelTitle">Overview</h2><span class="pill warn">DEMO MINER</span><div class="sp"></div>
-<button class="btn ghost" onclick="simulateStop()">Simulate stop</button>
-<button class="btn" onclick="sendCmd('RESTART')">Restart miner</button></div>
+<main class="dash">
+<div class="topbar"><h2 id="panelTitle">Overview</h2><span class="pill warn">DEMO MINER</span><span class="pill ok">NETUID 824 TESTNET</span><div class="sp"></div>
+<button class="btn danger sm" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Simulate stop</button>
+<button class="btn primary sm" id="topRestart" onclick="confirmAction('RESTART')"><svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner</button></div>
 
-<section class="panel on" id="p-overview" style="padding:0">
+<section class="panel on" id="p-overview">
 <div class="kpis">
-<div class="kpi"><small>Miner status</small><b><span class="dot" id="kDot"></span><span id="kStatus">Running</span></b><span id="kSince">Heartbeat 12s ago</span></div>
-<div class="kpi"><small>Health score</small><b id="kScore">94</b><span class="up" id="kScoreD">▲ healthy range</span></div>
-<div class="kpi"><small>Uptime · 7 days</small><b id="kUp">99.2%</b><span>sample data</span></div>
-<div class="kpi"><small>Rewards at risk</small><b id="kRisk">Low</b><span id="kRiskD">miner earning normally</span></div>
+<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Running</span></b><span id="kSince">Heartbeat 12s ago · demo</span></div>
+<div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">92</b><span class="up" id="kScoreD">▲ healthy range</span></div>
+<div class="kpi"><div class="k-head"><small>Uptime · 7 days</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp">99.1%</b><span>sample data</span></div>
+<div class="kpi"><div class="k-head"><small>Rewards at risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Low</b><span id="kRiskD">miner earning normally</span></div>
 </div>
 <div class="grid2">
-<div class="box"><h3>Validator score trend <span class="pill sky">SAMPLE</span></h3><canvas id="cScore"></canvas></div>
-<div class="box"><h3>What happened?</h3><p id="liveText" style="color:var(--mut)">All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.</p>
-<div class="quick" style="justify-content:flex-start"><button onclick="showPanel('miners')">View miners</button><button onclick="showPanel('whatsappP')">WhatsApp controls</button><button onclick="closeApp();location.hash='deploy'">Deploy subnet</button></div></div>
+<div class="box"><h3>Validator performance <span class="pill sky">SAMPLE</span></h3><p class="box-sub">Score trend for alpha-01. Tap or hover points for values.</p>
+<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cScore" aria-label="Sample validator score chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
+<div class="box"><h3>What happened?</h3><p class="box-sub" id="liveText">All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.</p>
+<div class="quick" style="margin-top:4px"><button onclick="showPanel('miners')">View miners</button><button onclick="showPanel('whatsappP')">WhatsApp controls</button><button onclick="closeApp();location.hash='deploy'">Testnet proof</button></div>
+<h3 style="margin-top:24px">Recent activity</h3><div class="activity" id="activityList"></div></div>
 </div></section>
 
-<section class="panel" id="p-miners" style="padding:0"><div class="box"><h3>Miner fleet <span class="pill sky">SAMPLE</span></h3>
-<table><thead><tr><th>Miner</th><th class="hideM">Subnet</th><th>Status</th><th>Score</th><th class="hideM">Uptime</th><th>Action</th></tr></thead>
-<tbody id="minerRows"></tbody></table></div></section>
+<section class="panel" id="p-miners"><div class="box">
+<h3>Miner fleet <span class="pill sky">SAMPLE FLEET</span></h3>
+<p class="box-sub">alpha-01 is the shared demo miner — STOP and RESTART here, on Telegram, or on WhatsApp all move the same state. Other rows are sample.</p>
+<table class="miner-table"><thead><tr><th>Miner</th><th>Subnet</th><th>Status</th><th>Health</th><th>Last heartbeat</th><th>Action</th></tr></thead>
+<tbody id="minerRows"></tbody></table>
+<div class="miner-cards" id="minerCards"></div>
+</div></section>
 
-<section class="panel" id="p-subnets" style="padding:0"><div class="box"><h3>Your subnets <span class="pill ok">NETUID 824 LIVE TESTNET</span> <span class="pill sky">REST SAMPLE</span></h3>
-<table><thead><tr><th>Name</th><th>Template</th><th>NetUID</th><th>Status</th></tr></thead><tbody id="subnetRows"></tbody></table>
-<p style="color:var(--mut);margin-top:14px;font-size:13px">NetUID 824 is verified live on the website proof card. Simulated deploys appear here as sample entries.</p></div></section>
+<section class="panel" id="p-subnets"><div class="box">
+<h3>Your subnets <span class="pill ok">NETUID 824 LIVE TESTNET</span> <span class="pill sky">REST SAMPLE</span></h3>
+<p class="box-sub">NetUID 824 is verified live on the website proof card, read directly from testnet chain storage. No other chain statistics are invented here.</p>
+<table><thead><tr><th>Name</th><th class="hideM">Template</th><th>NetUID</th><th>Status</th></tr></thead><tbody id="subnetRows"></tbody></table>
+<div class="quick"><button onclick="closeApp();location.hash='deploy'"><svg class="ic sm"><use href="#i-eye"/></svg>View live proof</button>
+<button onclick="showPanel('deployments')">Deployment history</button></div>
+</div></section>
 
-<section class="panel" id="p-deployments" style="padding:0"><div class="box"><h3>Deployment history</h3><div id="deployList"></div></div></section>
+<section class="panel" id="p-deployments">
+<div class="box"><h3>Deployment workflow</h3><p class="box-sub">How a real testnet registration runs in TaoPocket. The website deployer rehearses these checks in simulation; NetUID 824 completed them for real.</p>
+<div class="flow-steps" id="workflowSteps"></div></div>
+<div class="box deploy-history"><h3>Deployment history</h3><p class="box-sub">Real and simulated deployments are always labelled separately.</p><div id="deployList"></div></div>
+</section>
 
-<section class="panel" id="p-rewards" style="padding:0">
+<section class="panel" id="p-rewards">
 <div class="kpis">
-<div class="kpi"><small>Earned · 7d sample</small><b id="rEarn">—</b><span>illustrative only</span></div>
-<div class="kpi"><small>At risk now</small><b id="rRisk">Low</b><span id="rRiskD">miner running</span></div>
-<div class="kpi"><small>Best miner</small><b>alpha-01</b><span>score 94</span></div>
-<div class="kpi"><small>Profit promise</small><b>None</b><span>mining income varies</span></div>
-</div><div class="box"><h3>Reward trend <span class="pill sky">SAMPLE</span></h3><canvas id="cReward"></canvas></div></section>
+<div class="kpi"><div class="k-head"><small>Earned · 7d</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="rEarn">Sample</b><span>illustrative only</span></div>
+<div class="kpi"><div class="k-head"><small>At risk now</small><svg class="ic k-ic"><use href="#i-alert"/></svg></div><b id="rRisk">Low</b><span id="rRiskD">miner running</span></div>
+<div class="kpi"><div class="k-head"><small>Best miner</small><svg class="ic k-ic"><use href="#i-cpu"/></svg></div><b>alpha-01</b><span>health score 92 · sample</span></div>
+<div class="kpi"><div class="k-head"><small>Profit promise</small><svg class="ic k-ic"><use href="#i-shield"/></svg></div><b>None</b><span>mining income varies</span></div>
+</div>
+<div class="box"><h3>Reward trend <span class="pill sky">SAMPLE</span></h3><p class="box-sub">Illustrative shape only — TaoPocket never presents sample rewards as genuine earnings.</p>
+<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cReward" aria-label="Sample reward trend chart"></canvas><div class="chart-tip" id="cRewardTip"></div></div></div>
+</section>
 
-<section class="panel" id="p-analytics" style="padding:0"><div class="grid2">
-<div class="box"><h3>Uptime by day <span class="pill sky">SAMPLE</span></h3><canvas id="cUp"></canvas></div>
-<div class="box"><h3>Score distribution</h3><canvas id="cDist"></canvas></div></div>
-<div class="box"><h3>Plain-English insight</h3><p style="color:var(--mut)" id="insight">Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what WhatsApp alerts prevent.</p></div></section>
+<section class="panel" id="p-analytics"><div class="grid2">
+<div class="box"><h3>Uptime by day <span class="pill sky">SAMPLE</span></h3><p class="box-sub">Daily availability, last 7 days.</p>
+<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cUp" aria-label="Sample uptime chart"></canvas><div class="chart-tip" id="cUpTip"></div></div></div>
+<div class="box"><h3>Score distribution <span class="pill sky">SAMPLE</span></h3><p class="box-sub">Where fleet health sits this week.</p>
+<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cDist" aria-label="Sample score distribution chart"></canvas><div class="chart-tip" id="cDistTip"></div></div></div>
+</div>
+<div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.</p></div>
+</section>
 
-<section class="panel" id="p-whatsappP" style="padding:0"><div class="grid2">
-<div class="box"><div class="demo-banner">✅ Live WhatsApp Sandbox: +1 737 250 8034 · join twilio-trial if asked · then STATUS<small>Keep this page open — TaoPocket checks about every 12 seconds and replies on real WhatsApp. Buttons below write to the same shared demo-miner state as Telegram and WhatsApp (/api/state, polled every 5s); the miner is simulated, with no real TAO or wallet keys.</small></div><h3>WhatsApp controls (live sandbox + preview)</h3>
-<p style="color:var(--mut);margin-bottom:16px">Allowlisted commands only. Every command is logged. No shell access, ever.</p>
-<div class="quick" style="justify-content:flex-start;margin:0">
-<button onclick="simulateStop()">⚠ Simulate stop</button><button onclick="sendCmd('RESTART')">RESTART</button>
-<button onclick="sendCmd('STATUS')">STATUS</button><button onclick="sendCmd('HELP')">HELP</button></div>
-<h3 style="margin-top:24px">Command log</h3><div id="cmdLog" style="color:var(--mut);font-size:14px">No commands yet this session.</div></div>
-<div class="phone"><div class="head">TaoPocket <span class="pill sky">DEMO MINER</span></div><div class="chat" id="chat2"></div></div>
+<section class="panel" id="p-whatsappP">
+<div class="box"><h3>Connection status</h3><p class="box-sub">WhatsApp is the main product. Its public number is in Meta review today — here is exactly what works right now.</p>
+<div class="conn-grid">
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="pill warn">META REVIEW PENDING</span></b><p>Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="pill ok">LIVE SANDBOX</span></b><p>Real WhatsApp messages to a demo miner. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="pill ok">LIVE</span></b><p>Public bot, same shared state. Judges can test STATUS / RESTART without registering a phone number.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
+</div></div>
+<div class="grid2">
+<div class="box"><h3>WhatsApp controls</h3><p class="box-sub">Allowlisted commands only, every command logged, no shell access ever. Buttons write to the same shared demo-miner state as Telegram and WhatsApp.</p>
+<div class="quick" style="margin:0">
+<button onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Simulate stop</button>
+<button onclick="sendCmd('RESTART')">RESTART</button>
+<button onclick="sendCmd('STATUS')">STATUS</button>
+<button onclick="sendCmd('HELP')">HELP</button></div>
+<h3 style="margin-top:26px">Command log</h3><div id="cmdLog" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
+<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img src="assets/taopocket-logo.jpg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Demo miner · preview</small></div><span class="pill warn" style="margin-left:auto">DEMO</span></div>
+<div class="chat" id="chat2"></div></div>
 </div></section>
 
-<section class="panel" id="p-notes" style="padding:0"><div class="box"><h3>Notifications</h3><div id="noteList"></div></div></section>
+<section class="panel" id="p-notes"><div class="box"><h3>Notifications</h3><p class="box-sub">Only events that matter: miner stopped, score dropping, deployment finished.</p><div id="noteList"></div></div></section>
 
-<section class="panel" id="p-settings" style="padding:0"><div class="box"><h3>Account & security</h3>
-<div class="setrow"><div><b>WhatsApp alerts</b><p>Stopped-miner and score-drop alerts</p></div><div class="sp"></div><button class="tgl on" onclick="this.classList.toggle('on')" aria-label="toggle alerts"></button></div>
-<div class="setrow"><div><b>Auto-restart</b><p>Restart once automatically, then alert you</p></div><div class="sp"></div><button class="tgl" onclick="this.classList.toggle('on')" aria-label="toggle auto restart"></button></div>
-<div class="setrow"><div><b>Daily summary</b><p>One WhatsApp summary every morning</p></div><div class="sp"></div><button class="tgl on" onclick="this.classList.toggle('on')" aria-label="toggle summary"></button></div>
+<section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Demo preferences for this session.</p>
+<div class="setrow"><div><b>Chat alerts</b><p>Stopped-miner and score-drop alerts</p></div><div class="sp"></div><button class="tgl on" onclick="toggleSetting(this,'Chat alerts')" aria-label="Toggle chat alerts" aria-pressed="true"></button></div>
+<div class="setrow"><div><b>Auto-restart</b><p>Restart once automatically, then alert you</p></div><div class="sp"></div><button class="tgl" onclick="toggleSetting(this,'Auto-restart')" aria-label="Toggle auto restart" aria-pressed="false"></button></div>
+<div class="setrow"><div><b>Daily summary</b><p>One chat summary every morning</p></div><div class="sp"></div><button class="tgl on" onclick="toggleSetting(this,'Daily summary')" aria-label="Toggle daily summary" aria-pressed="true"></button></div>
 <div class="setrow"><div><b>Mainnet</b><p>Locked — requires explicit cost confirmation in production</p></div><div class="sp"></div><span class="pill bad">LOCKED</span></div>
 <div class="setrow"><div><b>Wallet keys</b><p>TaoPocket never asks for seed phrases or private keys</p></div><div class="sp"></div><span class="pill ok">NEVER ASKED</span></div>
+<div class="setrow"><div><b>Testnet subnet</b><p>NetUID 824 · registered block 8,775,234 · identity on chain</p></div><div class="sp"></div><span class="pill ok">STARTED</span></div>
 </div></section>
 </main></div>
-<nav class="mnav" id="mnav"></nav></div>
 
+<nav class="mnav" id="mnav" aria-label="Dashboard mobile navigation"></nav>
+<div class="more-sheet" id="moreSheet" aria-label="More dashboard sections"></div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal"><h3 id="modalTitle">Confirm</h3><p id="modalText"></p>
+<div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
+<button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const state={running:true,score:92,uptime:99.1,lastSource:null,log:[],tpl:'Text',
- miners:[{n:'alpha-01',s:'SN1 · Text',score:92,up:'99.1%',main:true},{n:'alpha-02',s:'SN1 · Text',score:88,up:'98.7%'},{n:'beta-01',s:'SN9 · Data',score:91,up:'99.5%'}],
- subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'},{n:'ProofNet (demo)',t:'Text',uid:'—',st:'Sample'}],
- deployments:[{n:'ProofNet (demo)',when:'Sample entry',st:'Simulated'}],
- notes:[{t:'Welcome to TaoPocket',d:'Simulation mode — explore freely, nothing here touches real TAO.',read:false},
-        {t:'Miner alpha-01 healthy',d:'Health score 94/100, heartbeat normal.',read:false}]};
-const TPLS=[['Text','Chat & language tasks','💬'],['Image','Image generation','🖼'],['Prediction','Forecasting tasks','📈'],['Data','Scraping & datasets','🗄']];
-const STEPS=['Simulation: check testnet connection','Simulation: verify owner wallet (no keys asked)','Simulation: check registration cost','Simulation: create subnet on testnet','Simulation: apply safe default rules','Simulation: register validator + starter miners','Simulation: start subnet'];
+const esc=s=>String(s).replace(/[<>&"]/g,'');
+const state={running:true,score:92,uptime:99.1,lastSource:null,log:[],activity:[],tpl:'Text',
+ miners:[{n:'alpha-01',s:'NetUID 824 · Testnet',score:92,up:'99.1%',hb:'12s ago',main:true},
+         {n:'alpha-02',s:'Sample subnet',score:88,up:'98.7%',hb:'sample'},
+         {n:'beta-01',s:'Sample subnet',score:91,up:'99.5%',hb:'sample'}],
+ subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'},
+          {n:'ProofNet (demo)',t:'Text',uid:'—',st:'Sample'}],
+ deployments:[{n:'TaoPocket · NetUID 824',when:'Registered block 8,775,234 · extrinsic 8775234-0006',st:'Real · testnet',real:true},
+              {n:'ProofNet (demo)',when:'Sample entry',st:'Simulated',real:false}],
+ notes:[{t:'Welcome to TaoPocket',d:'Demo miner, live testnet subnet. Explore freely — nothing here touches real TAO.',read:false},
+        {t:'Miner alpha-01 healthy',d:'Health score 92/100, heartbeat normal (demo).',read:false}]};
+const TPLS=[['Text','Chat & language tasks','i-message'],['Image','Image generation','i-image'],
+            ['Prediction','Forecasting tasks','i-chart'],['Data','Scraping & datasets','i-database']];
+const STEPS=['Check testnet connection','Verify owner wallet (no keys asked)','Check registration cost',
+ 'Create subnet on testnet','Apply safe default rules','Register validator + starter miners','Start subnet'];
 
+/* ---------- toasts / modal ---------- */
+function toast(title,body,warn){
+ const t=document.createElement('div');t.className='toast'+(warn?' warn':'');
+ t.innerHTML='<svg class="ic"><use href="#'+(warn?'i-alert':'i-check')+'"/></svg><div><b>'+esc(title)+'</b>'+esc(body||'')+'</div>';
+ $('toasts').appendChild(t);
+ setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320);},4200);}
+let modalCb=null;
+function confirmAction(cmd){
+ const isStop=cmd==='STOP';
+ if(isStop&&!state.running){toast('Already stopped','alpha-01 is stopped. Reply RESTART to bring it back.',true);return;}
+ if(!isStop&&state.running&&cmd==='RESTART'){/* still allow: shared-state restart is idempotent */}
+ $('modalTitle').textContent=isStop?'Simulate miner stopping?':'Restart demo miner?';
+ $('modalText').textContent=isStop
+  ?'This sets the shared demo miner to STOPPED. Dashboard, Telegram STATUS and WhatsApp STATUS will all report it stopped. No real miner or TAO is touched.'
+  :'This sends RESTART to the shared demo miner. Dashboard, Telegram and WhatsApp state update together. No real miner or TAO is touched.';
+ const btn=$('modalConfirm');btn.textContent=isStop?'Simulate stop':'Restart miner';
+ btn.className='btn '+(isStop?'danger':'primary');
+ modalCb=()=>{closeModal();isStop?simulateStop():sendCmd('RESTART');};
+ $('modalBack').classList.add('open');btn.focus();}
+function closeModal(){$('modalBack').classList.remove('open');modalCb=null;}
+$('modalConfirm').addEventListener('click',()=>{if(modalCb)modalCb();});
+$('modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal();});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('moreSheet').classList.remove('open');}});
+
+/* ---------- chat / log / activity ---------- */
 function msg(text,me,alert){document.querySelectorAll('.chat').forEach(c=>{const d=document.createElement('div');
  d.className='msg'+(me?' me':'')+(alert?' alert':'');d.textContent=text;c.appendChild(d);c.scrollTop=c.scrollHeight;});}
-function logCmd(c){state.log.unshift(new Date().toLocaleTimeString()+' — '+c);
- $('cmdLog').innerHTML=state.log.map(x=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)">'+x+'</div>').join('');}
+function logCmd(c){state.log.unshift({t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}),c});
+ $('cmdLog').innerHTML=state.log.slice(0,8).map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-family:var(--mono);font-size:12px;color:var(--sky-faint)">'+x.t+'</span> — '+esc(x.c)+'</div>').join('');}
+function addActivity(icon,title,detail){
+ state.activity.unshift({icon,title,detail,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+ $('activityList').innerHTML=state.activity.slice(0,5).map(a=>
+  '<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+a.icon+'"/></svg></div><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div><time>'+a.t+'</time></div>').join('');}
 function notify(t,d){state.notes.unshift({t,d,read:false});renderNotes();}
 function renderNotes(){const un=state.notes.filter(n=>!n.read).length;
- $('noteBdg').textContent=un;$('noteBdg').style.display=un?'':'none';
- $('noteList').innerHTML=state.notes.map((n,i)=>'<div class="note-item"><div><b>'+n.t+'</b><br><small>'+n.d+'</small></div>'+
- (n.read?'<span class="pill sky">READ</span>':'<button onclick="readNote('+i+')">Mark read</button>')+'</div>').join('');}
+ [$('noteBdg')].forEach(b=>{if(b){b.textContent=un;b.style.display=un?'':'none';}});
+ document.querySelectorAll('.more-sheet .bdg').forEach(b=>{b.textContent=un;b.style.display=un?'':'none';});
+ $('noteList').innerHTML=state.notes.length?state.notes.map((n,i)=>
+  '<div class="note-item"><div><b>'+esc(n.t)+'</b><small>'+esc(n.d)+'</small></div>'+
+  (n.read?'<span class="pill sky" style="margin-left:auto">READ</span>'
+         :'<button class="btn secondary sm" onclick="readNote('+i+')">Mark read</button>')+'</div>').join('')
+  :'<div class="empty"><svg class="ic lg"><use href="#i-bell"/></svg><b>All caught up</b>No notifications right now.</div>';}
 function readNote(i){state.notes[i].read=true;renderNotes();}
+function toggleSetting(el,name){el.classList.toggle('on');
+ const on=el.classList.contains('on');el.setAttribute('aria-pressed',on);
+ toast(name+(on?' on':' off'),'Demo preference saved for this session.');}
 
+/* ---------- render ---------- */
+function minerAction(m){
+ if(!m.main)return '<span class="pill sky">SAMPLE</span>';
+ return state.running
+  ?'<button class="btn danger sm" onclick="confirmAction(\'STOP\')">Stop</button>'
+  :'<button class="btn primary sm" onclick="confirmAction(\'RESTART\')">Restart</button>';}
 function render(){
  const r=state.running;
- $('pvStatus').textContent=r?'Running':'STOPPED';$('pvDot').className='dot'+(r?'':' off');
+ $('pvStatus').textContent=r?'Running':'STOPPED';$('pvDot').className='dot pulse'+(r?'':' off');
  $('pvScore').textContent=state.score+'/100';$('pvUp').textContent=state.uptime+'%';
  $('pvRisk').textContent=r?'Low':'HIGH';
- $('kStatus').textContent=r?'Running':'STOPPED';$('kDot').className='dot'+(r?'':' off');
- $('kSince').textContent=r?'Heartbeat 12s ago':'No heartbeat — alert sent';
- $('kScore').textContent=state.score;$('kScoreD').textContent=r?'▲ healthy range':'▼ dropping while stopped';
+ $('kStatus').textContent=r?'Running':'STOPPED';$('kDot').className='dot pulse'+(r?'':' off');
+ $('kSince').textContent=r?'Heartbeat 12s ago · demo':'No heartbeat — alert shown';
+ $('kScore').textContent=state.score;
+ $('kScoreD').textContent=r?'▲ healthy range':'▼ dropping while stopped';
  $('kScoreD').className=r?'up':'down';$('kUp').textContent=state.uptime+'%';
  $('kRisk').textContent=r?'Low':'HIGH';$('kRiskD').textContent=r?'miner earning normally':'rewards leaking until restart';
  $('rRisk').textContent=r?'Low':'HIGH';$('rRiskD').textContent=r?'miner running':'restart to stop the leak';
  $('rEarn').textContent=r?'Sample':'At risk';
  $('liveText').textContent=r?'All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.'
-  :'Miner alpha-01 stopped. Simulated alert shown in this dashboard; no stopped-miner WhatsApp alert was sent for this simulation. Reply RESTART in WhatsApp controls to bring it back — rewards are at risk until then.';
- $('insight').textContent=r?'Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what WhatsApp alerts prevent.'
+  :'Miner alpha-01 stopped. This alert is simulated in the dashboard — no stopped-miner WhatsApp alert was sent for this simulation. Reply RESTART to bring it back; rewards are at risk until then.';
+ $('insight').textContent=r?'Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.'
   :'Miner is down. Every minute stopped is emissions lost. Restart first, investigate second.';
- $('minerRows').innerHTML=state.miners.map((m,i)=>{const off=m.main&&!r;
-  return '<tr><td><b>'+m.n+'</b></td><td class="hideM">'+m.s+'</td><td><span class="pill '+(off?'bad':'ok')+'">'+(off?'STOPPED':'RUNNING')+'</span></td><td>'+(m.main?state.score:m.score)+'</td><td class="hideM">'+m.up+'</td><td>'+(m.main?'<button class="btn" style="padding:7px 14px" onclick="sendCmd(\'RESTART\')">Restart</button>':'<span class="pill sky">SAMPLE</span>')+'</td></tr>';}).join('');
- $('subnetRows').innerHTML=state.subnets.map(s=>'<tr><td><b>'+s.n+'</b></td><td>'+s.t+'</td><td>'+s.uid+'</td><td><span class="pill '+((s.st==='Live (simulated)'||s.st==='Live testnet')?'ok':'sky')+'">'+s.st+'</span></td></tr>').join('');
- $('deployList').innerHTML=state.deployments.map(d=>'<div class="note-item"><div><b>'+d.n+'</b><br><small>'+d.when+'</small></div><span class="pill sky">'+d.st+'</span></div>').join('');
+ $('minerRows').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
+  return '<tr><td><b>'+m.n+'</b>'+(m.main?' <span class="pill warn">SHARED DEMO</span>':'')+'</td><td>'+m.s+'</td>'+
+  '<td><span class="pill '+(off?'bad':'ok')+'"><span class="dot'+(off?' off':'')+'" style="width:6px;height:6px;box-shadow:none"></span>'+(off?'STOPPED':'RUNNING')+'</span></td>'+
+  '<td>'+(m.main?state.score:m.score)+'/100</td><td>'+(m.main?(r?'12s ago':'no heartbeat'):m.hb)+'</td><td>'+minerAction(m)+'</td></tr>';}).join('');
+ $('minerCards').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
+  return '<div class="miner-card"><div class="mc-head"><b>'+m.n+'</b>'+(m.main?' <span class="pill warn">DEMO</span>':'')+
+  '<span class="pill '+(off?'bad':'ok')+'">'+(off?'STOPPED':'RUNNING')+'</span></div>'+
+  '<div class="mc-grid"><div><small>Subnet</small><b style="font-size:13px">'+m.s+'</b></div>'+
+  '<div><small>Health</small><b>'+(m.main?state.score:m.score)+'/100</b></div>'+
+  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(r?'12s ago':'none'):m.hb)+'</b></div></div>'+
+  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join('');
+ $('subnetRows').innerHTML=state.subnets.map(s=>'<tr><td><b>'+esc(s.n)+'</b></td><td class="hideM">'+esc(s.t)+'</td><td style="font-family:var(--mono)">'+esc(s.uid)+'</td>'+
+  '<td><span class="pill '+(s.st==='Live testnet'?'ok':s.st==='Live (simulated)'?'warn':'sky')+'">'+esc(s.st)+'</span></td></tr>').join('');
+ $('deployList').innerHTML=state.deployments.map(d=>
+  '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
+  '<span class="pill '+(d.real?'ok':'sky')+'" style="margin-left:auto">'+esc(d.st)+'</span></div>').join('');
  drawAll();
 }
-/* Shared demo-miner state: dashboard, Telegram, Meta WhatsApp and Twilio
-   all read/write /api/state, so STOP/RESTART anywhere shows everywhere. */
+
+/* ---------- shared demo-miner state (/api/state) ---------- */
 function applySharedState(d,announce){
  if(!d||!d.state)return;
  const was=state.running;
@@ -518,11 +902,15 @@ function applySharedState(d,announce){
  state.uptime=parseFloat(d.state.uptime)||state.uptime;
  state.lastSource=d.state.lastSource;
  if(announce&&was!==state.running){
-  logCmd((state.running?'RESTART':'STOP')+' — via '+(d.state.lastSource||'shared state'));
+  const src=d.state.lastSource||'shared state';
+  logCmd((state.running?'RESTART':'STOP')+' — via '+src);
   msg(state.running?'✅ alpha-01 is back (shared state).\nScore '+state.score+'/100.'
    :'⚠ TaoPocket alert\nMiner alpha-01 has stopped (shared state).\nReply RESTART to restart it.',false,!state.running);
   notify(state.running?'Miner alpha-01 recovered':'Miner alpha-01 stopped',
-   'Shared demo state changed via '+(d.state.lastSource||'another surface')+'.');
+   'Shared demo state changed via '+src+'.');
+  addActivity(state.running?'i-refresh':'i-alert',
+   state.running?'Miner recovered':'Miner stopped','Shared state via '+src);
+  toast(state.running?'Miner running':'Miner stopped','Shared state updated via '+src+'.',!state.running);
  }
  render();}
 async function postSharedCommand(command){
@@ -539,98 +927,173 @@ async function pollSharedState(){
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.ok)applySharedState(d,true);
  }catch(e){}}
-function simulateStop(){if(!state.running){msg('Miner is already stopped. Reply RESTART to bring it back.');return;}
- logCmd('ALERT — miner stopped');
- postSharedCommand('STOP').then(d=>{
+function setBusy(busy){
+ const b=$('topRestart');if(!b)return;
+ b.disabled=busy;
+ b.innerHTML=busy?'<span class="spin"></span>Working…':'<svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner';}
+function simulateStop(){
+ if(!state.running){toast('Already stopped','alpha-01 is stopped. Reply RESTART to bring it back.',true);return;}
+ logCmd('ALERT — miner stopped');setBusy(true);
+ postSharedCommand('STOP').then(d=>{setBusy(false);
   if(!d){state.running=false;state.score=41;render();}
   msg('⚠ TaoPocket alert\nMiner alpha-01 has stopped.\nNo heartbeat for 60 seconds. Rewards at risk.\nReply RESTART to restart it.',false,true);
-  notify('Miner alpha-01 stopped','Shared demo state: STOP applied. Telegram/WhatsApp STATUS will now report STOPPED.');});}
-function sendCmd(raw){const c=(raw||'').trim().toUpperCase();if(!c)return;msg(c,true);logCmd(c);
- if(c==='RESTART'||c==='STOP'||c==='STATUS'||c==='HELP'){
-  postSharedCommand(c).then(d=>{
+  notify('Miner alpha-01 stopped','Shared demo state: STOP applied. Telegram/WhatsApp STATUS will now report STOPPED.');
+  addActivity('i-alert','Miner stopped','Simulated stop · shared state');
+  toast('Miner stopped','Dashboard, Telegram and WhatsApp now report STOPPED.',true);});}
+function sendCmd(raw){
+ const c=(raw||'').trim().toUpperCase();if(!c)return;
+ msg(c,true);logCmd(c);
+ if(['RESTART','STOP','STATUS','HELP'].includes(c)){
+  if(c==='STOP'){simulateStop();return;}
+  setBusy(true);
+  postSharedCommand(c).then(d=>{setBusy(false);
    if(d&&d.reply)msg(d.reply);
    else if(c==='STATUS')msg(state.running?'📊 alpha-01 RUNNING\nScore '+state.score+'/100 · Uptime '+state.uptime+'% (demo)\nRewards risk: Low'
     :'📊 alpha-01 STOPPED\nScore '+state.score+'/100\nReply RESTART now.');
    else if(c==='HELP')msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nSTOP — simulate stop\nHELP — this list');
+   if(c==='RESTART'){addActivity('i-refresh','Miner restarted','Shared state · dashboard');
+    toast('Miner restarted','alpha-01 is running again (demo).');}
    render();});}
- else msg('Unknown command. Try RESTART, STATUS, STOP or HELP.');render();}
+ else msg('Unknown command. Try RESTART, STATUS, STOP or HELP.');
+ render();}
 function sendFromInput(){sendCmd($('chatIn').value);$('chatIn').value='';}
 
-/* deployer */
-$('tpls').innerHTML=TPLS.map(t=>'<button class="tpl'+(t[0]===state.tpl?' sel':'')+'" onclick="pickTpl(\''+t[0]+'\',this)"><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('');
-function pickTpl(t,el){state.tpl=t;document.querySelectorAll('.tpl').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
-function deploy(){const name=($('subnetName').value.trim()||'MySubnet').replace(/[<>&"]/g,'');
- $('deployBtn').disabled=true;$('deployResult').style.display='none';
- $('steps').innerHTML=STEPS.map((s,i)=>'<div class="step" id="st'+i+'"><span class="st">'+(i+1)+'</span>'+s+'</div>').join('');
- STEPS.forEach((s,i)=>setTimeout(()=>{const el=$('st'+i);el.classList.add('done');el.querySelector('.st').textContent='✓';
-  if(i===STEPS.length-1){const uid='demo-'+Math.floor(100+Math.random()*900);
-   state.subnets.unshift({n:name,t:state.tpl,uid,st:'Live (simulated)'});
-   state.deployments.unshift({n:name+' · '+state.tpl+' · Demo ID '+uid,when:'Just now · guided simulation',st:'Simulated'});
-   const r=$('deployResult');r.style.display='block';
-   r.innerHTML='🧪 <b>'+name+'</b> simulation complete — no real subnet was created.<br>Template: '+state.tpl+' · Demo ID: <b>'+uid+'</b><br>Real TaoPocket subnet remains <b>NetUID 824</b>.<br><a href="#" onclick="openApp(\'subnets\');return false" style="color:var(--tang);font-weight:700">View in Dashboard → Subnets</a>';
-   notify('Deploy simulation complete',name+' · Demo ID '+uid);$('deployBtn').disabled=false;render();}
- },450*(i+1)));}
+/* ---------- deployer simulation ---------- */
+$('tpls').innerHTML=TPLS.map(t=>'<button class="tpl'+(t[0]===state.tpl?' sel':'')+'" role="radio" aria-checked="'+(t[0]===state.tpl)+'" onclick="pickTpl(\''+t[0]+'\',this)"><span class="tic"><svg class="ic lg"><use href="#'+t[2]+'"/></svg></span><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('');
+function pickTpl(t,el){state.tpl=t;document.querySelectorAll('.tpl').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-checked','false');});
+ el.classList.add('sel');el.setAttribute('aria-checked','true');}
+$('workflowSteps').innerHTML=STEPS.map((s,i)=>
+ '<div class="flow-step '+(i<STEPS.length?'done':'')+'"><span class="st">✓</span><span>'+s+' <span class="pill '+(i===3?'ok':'sky')+'" style="margin-left:6px">'+(i===3?'DONE · NETUID 824':'CHECK')+'</span></span></div>').join('');
+let deploying=false;
+function deploy(){
+ if(deploying)return;
+ const raw=$('subnetName').value.trim();
+ const hint=$('nameHint');
+ if(raw&&!/^[A-Za-z0-9 ]+$/.test(raw)){hint.textContent='Use letters, numbers and spaces only.';hint.className='hint err';$('subnetName').focus();return;}
+ hint.textContent='Letters, numbers and spaces. Simulation only — nothing is registered.';hint.className='hint';
+ const name=esc(raw||'MySubnet');
+ deploying=true;
+ const btn=$('deployBtn');btn.disabled=true;
+ btn.innerHTML='<span class="spin"></span>Simulating checks…';
+ $('deployResult').style.display='none';
+ $('steps').innerHTML=STEPS.map((s,i)=>'<div class="flow-step" id="st'+i+'"><span class="st">'+(i+1)+'</span><span>Simulation: '+s.charAt(0).toLowerCase()+s.slice(1)+'</span></div>').join('');
+ STEPS.forEach((s,i)=>{
+  setTimeout(()=>{const el=$('st'+i);el.classList.add('running');el.querySelector('.st').innerHTML='<i></i>';},420*i);
+  setTimeout(()=>{const el=$('st'+i);el.classList.remove('running');el.classList.add('done');el.querySelector('.st').textContent='✓';
+   if(i===STEPS.length-1){
+    const uid='demo-'+Math.floor(100+Math.random()*900);
+    state.subnets.unshift({n:name+' (simulated)',t:state.tpl,uid,st:'Live (simulated)'});
+    state.deployments.unshift({n:name+' · '+state.tpl+' · Demo ID '+uid,when:'Just now · guided simulation',st:'Simulated',real:false});
+    const r=$('deployResult');r.style.display='block';
+    r.innerHTML='🧪 <b>'+name+'</b> simulation complete — no real subnet was created.<br>Template: '+state.tpl+' · Demo ID: <b>'+uid+'</b><br>Real TaoPocket subnet remains <b>NetUID 824</b>.<br><a href="#" onclick="openApp(\'subnets\');return false">View in Dashboard → Subnets</a>';
+    notify('Deploy simulation complete',name+' · Demo ID '+uid);
+    addActivity('i-rocket','Deploy simulation complete',name+' · '+state.tpl);
+    toast('Simulation complete','No real subnet created. NetUID 824 remains the real one.');
+    deploying=false;btn.disabled=false;
+    btn.innerHTML='<svg class="ic sm"><use href="#i-rocket"/></svg>Simulate another deploy';
+    render();}
+  },420*(i+1));});}
 
-/* navigation */
-const TITLES={overview:'Overview',miners:'Miners',subnets:'Subnets',deployments:'Deployments',rewards:'Rewards',analytics:'Analytics',whatsappP:'WhatsApp controls',notes:'Notifications',settings:'Settings'};
-function showPanel(p,el){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+/* ---------- navigation ---------- */
+const TITLES={overview:'Overview',miners:'Miners',subnets:'Subnets',deployments:'Deployments',rewards:'Rewards',
+ analytics:'Analytics',whatsappP:'WhatsApp',notes:'Notifications',settings:'Settings'};
+const ICONS={overview:'i-grid',miners:'i-cpu',subnets:'i-layers',deployments:'i-rocket',rewards:'i-wallet',
+ analytics:'i-chart',whatsappP:'i-message',notes:'i-bell',settings:'i-settings'};
+function showPanel(p){
+ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
  $('p-'+p).classList.add('on');$('panelTitle').textContent=TITLES[p];
- document.querySelectorAll('.snav,.mnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ document.querySelectorAll('.snav,.mnav button,.more-sheet button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ $('moreSheet').classList.remove('open');
  window.scrollTo(0,0);drawAll();}
-$('mnav').innerHTML=Object.keys(TITLES).map(p=>'<button data-p="'+p+'" class="'+(p==='overview'?'on':'')+'" onclick="showPanel(\''+p+'\',this)">'+TITLES[p]+'</button>').join('');
-function openApp(panel){$('site').style.display='none';$('app').style.display='block';if(panel)showPanel(panel);render();}
-function closeApp(){$('app').style.display='none';$('site').style.display='block';drawAll();}
+const MNAV_MAIN=['overview','miners','subnets','whatsappP'];
+$('mnav').innerHTML=MNAV_MAIN.map(p=>'<button data-p="'+p+'" class="'+(p==='overview'?'on':'')+'" onclick="showPanel(\''+p+'\')"><svg class="ic"><use href="#'+ICONS[p]+'"/></svg><span>'+TITLES[p]+'</span></button>').join('')
+ +'<button id="moreBtn" onclick="toggleMore()" aria-haspopup="true"><svg class="ic"><use href="#i-more"/></svg><span>More</span></button>';
+$('moreSheet').innerHTML=Object.keys(TITLES).filter(p=>!MNAV_MAIN.includes(p)).map(p=>
+ '<button data-p="'+p+'" onclick="showPanel(\''+p+'\')"><svg class="ic"><use href="#'+ICONS[p]+'"/></svg>'+TITLES[p]+
+ (p==='notes'?'<span class="bdg">2</span>':'')+'</button>').join('')
+ +'<button onclick="closeApp()"><svg class="ic"><use href="#i-arrow"/></svg>Back to website</button>';
+function toggleMore(){$('moreSheet').classList.toggle('open');}
+function openApp(panel){$('site').style.display='none';$('app').style.display='block';
+ if(panel)showPanel(panel);render();}
+function closeApp(){$('app').style.display='none';$('site').style.display='block';
+ $('moreSheet').classList.remove('open');drawAll();}
 
-/* charts — hand-drawn, no dependencies */
-function chart(id,data,color,fill){const c=$(id);if(!c||!c.offsetParent&&id!=='pvChart')return;
- const dpr=devicePixelRatio||1,w=c.clientWidth||600,h=c.clientHeight||190;
- c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+/* ---------- charts (hand-drawn, tooltips, no dependencies) ---------- */
+const chartSeries={};
+function chart(id,data,color,fill,label,unit){
+ const c=$(id);if(!c)return;
+ chartSeries[id]={data,label,unit:unit||''};
+ const dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(!w||!h)return;
+ c.width=w*dpr;c.height=h*dpr;
+ const x=c.getContext('2d');x.scale(dpr,dpr);
  const min=Math.min(...data)*.92,max=Math.max(...data)*1.04;
- const px=i=>14+i*(w-28)/(data.length-1),py=v=>h-16-(v-min)/(max-min)*(h-36);
- x.strokeStyle='rgba(207,226,243,.15)';for(let i=0;i<4;i++){x.beginPath();x.moveTo(10,16+i*(h-32)/3);x.lineTo(w-10,16+i*(h-32)/3);x.stroke();}
+ const px=i=>16+i*(w-32)/(data.length-1),py=v=>h-18-(v-min)/(max-min)*(h-38);
+ x.strokeStyle='rgba(207,226,243,.13)';x.lineWidth=1;
+ x.fillStyle='rgba(169,190,214,.85)';x.font='10px '+getComputedStyle(document.body).fontFamily;
+ for(let i=0;i<4;i++){const gy=14+i*(h-32)/3;
+  x.beginPath();x.moveTo(12,gy);x.lineTo(w-12,gy);x.stroke();
+  const gv=max-(max-min)*i/3;x.fillText(gv.toFixed(gv>50?0:1),12,gy-3);}
+ const grad=x.createLinearGradient(0,0,0,h);
+ grad.addColorStop(0,color+'66');grad.addColorStop(1,color+'05');
  if(fill){x.beginPath();data.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));
-  x.lineTo(px(data.length-1),h-10);x.lineTo(px(0),h-10);x.closePath();x.fillStyle=color+'55';x.fill();}
+  x.lineTo(px(data.length-1),h-12);x.lineTo(px(0),h-12);x.closePath();x.fillStyle=grad;x.fill();}
  x.beginPath();data.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));
- x.strokeStyle=color;x.lineWidth=3.4;x.shadowColor=color;x.shadowBlur=12;x.lineJoin='round';x.stroke();
- const li=data.length-1;x.beginPath();x.arc(px(li),py(data[li]),4.5,0,7);x.fillStyle=color;x.fill();}
-function drawAll(){const base=state.running?[86,88,87,90,92,91,94]:[86,88,87,90,92,70,41];
- chart('pvChart',base,'#FF8A3D',true);chart('cScore',base,'#FF8A3D',true);
- chart('cReward',[3.1,3.4,3.2,3.8,4.0,3.9,state.running?4.2:1.4],'#FF8A3D',true);
- chart('cUp',[99.8,99.5,100,99.1,99.6,99.3,state.running?99.2:92.0],'#CFE2F3',false);
- chart('cDist',[62,71,78,84,88,91,94],'#FF8A3D',true);}
-addEventListener('resize',drawAll);
+ x.strokeStyle=color;x.lineWidth=2.6;x.lineJoin='round';x.lineCap='round';x.stroke();
+ data.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),i===data.length-1?4.4:2.6,0,7);
+  x.fillStyle=i===data.length-1?color:'#13203A';x.fill();
+  x.strokeStyle=color;x.lineWidth=1.6;x.stroke();});
+ c._px=px;c._py=py;
+ if(!c._tipBound){c._tipBound=true;
+  const show=e=>{
+   const s=chartSeries[id];if(!s||!c._px)return;
+   const rect=c.getBoundingClientRect();
+   const cx=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+   let best=0,bd=1e9;
+   s.data.forEach((v,i)=>{const d=Math.abs(c._px(i)-cx);if(d<bd){bd=d;best=i;}});
+   const tip=$(id+'Tip');if(!tip)return;
+   tip.textContent=s.label+' · Day '+(best+1)+': '+s.data[best]+s.unit;
+   tip.style.left=c._px(best)+'px';tip.style.top=c._py(s.data[best])+'px';
+   tip.classList.add('show');};
+  const hide=()=>{const tip=$(id+'Tip');if(tip)tip.classList.remove('show');};
+  c.addEventListener('mousemove',show);c.addEventListener('touchstart',show,{passive:true});
+  c.addEventListener('touchmove',show,{passive:true});
+  c.addEventListener('mouseleave',hide);c.addEventListener('touchend',hide);}}
+function drawAll(){
+ const base=state.running?[86,88,87,90,92,91,92]:[86,88,87,90,92,70,41];
+ chart('pvChart',base,'#FF8A3D',true,'Validator score','/100');
+ chart('cScore',base,'#FF8A3D',true,'Validator score','/100');
+ chart('cReward',[3.1,3.4,3.2,3.8,4.0,3.9,state.running?4.2:1.4],'#FF8A3D',true,'Sample rewards',' τ');
+ chart('cUp',[99.8,99.5,100,99.1,99.6,99.3,state.running?99.1:92.0],'#CFE2F3',false,'Uptime','%');
+ chart('cDist',[62,71,78,84,88,91,92],'#FFAB61',true,'Health score','/100');}
+let resizeT;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(drawAll,120);});
 
-/* Live WhatsApp sandbox polling: page asks /api/poll about every 12s.
-   `since` is persisted so a command sent while the page was closed is
-   answered once when it reopens (within the route's 10-minute window).
-   Web Locks serialise multiple tabs where available. */
+/* ---------- WhatsApp sandbox polling (/api/poll, ~12s) ---------- */
 let pollBusy=false;
 async function pollOnce(){
-  const run=async()=>{
-    if(pollBusy)return; pollBusy=true;
-    try{
-      let since=localStorage.getItem('taopocketPollSince');
-      if(!since){since=new Date(Date.now()-10*60*1000).toISOString();localStorage.setItem('taopocketPollSince',since);}
-      const r=await fetch('/api/poll?since='+encodeURIComponent(since),{cache:'no-store'});
-      const d=await r.json().catch(()=>({}));
-      if(r.ok&&d.ok){
-        if(d.latest&&Date.parse(d.latest)>Date.parse(since))localStorage.setItem('taopocketPollSince',d.latest);
-        const el=$('pollStatus');
-        if(el)el.textContent=(d.answered&&d.answered.length)
-          ?'✅ WhatsApp auto-check on — replied to '+d.answered.map(a=>a.command).join(', ')+'. Keep this page open.'
-          :'✅ WhatsApp auto-check on — send STATUS to +1 737 250 8034. Keep this page open.';
-      }else{
-        const el=$('pollStatus');if(el)el.textContent='WhatsApp auto-check will retry… keep this page open.';
-      }
-    }catch(e){const el=$('pollStatus');if(el)el.textContent='WhatsApp auto-check will retry… keep this page open.';}
-    finally{pollBusy=false;}
-  };
-  if(navigator.locks&&navigator.locks.request){await navigator.locks.request('taopocket-poll',run);}
-  else await run();
-}
+ const run=async()=>{
+  if(pollBusy)return;pollBusy=true;
+  try{
+   let since=localStorage.getItem('taopocketPollSince');
+   if(!since){since=new Date(Date.now()-10*60*1000).toISOString();localStorage.setItem('taopocketPollSince',since);}
+   const r=await fetch('/api/poll?since='+encodeURIComponent(since),{cache:'no-store'});
+   const d=await r.json().catch(()=>({}));
+   const el=$('pollStatus');
+   if(r.ok&&d.ok){
+    if(d.latest&&Date.parse(d.latest)>Date.parse(since))localStorage.setItem('taopocketPollSince',d.latest);
+    if(el)el.textContent=(d.answered&&d.answered.length)
+     ?'✅ WhatsApp sandbox replied to '+d.answered.map(a=>a.command).join(', ')+'. Keep this page open.'
+     :'✅ WhatsApp sandbox check on — send STATUS to +1 737 250 8034. Keep this page open.';
+   }else if(el)el.textContent='WhatsApp sandbox check will retry… keep this page open.';
+  }catch(e){const el=$('pollStatus');if(el)el.textContent='WhatsApp sandbox check will retry… keep this page open.';}
+  finally{pollBusy=false;}};
+ if(navigator.locks&&navigator.locks.request){await navigator.locks.request('taopocket-poll',run);}
+ else await run();}
 
-/* Live testnet proof: /api/testnet-proof reads Bittensor testnet RPC. */
-const proofData={owner:'5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB',hotkey:'5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ',tx:'0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999'};
+/* ---------- live testnet proof (/api/testnet-proof) ---------- */
+const proofData={owner:'5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB',
+ hotkey:'5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ',
+ tx:'0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999'};
 let lastBlock=null;
 const fmtN=n=>n==null?'—':Number(n).toLocaleString('en-US');
 const shortA=a=>a?a.slice(0,6)+'…'+a.slice(-5):'—';
@@ -643,6 +1106,7 @@ async function loadProof(){
   proofData.owner=d.ownerColdkey;proofData.hotkey=d.ownerHotkey;proofData.tx=d.registration.txHash;
   badge.classList.remove('err');
   bt.textContent=d.active?'Live · Started':'Live · '+d.subnetState;
+  ['proofState','proofBlock','proofBalance'].forEach(id=>$(id).classList.remove('skeleton'));
   $('proofState').textContent=d.subnetState;
   const blk=$('proofBlock');blk.textContent=fmtN(d.currentBlock);
   if(lastBlock!==null&&d.currentBlock!==lastBlock){blk.classList.add('flash');setTimeout(()=>blk.classList.remove('flash'),700);}
@@ -657,29 +1121,29 @@ async function loadProof(){
    if(d.identity.name)$('proofName').textContent=d.identity.name+' · NetUID '+d.netuid;
    if(d.identity.description)$('proofDesc').textContent=d.identity.description;
    if(d.identity.website)$('proofSite').href=d.identity.website;
-   if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;
-  }
+   if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;}
   $('proofChecked').textContent='Last checked: '+new Date(d.checkedAt).toLocaleTimeString();
   err.style.display='none';
  }catch(e){
   badge.classList.add('err');bt.textContent='Chain check failed';
+  ['proofState','proofBlock','proofBalance'].forEach(id=>$(id).classList.remove('skeleton'));
   $('proofState').textContent='Unverified now';
   $('proofChecked').textContent='Last checked: '+new Date().toLocaleTimeString();
   err.textContent='⚠ Could not reach Bittensor testnet RPC just now — showing registration record only (NetUID 824, block 8,775,234). Tap Refresh proof to retry.';
-  err.style.display='block';
- }
-}
+  err.style.display='block';}}
 document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',async()=>{
  const v=proofData[b.dataset.copy];if(!v)return;
- try{await navigator.clipboard.writeText(v);b.textContent='Copied ✓';}
+ try{await navigator.clipboard.writeText(v);b.textContent='Copied ✓';toast('Copied','Value copied to clipboard.');}
  catch(e){b.textContent=v.slice(0,10)+'…';}
- setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);
-}));
-$('proofRefresh').addEventListener('click',loadProof);
-loadProof();setInterval(loadProof,12000);
+ setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);}));
+$('proofRefresh').addEventListener('click',()=>{loadProof();toast('Refreshing proof','Reading Bittensor testnet chain…');});
 
+/* ---------- init ---------- */
+addActivity('i-check','Dashboard ready','Demo miner · shared state connected');
+addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
+loadProof();setInterval(loadProof,12000);
 pollOnce();setInterval(pollOnce,12000);
 pollSharedState();setInterval(pollSharedState,5000);
-msg('👋 Welcome to TaoPocket (demo miner, live WhatsApp sandbox).\nYour simulated miner alpha-01 is running, score 92/100.\nKeep this page open and send STATUS on WhatsApp to +1 737 250 8034.');
+msg('👋 Welcome to TaoPocket (demo miner).\nYour simulated miner alpha-01 is running, score 92/100.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
 renderNotes();render();
 </script></body></html>
