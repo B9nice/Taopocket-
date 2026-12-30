@@ -703,7 +703,12 @@ td b{color:#fff;font-weight:600}
  .step-card+.step-card{padding-left:0;border-left:0}
  .proof{padding:18px}.deploy{padding:18px}
  .tpls{grid-template-columns:1fr 1fr}
- main.dash{padding:0 16px 104px}
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ main.dash{padding:0 16px 104px;width:100%;max-width:none;margin:0;min-width:0}
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .panel,.box,.kpis{min-width:0}
+ .activity-item>div:nth-child(2){flex:1;min-width:0}
  .topbar{margin:0 -16px 18px;padding:14px 16px}
  .topbar h2{font-size:18px}
  .topbar .tsub{display:none}
@@ -724,6 +729,11 @@ td b{color:#fff;font-weight:600}
  .hero-proof div{flex:1 1 42%;padding-right:12px}
  .hero-proof div+div{padding-left:14px}
  .kpi{padding:14px 15px}.kpi b{font-size:20px}
+ .topbar{gap:10px}
+ .topbar .tblock{flex:1 1 100%}
+ .topbar .sp{display:none}
+ .topbar .btn{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px;white-space:nowrap}
+ .quick button{flex:1 1 auto;justify-content:center}
  .box{padding:16px}
  .conn{flex-wrap:wrap}.conn .btn{margin-left:47px}
  .proof-cell{padding:12px 14px}.proof-cell b{font-size:15.5px}
