@@ -137,7 +137,7 @@ export default async function handler(req, res) {
       isSyncing: health ? health.isSyncing : null,
       registration: REGISTRATION,
       checkedAt: new Date().toISOString(),
-      note: 'Read live from Bittensor testnet RPC. Test TAO has no cash value. Miner/validator mechanism remains demo.',
+      note: 'Read live from Bittensor testnet RPC. Test TAO has no cash value. Miner UID 1 and Validator UID 2 agents run on this testnet subnet.',
     };
     cache = { at: Date.now(), body };
     res.setHeader('Cache-Control', 'public, s-maxage=12, stale-while-revalidate=30');

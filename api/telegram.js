@@ -3,7 +3,7 @@
 // WhatsApp remains TaoPocket's main control surface. This Telegram bot is
 // a public fallback so hackathon judges can test the same allowlisted
 // commands without registering a phone number while Meta reviews the
-// public WhatsApp number. The miner is a demo simulation.
+// public WhatsApp number. Commands control the live testnet miner agent.
 //
 // Secrets live ONLY in Vercel environment variables, never in code/chat:
 //   TELEGRAM_BOT_TOKEN       (from BotFather)
@@ -58,7 +58,7 @@ export function telegramReplyFor(text, state) {
       "👋 TaoPocket judge fallback. WhatsApp is the main product.",
       "STATUS · RESTART · STOP · HELP",
       "Send /alerts to get a Telegram ping when the miner stops or restarts from the dashboard. /alertsoff stops alerts.",
-      "Demo miner only — no keys, real TAO, or mainnet.",
+      "Live testnet miner UID 1 on NetUID 824 — no keys, real TAO, or mainnet.",
     ].join(String.fromCharCode(10));
   }
   return replyForState(command, state);
@@ -178,7 +178,7 @@ export default async function handler(req, res) {
   if (alertAction && chatId) {
     const sub = await sharedAlertSubscription(chatId, alertAction === "subscribe");
     reply = alertAction === "subscribe"
-      ? "🔔 TaoPocket alerts ON. I will ping you here when the demo miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
+      ? "🔔 TaoPocket alerts ON. I will ping you here when the testnet miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
       : "🔕 TaoPocket alerts OFF. You will not get dashboard stop/restart pings. Send /alerts to turn them back on.";
     if (!sub.ok) reply = "TaoPocket: could not save your alert setting. Please try /alerts again.";
   } else if (command) {

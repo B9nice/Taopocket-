@@ -1,5 +1,5 @@
 // TaoPocket Twilio TwiML webhook route (kept for a future Twilio webhook
-// configuration). Applies commands to the same shared demo-miner state
+// configuration). Applies commands to the same shared live testnet-miner state
 // as Telegram, Meta WhatsApp, Twilio polling, and the dashboard.
 
 import { commandOf, sharedCommand } from "./_miner.js";

@@ -2,7 +2,7 @@
 // Keys live ONLY in Vercel environment variables:
 //   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM
 // The page polls this route; it lists recent Twilio messages, answers
-// fresh TaoPocket commands, and replies through Twilio. Miner is demo.
+// fresh TaoPocket commands, and replies through Twilio. Commands control live testnet Miner UID 1.
 
 import { commandOf, replyForState, sharedCommand } from "./_miner.js";
 const SANDBOX_NUMBER = "+17372508034";

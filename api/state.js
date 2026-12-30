@@ -1,4 +1,4 @@
-// TaoPocket shared demo-miner state endpoint.
+// TaoPocket shared live testnet-miner state endpoint.
 //
 //   GET  /api/state                      -> current shared state
 //   POST /api/state {command, source}    -> apply STATUS/RESTART/STOP/HELP
@@ -6,7 +6,7 @@
 //
 // Telegram, Meta WhatsApp, Twilio poll/TwiML, and the dashboard all go
 // through this endpoint, so STOP/RESTART on any surface is reflected on
-// every other surface. Demo miner only — no keys, real TAO, or mainnet.
+// every other surface. Live testnet miner UID 1 — no keys, real TAO, or mainnet.
 // Storage: KV REST if configured, otherwise warm-instance memory (see
 // api/_miner.js for the honest limits).
 

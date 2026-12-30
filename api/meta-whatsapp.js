@@ -15,7 +15,7 @@
 //   META_GRAPH_API_VERSION      (defaults to v23.0)
 //
 // Free-form text replies are sent inside Meta's 24-hour customer-service
-// window opened by the inbound command. The miner remains a demo.
+// window opened by the inbound command. Commands control live testnet Miner UID 1.
 
 import crypto from "node:crypto";
 import { commandOf, sharedCommand } from "./_miner.js";

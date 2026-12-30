@@ -1,6 +1,6 @@
-// TaoPocket shared demo-miner state.
+// TaoPocket shared live testnet-miner state.
 //
-// One demo miner, many control surfaces: Telegram judge fallback, Meta
+// One live testnet miner agent, many control surfaces: Telegram judge fallback, Meta
 // WhatsApp webhook, Twilio poll/TwiML routes, and the dashboard. All of
 // them apply commands through the central /api/state endpoint so a STOP
 // sent on Telegram is what STATUS reports on WhatsApp and what the
@@ -8,7 +8,7 @@
 //
 // Durable storage: KV REST if configured, otherwise the private Vercel
 // Blob store connected to this project (BLOB_READ_WRITE_TOKEN). Both the
-// demo-miner state and Telegram alert subscribers survive cold starts and
+// testnet-miner state and Telegram alert subscribers survive cold starts and
 // are shared across serverless instances. Warm-instance memory is only a
 // fallback if no durable store is configured or a store read fails.
 // No wallet keys, real TAO, or mainnet are touched.
@@ -116,14 +116,14 @@ export async function readState() {
       const parsed = normalize(typeof raw === "string" ? JSON.parse(raw) : raw);
       if (parsed) Object.assign(store, parsed);
     } catch {
-      // Fall through to warm-instance copy; demo state must not hard-fail.
+      // Fall through to warm-instance copy; miner state must not hard-fail.
     }
   } else if (blobConfig()) {
     try {
       const parsed = normalize(await blobReadJson(BLOB_STATE_PATH));
       if (parsed) Object.assign(store, parsed);
     } catch {
-      // Fall through to warm-instance copy; demo state must not hard-fail.
+      // Fall through to warm-instance copy; miner state must not hard-fail.
     }
   }
   return { ...store };
@@ -177,7 +177,7 @@ export function replyForState(command, state) {
   if (command === "STOP")
     return "⚠️ TaoPocket: Testnet miner agent stopped. Send RESTART to resume it.";
   if (command === "HELP")
-    return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = simulate stop, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
+    return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = stop testnet miner UID 1, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
   if (s.status === "STOPPED")
     return `⛏️ TaoPocket miner: STOPPED. Score ${s.score}. Uptime ${s.uptime}. Send RESTART to restart it. (Testnet miner, NetUID 824)`;
   return `⛏️ TaoPocket miner: RUNNING. Score ${s.score}. Uptime ${s.uptime}. Send RESTART or HELP. (Testnet miner, NetUID 824)`;
@@ -185,7 +185,7 @@ export function replyForState(command, state) {
 
 
 // ---- Telegram alert subscribers (opt-in via /alerts) ----
-// Chat IDs that asked for a Telegram ping when the demo miner is stopped
+// Chat IDs that asked for a Telegram ping when the testnet miner is stopped
 // or restarted from a non-Telegram surface (dashboard / WhatsApp). Same
 // durable storage story as miner state: KV if configured, otherwise the
 // private Vercel Blob store. Subscriptions survive cold starts and are
