@@ -6,16 +6,17 @@
 // sent on Telegram is what STATUS reports on WhatsApp and what the
 // dashboard shows.
 //
-// Honest limits: without a KV store configured (KV_REST_API_URL +
-// KV_REST_API_TOKEN, or the UPSTASH_REDIS_REST_* equivalents), state
-// lives in the warm serverless instance serving /api/state. It resets
-// to RUNNING on cold start / redeploy and, under heavy concurrency,
-// separate instances could briefly disagree. That is acceptable for a
-// labelled demo miner; production would use a database-backed state +
-// audit log. No wallet keys, real TAO, or mainnet are touched.
+// Durable storage: KV REST if configured, otherwise the private Vercel
+// Blob store connected to this project (BLOB_READ_WRITE_TOKEN). Both the
+// demo-miner state and Telegram alert subscribers survive cold starts and
+// are shared across serverless instances. Warm-instance memory is only a
+// fallback if no durable store is configured or a store read fails.
+// No wallet keys, real TAO, or mainnet are touched.
 
 const STATE_KEY = "taopocket:demo-miner-state";
 const ALERTS_KEY = "taopocket:telegram-alert-subscribers";
+const BLOB_STATE_PATH = "taopocket/demo-miner-state.json";
+const BLOB_ALERTS_PATH = "taopocket/telegram-alert-subscribers.json";
 const DEFAULT_STATE_URL =
   "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/state";
 
@@ -61,8 +62,39 @@ function kvConfig() {
   return url && token ? { url: url.replace(/\/$/, ""), token } : null;
 }
 
+function blobConfig() {
+  return Boolean(String(process.env.BLOB_READ_WRITE_TOKEN || "").trim());
+}
+
 export function stateBackend() {
-  return kvConfig() ? "kv" : "warm-instance-memory";
+  if (kvConfig()) return "kv";
+  if (blobConfig()) return "vercel-blob-private";
+  return "warm-instance-memory";
+}
+
+let blobSdkPromise = null;
+async function blobSdk() {
+  if (!blobSdkPromise) blobSdkPromise = import("@vercel/blob");
+  return blobSdkPromise;
+}
+
+async function blobReadJson(pathname) {
+  const { get } = await blobSdk();
+  const result = await get(pathname, { access: "private", useCache: false });
+  if (!result || result.statusCode !== 200 || !result.stream) return null;
+  const text = await new Response(result.stream).text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function blobWriteJson(pathname, value) {
+  const { put } = await blobSdk();
+  await put(pathname, JSON.stringify(value), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    cacheControlMaxAge: 0,
+  });
 }
 
 async function kv(command) {
@@ -86,6 +118,13 @@ export async function readState() {
     } catch {
       // Fall through to warm-instance copy; demo state must not hard-fail.
     }
+  } else if (blobConfig()) {
+    try {
+      const parsed = normalize(await blobReadJson(BLOB_STATE_PATH));
+      if (parsed) Object.assign(store, parsed);
+    } catch {
+      // Fall through to warm-instance copy; demo state must not hard-fail.
+    }
   }
   return { ...store };
 }
@@ -95,6 +134,12 @@ async function writeState(next) {
   if (kvConfig()) {
     try {
       await kv(["SET", STATE_KEY, JSON.stringify(next)]);
+    } catch {
+      // Warm-instance copy already updated.
+    }
+  } else if (blobConfig()) {
+    try {
+      await blobWriteJson(BLOB_STATE_PATH, next);
     } catch {
       // Warm-instance copy already updated.
     }
@@ -134,10 +179,9 @@ export function replyForState(command, state) {
 // ---- Telegram alert subscribers (opt-in via /alerts) ----
 // Chat IDs that asked for a Telegram ping when the demo miner is stopped
 // or restarted from a non-Telegram surface (dashboard / WhatsApp). Same
-// storage story as miner state: KV if configured, else warm-instance
-// memory in the instance serving /api/state (subscriptions are routed
-// through /api/state for exactly that reason). Resets on cold start
-// without KV — users can simply send /alerts again.
+// durable storage story as miner state: KV if configured, otherwise the
+// private Vercel Blob store. Subscriptions survive cold starts and are
+// shared across serverless instances.
 const alertSubscribers =
   globalThis.__taopocketAlertSubscribers ||
   (globalThis.__taopocketAlertSubscribers = new Set());
@@ -147,15 +191,29 @@ async function loadSubscribers() {
     try {
       const raw = await kv(["GET", ALERTS_KEY]);
       const list = typeof raw === "string" ? JSON.parse(raw) : raw;
-      if (Array.isArray(list)) for (const id of list) alertSubscribers.add(String(id));
+      if (Array.isArray(list)) {
+        alertSubscribers.clear();
+        for (const id of list) if (/^-?\d+$/.test(String(id))) alertSubscribers.add(String(id));
+      }
+    } catch { /* warm copy stands */ }
+  } else if (blobConfig()) {
+    try {
+      const list = await blobReadJson(BLOB_ALERTS_PATH);
+      if (Array.isArray(list)) {
+        alertSubscribers.clear();
+        for (const id of list) if (/^-?\d+$/.test(String(id))) alertSubscribers.add(String(id));
+      }
     } catch { /* warm copy stands */ }
   }
   return alertSubscribers;
 }
 
 async function persistSubscribers() {
-  if (!kvConfig()) return;
-  try { await kv(["SET", ALERTS_KEY, JSON.stringify([...alertSubscribers])]); } catch {}
+  if (kvConfig()) {
+    try { await kv(["SET", ALERTS_KEY, JSON.stringify([...alertSubscribers])]); } catch {}
+  } else if (blobConfig()) {
+    try { await blobWriteJson(BLOB_ALERTS_PATH, [...alertSubscribers]); } catch {}
+  }
 }
 
 export async function setAlertSubscription(chatId, subscribed) {
