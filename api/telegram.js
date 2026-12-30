@@ -12,7 +12,7 @@
 //                             and checked in X-Telegram-Bot-Api-Secret-Token)
 
 import crypto from "node:crypto";
-import { commandOf } from "./poll.js";
+import { commandOf, replyForState, sharedCommand } from "./_miner.js";
 
 const seenUpdateIds = new Map(); // update_id -> timestamp; warm-instance guard
 const SEEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -43,25 +43,17 @@ export function telegramCommandOf(text) {
   return commandOf(cleaned);
 }
 
-export function telegramReplyFor(text) {
+export function telegramReplyFor(text, state) {
   const command = telegramCommandOf(text);
-  if (command === "RESTART") {
-    return "✅ TaoPocket: Miner restarted. Status: RUNNING. Score 92. (Demo miner, testnet simulation)";
-  }
-  if (command === "STOP") {
-    return "⚠️ TaoPocket: Miner stopped (simulated). Send RESTART to restart it.";
-  }
+  if (!command) return null;
   if (command === "HELP") {
     return [
       "👋 TaoPocket judge fallback. WhatsApp is the main product.",
       "STATUS · RESTART · STOP · HELP",
       "Demo miner only — no keys, real TAO, or mainnet.",
-    ].join("\n");
+    ].join(String.fromCharCode(10));
   }
-  if (command === "STATUS") {
-    return "⛏️ TaoPocket miner: RUNNING. Score 92. Uptime 99.1%. Send RESTART or HELP. (Demo miner)";
-  }
-  return null;
+  return replyForState(command, state);
 }
 
 const COMMAND_KEYBOARD = {
@@ -168,7 +160,13 @@ export default async function handler(req, res) {
   const chatId = message?.chat?.id;
   const text = callback?.data || message?.text || "";
   const command = telegramCommandOf(text);
-  const reply = telegramReplyFor(text);
+  let reply = null;
+  let sharedState = null;
+  if (command) {
+    const shared = await sharedCommand(command, "telegram");
+    sharedState = shared.state;
+    reply = command === "HELP" ? telegramReplyFor(text, sharedState) : shared.reply;
+  }
 
   if (!chatId || !reply) {
     return res.status(200).json({
@@ -194,6 +192,7 @@ export default async function handler(req, res) {
       ok: true,
       route: "telegram",
       answered: [{ command }],
+      state: sharedState,
       configured: cfg,
     });
   } catch (e) {

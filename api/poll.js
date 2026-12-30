@@ -4,7 +4,7 @@
 // The page polls this route; it lists recent Twilio messages, answers
 // fresh TaoPocket commands, and replies through Twilio. Miner is demo.
 
-const COMMANDS = ["STATUS", "RESTART", "STOP", "HELP"];
+import { commandOf, replyForState, sharedCommand } from "./_miner.js";
 const SANDBOX_NUMBER = "+17372508034";
 const answeredSids = new Set();
 
@@ -20,22 +20,10 @@ export function whatsappAddress(value) {
   return n ? `whatsapp:${n}` : "";
 }
 
-export function commandOf(body) {
-  const t = String(body || "").trim().toUpperCase();
-  if (/^JOIN\b/.test(t)) return null; // sandbox join phrase
-  const words = t.match(/[A-Z]+/g) || [];
-  return words.find((w) => COMMANDS.includes(w)) || null;
-}
+export { commandOf };
 
-export function replyFor(text) {
-  const c = commandOf(text);
-  if (c === "RESTART")
-    return "✅ TaoPocket: Miner restarted. Status: RUNNING. Score 92. (Demo miner, testnet simulation)";
-  if (c === "STOP")
-    return "⚠️ TaoPocket: Miner stopped (simulated). Reply RESTART to restart it.";
-  if (c === "HELP")
-    return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = simulate stop, HELP = this message.";
-  return "⛏️ TaoPocket miner: RUNNING. Score 92. Uptime 99.1%. Reply RESTART or HELP.";
+export function replyFor(text, state) {
+  return replyForState(commandOf(text) || "STATUS", state);
 }
 
 export function isTaoCommand(body) {
@@ -126,7 +114,9 @@ export default async function handler(req, res) {
         continue;
       }
       try {
-        const reply = replyFor(m.body);
+        const cmd0 = commandOf(m.body);
+        const shared = await sharedCommand(cmd0, "twilio-whatsapp");
+        const reply = shared.reply;
         try {
           await twilio("/Messages.json", {
             method: "POST",
@@ -149,12 +139,12 @@ export default async function handler(req, res) {
           const cmd = commandOf(m.body);
           const vars =
             cmd === "RESTART"
-              ? { 1: "TaoPocket miner restarted", 2: "RUNNING score 92" }
+              ? { 1: "TaoPocket miner restarted", 2: `RUNNING score ${shared.state.score}` }
               : cmd === "STOP"
                 ? { 1: "TaoPocket miner stopped", 2: "reply RESTART" }
                 : cmd === "HELP"
                   ? { 1: "TaoPocket STATUS RESTART", 2: "STOP HELP" }
-                  : { 1: "TaoPocket miner RUNNING", 2: "score 92 uptime 99.1%" };
+                  : { 1: `TaoPocket miner ${shared.state.status}`, 2: `score ${shared.state.score} uptime ${shared.state.uptime}` };
           await twilio("/Messages.json", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },

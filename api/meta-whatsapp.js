@@ -18,7 +18,7 @@
 // window opened by the inbound command. The miner remains a demo.
 
 import crypto from "node:crypto";
-import { commandOf, replyFor } from "./poll.js";
+import { commandOf, sharedCommand } from "./_miner.js";
 
 // Ask Vercel/Node not to parse the body so signature verification can use
 // the exact raw bytes Meta signed. The handler also tolerates a parsed body.
@@ -227,7 +227,8 @@ export default async function handler(req, res) {
     if (id) seenMessageIds.set(id, Date.now());
 
     try {
-      await sendText(message.from, replyFor(text));
+      const shared = await sharedCommand(command, "meta-whatsapp");
+      await sendText(message.from, shared.reply);
       answered.push({ command });
     } catch (e) {
       if (id) seenMessageIds.delete(id);

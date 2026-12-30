@@ -56,10 +56,11 @@ Owner's WhatsApp
       │  STATUS / RESTART / STOP / HELP
       ▼
 Meta Cloud API webhook  ──►  /api/meta-whatsapp ─┐
-Telegram judge fallback ──►  /api/telegram      ─┼─► allowlisted command parser
-Twilio sandbox          ──►  /api/poll (12s)  ───┘        │
+Telegram judge fallback ──►  /api/telegram      ─┤
+Twilio sandbox          ──►  /api/poll (12s)    ─┼─► POST /api/state (shared demo miner)
+Dashboard buttons       ──►  POST /api/state    ─┘        │  STATUS/RESTART/STOP/HELP
       ▲                                                    ▼
-      └────────────── reply on WhatsApp ◄── demo miner state / dashboard
+      └────────────── reply on chat ◄── one shared state; dashboard polls /api/state every 5s
 ```
 
 - `index.html` — the whole landing page + dashboard in one dependency-free file, with hand-drawn canvas charts. It also polls `/api/poll` for the Twilio fallback and shows the auto-check status.
@@ -68,6 +69,9 @@ Twilio sandbox          ──►  /api/poll (12s)  ───┘        │
 - `api/telegram.js` — Telegram Bot API webhook for the public judge fallback: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP`, secret-header check, duplicate `update_id` guard, inline command buttons.
 - `api/telegram-setup.js` — idempotent server-side setup: `POST` calls Telegram `setWebhook` (hard-coded TaoPocket URL only) and sets bot name/description/short description/commands/profile photo (`assets/taopocket-logo.jpg`, Navy/Sky/Tangerine) using env secrets, returning sanitized webhook/profile info; `GET` is read-only webhook/profile info.
 - `api/whatsapp.js` — small TwiML webhook endpoint kept for a future Twilio webhook configuration.
+- `api/state.js` + `api/_miner.js` — **shared demo-miner state** (connected 30 December 2026). `GET /api/state` returns `{status, score, uptime, updatedAt, lastCommand, lastSource}`; `POST /api/state {command, source}` applies `STATUS`/`RESTART`/`STOP`/`HELP` and returns the new state plus reply text. Telegram, Meta WhatsApp, Twilio poll/TwiML, and the dashboard (polls every 5 seconds; its Simulate stop / RESTART buttons POST commands) all go through this endpoint, so STOP on Telegram is what WhatsApp `STATUS` reports and what the dashboard shows (status, score, rewards risk, miner table).
+
+**Shared-state storage limit (honest):** if `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) are configured, state persists in KV. Otherwise it lives in the warm serverless instance serving `/api/state`: it resets to `RUNNING` on cold start/redeploy, and under heavy concurrency separate instances could briefly disagree. Fine for a labelled demo miner; production needs database-backed state and a command audit log. TaoPocket state is deliberately **not** mixed into any other project's database.
 
 Production design: a small open-source agent on the miner server sends a heartbeat; if it stops, TaoPocket alerts the owner on WhatsApp; `RESTART` runs one allowlisted restart action on the server — never arbitrary commands, never wallet keys.
 
@@ -140,7 +144,7 @@ curl -X POST https://taopocket-be-nice-hackathon-and-project.vercel.app/api/tele
 
 1. Phone-test Telegram `/start` + `STATUS` on t.me/Taopocketbot (webhook registered 30 December 2026); complete Meta number registration after portfolio review; publish the app; phone-test WhatsApp `STATUS` end to end.
 2. Open-source miner-server agent: heartbeat, stop detection, safe restart allowlist, signed commands.
-3. Database-backed duplicate claim and command audit log, replacing page polling.
+3. Database/KV-backed shared state, duplicate claim and command audit log, replacing warm-instance state and page polling.
 4. Bittensor testnet SDK integration for real subnet registration and hyperparameters.
 5. Owner authentication, per-owner miner linking, and alert rules (score drop, earnings drop).
 6. Mainnet only behind explicit cost display and owner confirmation.

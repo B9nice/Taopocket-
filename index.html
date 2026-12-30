@@ -327,7 +327,7 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 <div class="box"><h3>Plain-English insight</h3><p style="color:var(--mut)" id="insight">Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what WhatsApp alerts prevent.</p></div></section>
 
 <section class="panel" id="p-whatsappP" style="padding:0"><div class="grid2">
-<div class="box"><div class="demo-banner">✅ Live WhatsApp Sandbox: +1 737 250 8034 · join twilio-trial if asked · then STATUS<small>Keep this page open — TaoPocket checks about every 12 seconds and replies on real WhatsApp. Buttons below are an in-browser preview; the miner is simulated, with no real TAO or wallet keys.</small></div><h3>WhatsApp controls (live sandbox + preview)</h3>
+<div class="box"><div class="demo-banner">✅ Live WhatsApp Sandbox: +1 737 250 8034 · join twilio-trial if asked · then STATUS<small>Keep this page open — TaoPocket checks about every 12 seconds and replies on real WhatsApp. Buttons below write to the same shared demo-miner state as Telegram and WhatsApp (/api/state, polled every 5s); the miner is simulated, with no real TAO or wallet keys.</small></div><h3>WhatsApp controls (live sandbox + preview)</h3>
 <p style="color:var(--mut);margin-bottom:16px">Allowlisted commands only. Every command is logged. No shell access, ever.</p>
 <div class="quick" style="justify-content:flex-start;margin:0">
 <button onclick="simulateStop()">⚠ Simulate stop</button><button onclick="sendCmd('RESTART')">RESTART</button>
@@ -350,8 +350,8 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 
 <script>
 const $=id=>document.getElementById(id);
-const state={running:true,score:94,uptime:99.2,log:[],tpl:'Text',
- miners:[{n:'alpha-01',s:'SN1 · Text',score:94,up:'99.2%',main:true},{n:'alpha-02',s:'SN1 · Text',score:88,up:'98.7%'},{n:'beta-01',s:'SN9 · Data',score:91,up:'99.5%'}],
+const state={running:true,score:92,uptime:99.1,lastSource:null,log:[],tpl:'Text',
+ miners:[{n:'alpha-01',s:'SN1 · Text',score:92,up:'99.1%',main:true},{n:'alpha-02',s:'SN1 · Text',score:88,up:'98.7%'},{n:'beta-01',s:'SN9 · Data',score:91,up:'99.5%'}],
  subnets:[{n:'ProofNet (demo)',t:'Text',uid:'—',st:'Sample'}],
  deployments:[{n:'ProofNet (demo)',when:'Sample entry',st:'Simulated'}],
  notes:[{t:'Welcome to TaoPocket',d:'Simulation mode — explore freely, nothing here touches real TAO.',read:false},
@@ -392,19 +392,52 @@ function render(){
  $('deployList').innerHTML=state.deployments.map(d=>'<div class="note-item"><div><b>'+d.n+'</b><br><small>'+d.when+'</small></div><span class="pill sky">'+d.st+'</span></div>').join('');
  drawAll();
 }
+/* Shared demo-miner state: dashboard, Telegram, Meta WhatsApp and Twilio
+   all read/write /api/state, so STOP/RESTART anywhere shows everywhere. */
+function applySharedState(d,announce){
+ if(!d||!d.state)return;
+ const was=state.running;
+ state.running=d.state.status==='RUNNING';
+ state.score=d.state.score;
+ state.uptime=parseFloat(d.state.uptime)||state.uptime;
+ state.lastSource=d.state.lastSource;
+ if(announce&&was!==state.running){
+  logCmd((state.running?'RESTART':'STOP')+' — via '+(d.state.lastSource||'shared state'));
+  msg(state.running?'✅ alpha-01 is back (shared state).\nScore '+state.score+'/100.'
+   :'⚠ TaoPocket alert\nMiner alpha-01 has stopped (shared state).\nReply RESTART to restart it.',false,!state.running);
+  notify(state.running?'Miner alpha-01 recovered':'Miner alpha-01 stopped',
+   'Shared demo state changed via '+(d.state.lastSource||'another surface')+'.');
+ }
+ render();}
+async function postSharedCommand(command){
+ try{
+  const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({command:command,source:'dashboard'}),cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok&&d.ok){applySharedState(d,false);return d;}
+ }catch(e){}
+ return null;}
+async function pollSharedState(){
+ try{
+  const r=await fetch('/api/state',{cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok&&d.ok)applySharedState(d,true);
+ }catch(e){}}
 function simulateStop(){if(!state.running){msg('Miner is already stopped. Reply RESTART to bring it back.');return;}
- state.running=false;state.score=41;logCmd('ALERT — miner stopped');
- msg('⚠ TaoPocket alert\nMiner alpha-01 has stopped.\nNo heartbeat for 60 seconds. Rewards at risk.\nReply RESTART to restart it.',false,true);
- notify('Miner alpha-01 stopped','Simulated dashboard alert. Real WhatsApp STATUS/RESTART replies work while this page is open.');render();}
+ logCmd('ALERT — miner stopped');
+ postSharedCommand('STOP').then(d=>{
+  if(!d){state.running=false;state.score=41;render();}
+  msg('⚠ TaoPocket alert\nMiner alpha-01 has stopped.\nNo heartbeat for 60 seconds. Rewards at risk.\nReply RESTART to restart it.',false,true);
+  notify('Miner alpha-01 stopped','Shared demo state: STOP applied. Telegram/WhatsApp STATUS will now report STOPPED.');});}
 function sendCmd(raw){const c=(raw||'').trim().toUpperCase();if(!c)return;msg(c,true);logCmd(c);
- if(c==='RESTART'){if(state.running){msg('Miner alpha-01 is already running. Score '+state.score+'/100. Nothing to restart.');}
-  else{msg('Restarting alpha-01…');setTimeout(()=>{state.running=true;state.score=94;
-   msg('✅ alpha-01 is back.\nHeartbeat normal. Score recovering to 94/100.');logCmd('RESTART — success');
-   notify('Miner alpha-01 recovered','Restart successful, score back to 94/100.');render();},900);}}
- else if(c==='STATUS'){msg(state.running?'📊 alpha-01 RUNNING\nScore 94/100 · Uptime 99.2% (sample)\nRewards risk: Low'
-  :'📊 alpha-01 STOPPED\nScore 41/100 and dropping\nReply RESTART now.');}
- else if(c==='HELP'){msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nHELP — this list');}
- else msg('Unknown command. Try RESTART, STATUS or HELP.');render();}
+ if(c==='RESTART'||c==='STOP'||c==='STATUS'||c==='HELP'){
+  postSharedCommand(c).then(d=>{
+   if(d&&d.reply)msg(d.reply);
+   else if(c==='STATUS')msg(state.running?'📊 alpha-01 RUNNING\nScore '+state.score+'/100 · Uptime '+state.uptime+'% (demo)\nRewards risk: Low'
+    :'📊 alpha-01 STOPPED\nScore '+state.score+'/100\nReply RESTART now.');
+   else if(c==='HELP')msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nSTOP — simulate stop\nHELP — this list');
+   render();});}
+ else msg('Unknown command. Try RESTART, STATUS, STOP or HELP.');render();}
 function sendFromInput(){sendCmd($('chatIn').value);$('chatIn').value='';}
 
 /* deployer */
@@ -480,6 +513,7 @@ async function pollOnce(){
   else await run();
 }
 pollOnce();setInterval(pollOnce,12000);
-msg('👋 Welcome to TaoPocket (demo miner, live WhatsApp sandbox).\nYour simulated miner alpha-01 is running, score 94/100.\nKeep this page open and send STATUS on WhatsApp to +1 737 250 8034.');
+pollSharedState();setInterval(pollSharedState,5000);
+msg('👋 Welcome to TaoPocket (demo miner, live WhatsApp sandbox).\nYour simulated miner alpha-01 is running, score 92/100.\nKeep this page open and send STATUS on WhatsApp to +1 737 250 8034.');
 renderNotes();render();
 </script></body></html>
