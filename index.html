@@ -196,10 +196,95 @@ ul.tick li:before{color:var(--tang)}
 .demo-banner{box-shadow:0 18px 40px rgba(0,0,0,.30),0 0 34px rgba(255,138,61,.18)}
 canvas{filter:drop-shadow(0 8px 18px rgba(255,138,61,.22))}
 th{color:rgba(207,226,243,.92)} td{color:#fff}
+
+/* ===== Proof redesign 2026-12-30: tidy, mobile-first, Navy/Sky/Tangerine ===== */
+body{font-size:15px}
+.wrap{padding:0 16px}
+nav .wrap{height:58px;gap:14px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.01em}
+.logo img{width:34px;height:34px;border-radius:10px;object-fit:cover;flex:none;border:1px solid rgba(207,226,243,.35)}
+nav .btn{padding:9px 14px;font-size:13px;border-radius:10px;white-space:nowrap}
+.hero{padding:44px 0 36px}
+.hero h1{font-size:clamp(32px,8vw,54px);margin:14px 0 10px}
+.hero p{font-size:15.5px}
+section{padding:48px 0}
+h2{font-size:clamp(24px,5.4vw,36px);margin:10px 0 8px}
+.sub{font-size:14.5px}
+.tag{font-size:10px;padding:4px 9px}
+.btn{padding:11px 18px;border-radius:11px;font-size:14px}
+.stats{gap:20px;margin-top:26px}.stats b{font-size:20px}.stats span{font-size:12px}
+.preview{margin-top:34px;padding:14px;border-radius:18px}
+.pcard{padding:13px;border-radius:12px}.pcard b{font-size:19px}
+.cards{gap:12px;margin-top:26px}.card{padding:20px;border-radius:16px}
+.card h3{font-size:16px;color:var(--navy)}.card p{font-size:13.5px}
+.card .ic{width:38px;height:38px;border-radius:11px;font-size:18px;margin-bottom:12px}
+.demo-banner{font-size:14px;padding:13px 15px;border-radius:13px}
+.demo-banner small{font-size:12.5px;margin-top:4px}
+.kpi{padding:15px;border-radius:14px}.kpi b{font-size:22px}
+.box{padding:17px;border-radius:14px}.box h3{font-size:15.5px}
+.topbar h2{font-size:22px}
+main{padding:22px}
+/* live proof card */
+.proof{margin-top:22px;border:1px solid rgba(255,138,61,.5);border-radius:20px;padding:20px;
+ background:linear-gradient(150deg,rgba(255,138,61,.14),rgba(207,226,243,.07) 45%,rgba(207,226,243,.03));
+ box-shadow:0 24px 54px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16)}
+.proof-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.proof-head img{width:46px;height:46px;border-radius:13px;object-fit:cover;border:1px solid rgba(207,226,243,.4)}
+.proof-head h3{font-size:20px;margin:0}
+.proof-head small{color:var(--mut);display:block;font-size:12px;margin-top:2px}
+.live-badge{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:rgba(255,138,61,.16);
+ border:1px solid rgba(255,138,61,.6);color:var(--tang);font-weight:800;font-size:11px;letter-spacing:.08em;
+ padding:6px 11px;border-radius:99px;text-transform:uppercase}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--tang);box-shadow:0 0 0 4px rgba(255,138,61,.18);animation:pulse 1.8s infinite}
+.live-badge.err{color:var(--sky);border-color:rgba(207,226,243,.5);background:rgba(207,226,243,.1)}
+.live-badge.err .live-dot{background:var(--sky);animation:none;box-shadow:none}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.proof-cell{background:rgba(13,23,41,.45);border:1px solid rgba(207,226,243,.18);border-radius:13px;padding:12px}
+.proof-cell small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.proof-cell b{display:block;font-size:17px;margin-top:3px;color:#fff;word-break:break-word}
+.proof-cell span{font-size:11.5px;color:var(--mut)}
+.proof-rows{margin-top:14px;display:grid;gap:0}
+.proof-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid rgba(207,226,243,.14);font-size:13px;min-width:0}
+.proof-row small{color:var(--mut);flex:0 0 118px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.proof-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--sky);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.proof-row a{color:var(--sky);text-decoration:underline;text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{margin-left:auto;flex:none;background:rgba(207,226,243,.1);border:1px solid rgba(207,226,243,.35);
+ color:var(--sky);font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:99px}
+.copy-btn:active{background:var(--tang);color:var(--navy)}
+.proof-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mut)}
+.refresh-btn{background:transparent;border:1px solid rgba(255,138,61,.6);color:var(--tang);font-weight:800;
+ font-size:12px;padding:7px 13px;border-radius:99px}
+.block-tick{transition:color .3s}.block-tick.flash{color:var(--tang)}
+/* deployer simulation, secondary + tidy */
+.deploy{padding:20px;border-radius:20px;margin-top:16px}
+.deploy h3{font-size:17px}
+.tpls{gap:10px;margin:16px 0}
+.tpl{padding:14px;border-radius:14px;position:relative}
+.tpl .tic{display:block;font-size:19px;margin-bottom:7px;color:var(--tang)}
+.tpl b{font-size:14.5px}.tpl small{font-size:12px}
+.tpl.sel:before{content:"✓";position:absolute;top:9px;right:11px;width:19px;height:19px;border-radius:50%;
+ background:var(--tang);color:var(--navy);font-size:11px;font-weight:900;display:grid;place-items:center}
+.deploy input[type=text]{padding:12px 13px;border-radius:11px;font-size:14px;margin-bottom:11px}
+.deploy .btn{width:100%;text-align:center}
+.step{padding:9px 0;font-size:13.5px;gap:10px}
+.step .st{width:21px;height:21px;font-size:11px}
+.result{font-size:13.5px;padding:14px;border-radius:13px}
+.sim-note{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.07em;
+ text-transform:uppercase;color:var(--sky);border:1px dashed rgba(207,226,243,.45);padding:4px 9px;border-radius:99px;margin-bottom:10px}
+@media(max-width:860px){
+ .proof-grid{grid-template-columns:1fr 1fr}
+ .proof{padding:16px;border-radius:17px}
+ .proof-row small{flex-basis:96px}
+ .live-badge{margin-left:0}
+ .hero{padding:36px 0 30px}
+ main{padding:16px 14px 92px}
+ .kpis{gap:10px}.kpi b{font-size:19px}
+}
 </style></head><body>
 
 <div id="site">
-<nav><div class="wrap"><a class="logo" href="#">Tao<b>Pocket</b></a>
+<nav><div class="wrap"><a class="logo" href="#"><img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">Tao<b>Pocket</b></a>
 <div class="links"><a href="#features">Features</a><a href="#whatsapp">WhatsApp</a><a href="#deploy">Deployer</a><a href="#security">Security</a></div>
 <button class="btn" onclick="openApp()">Open demo dashboard</button></div></nav>
 
@@ -246,20 +331,45 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 <div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()">➤</button></div></div>
 </div></div></section>
 
-<section id="deploy" style="background:var(--navy)"><div class="wrap">
-<span class="tag">Real testnet proof · NetUID 824</span><h2>TaoPocket is already live on Bittensor testnet</h2>
-<div class="deploy" style="border-color:var(--tang);margin-top:24px">
-<div class="tag">✅ Real registered subnet</div>
-<h3 style="font-size:clamp(26px,5vw,40px);margin:12px 0 6px">NetUID 824 · Active</h3>
-<p style="color:var(--mut);word-break:break-word">Registered and started at block <strong style="color:var(--sky)">8,775,234</strong> · Extrinsic 8775234-0006<br>Owner coldkey: 5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB<br>No mainnet or real TAO. Miner/validator mechanism remains demo.</p>
+<section id="deploy" style="background:transparent"><div class="wrap">
+<span class="tag">Live testnet proof · NetUID 824</span><h2>Running on Bittensor testnet — check it live</h2>
+<p class="sub">This card reads the Bittensor testnet chain directly, every few seconds. If the chain says Started, TaoPocket is running there. No screenshot, no claim — live chain data.</p>
+
+<div class="proof" id="proofCard">
+ <div class="proof-head">
+  <img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">
+  <div><h3 id="proofName">TaoPocket · NetUID 824</h3><small id="proofDesc">Bittensor testnet subnet</small></div>
+  <span class="live-badge" id="proofBadge"><span class="live-dot"></span><span id="proofBadgeText">Checking chain…</span></span>
+ </div>
+ <div class="proof-grid">
+  <div class="proof-cell"><small>Subnet state</small><b id="proofState">—</b><span>from chain storage</span></div>
+  <div class="proof-cell"><small>Current block</small><b class="block-tick" id="proofBlock">—</b><span id="proofPeers">testnet RPC</span></div>
+  <div class="proof-cell"><small>Registered at</small><b id="proofRegBlock">8,775,234</b><span id="proofAge">—</span></div>
+  <div class="proof-cell"><small>Owner balance</small><b id="proofBalance">—</b><span>test TAO · no cash value</span></div>
+ </div>
+ <div class="proof-rows">
+  <div class="proof-row"><small>Owner coldkey</small><code id="proofOwner">5CRvXC…i5hVB</code><button class="copy-btn" data-copy="owner">Copy</button></div>
+  <div class="proof-row"><small>Owner hotkey</small><code id="proofHotkey">5DF3xx…ZJbZ</code><button class="copy-btn" data-copy="hotkey">Copy</button></div>
+  <div class="proof-row"><small>Registration</small><code>Extrinsic 8775234-0006</code><button class="copy-btn" data-copy="tx">Copy tx</button></div>
+  <div class="proof-row"><small>On-chain site</small><a id="proofSite" href="https://taopocket-be-nice-hackathon-and-project.vercel.app" target="_blank" rel="noopener">taopocket…vercel.app</a></div>
+  <div class="proof-row"><small>On-chain repo</small><a id="proofRepo" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">github.com/B9nice/Taopocket-</a></div>
+ </div>
+ <div class="proof-foot">
+  <button class="refresh-btn" id="proofRefresh">↻ Refresh proof</button>
+  <span id="proofChecked">Last checked: —</span>
+  <span>·</span><span>Source: test.finney.opentensor.ai</span>
+ </div>
+ <p id="proofError" style="display:none;margin-top:12px;font-size:13px;color:var(--tang)"></p>
 </div>
+
 <div class="deploy">
-<h3>Try the deployer flow — guided simulation</h3>
-<p style="color:var(--mut);margin:8px 0 4px">This button does <strong style="color:var(--sky)">not</strong> create another real subnet. It only shows the steps TaoPocket would guide you through.</p>
+<span class="sim-note">🧪 Guided simulation</span>
+<h3>Try the deployer flow</h3>
+<p style="color:var(--mut);margin:7px 0 2px;font-size:13.5px">NetUID 824 above is the real one. This button does <strong style="color:var(--sky)">not</strong> create another subnet — it only rehearses the steps TaoPocket guides you through.</p>
 <div class="tpls" id="tpls"></div>
 <input type="text" id="subnetName" placeholder="Subnet name — e.g. ProofNet" maxlength="32">
 <button class="btn" id="deployBtn" onclick="deploy()">Simulate another deploy →</button>
-<div id="steps" style="margin-top:18px"></div>
+<div id="steps" style="margin-top:14px"></div>
 <div class="result" id="deployResult"></div>
 </div></div></section>
 
@@ -270,7 +380,7 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 <p style="color:var(--mut);margin-top:12px">Production path: server agent → WhatsApp API → testnet SDK → audited owner commands.</p></div>
 </div></div></section>
 
-<footer><div class="wrap"><div><a class="logo" href="#">Tao<b>Pocket</b></a><p style="margin-top:8px">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
+<footer><div class="wrap"><div><a class="logo" href="#"><img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">Tao<b>Pocket</b></a><p style="margin-top:8px">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
 <div><b style="color:#fff">Product</b><br><a href="#features">Features</a><br><a href="#whatsapp">WhatsApp control</a><br><a href="#deploy">Subnet deployer</a></div>
 <div><b style="color:#fff">Trust</b><br><a href="#security">Security</a><br>Simulation labelled<br>No keys, ever</div>
 <div><b style="color:#fff">App</b><br><a href="#" onclick="openApp();return false">Open demo dashboard</a><br>Testnet first<br>MIT open source</div></div></footer>
@@ -278,7 +388,7 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 
 <!-- ================= DASHBOARD ================= -->
 <div id="app"><div class="shell">
-<aside class="side"><div class="logo">Tao<b>Pocket</b></div>
+<aside class="side"><div class="logo"><img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">Tao<b>Pocket</b></div>
 <button class="snav on" data-p="overview" onclick="showPanel('overview',this)">▦ Overview</button>
 <button class="snav" data-p="miners" onclick="showPanel('miners',this)">♥ Miners</button>
 <button class="snav" data-p="subnets" onclick="showPanel('subnets',this)">⬢ Subnets</button>
@@ -313,9 +423,9 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 <table><thead><tr><th>Miner</th><th class="hideM">Subnet</th><th>Status</th><th>Score</th><th class="hideM">Uptime</th><th>Action</th></tr></thead>
 <tbody id="minerRows"></tbody></table></div></section>
 
-<section class="panel" id="p-subnets" style="padding:0"><div class="box"><h3>Your subnets <span class="pill sky">TESTNET · SIMULATION</span></h3>
+<section class="panel" id="p-subnets" style="padding:0"><div class="box"><h3>Your subnets <span class="pill ok">NETUID 824 LIVE TESTNET</span> <span class="pill sky">REST SAMPLE</span></h3>
 <table><thead><tr><th>Name</th><th>Template</th><th>NetUID</th><th>Status</th></tr></thead><tbody id="subnetRows"></tbody></table>
-<p style="color:var(--mut);margin-top:14px">Deploy a new one from the website deployer — it appears here automatically.</p></div></section>
+<p style="color:var(--mut);margin-top:14px;font-size:13px">NetUID 824 is verified live on the website proof card. Simulated deploys appear here as sample entries.</p></div></section>
 
 <section class="panel" id="p-deployments" style="padding:0"><div class="box"><h3>Deployment history</h3><div id="deployList"></div></div></section>
 
@@ -362,7 +472,7 @@ const state={running:true,score:92,uptime:99.1,lastSource:null,log:[],tpl:'Text'
  deployments:[{n:'ProofNet (demo)',when:'Sample entry',st:'Simulated'}],
  notes:[{t:'Welcome to TaoPocket',d:'Simulation mode — explore freely, nothing here touches real TAO.',read:false},
         {t:'Miner alpha-01 healthy',d:'Health score 94/100, heartbeat normal.',read:false}]};
-const TPLS=[['Text','Chat & language tasks'],['Image','Image generation'],['Prediction','Forecasting tasks'],['Data','Scraping & datasets']];
+const TPLS=[['Text','Chat & language tasks','💬'],['Image','Image generation','🖼'],['Prediction','Forecasting tasks','📈'],['Data','Scraping & datasets','🗄']];
 const STEPS=['Simulation: check testnet connection','Simulation: verify owner wallet (no keys asked)','Simulation: check registration cost','Simulation: create subnet on testnet','Simulation: apply safe default rules','Simulation: register validator + starter miners','Simulation: start subnet'];
 
 function msg(text,me,alert){document.querySelectorAll('.chat').forEach(c=>{const d=document.createElement('div');
@@ -518,6 +628,56 @@ async function pollOnce(){
   if(navigator.locks&&navigator.locks.request){await navigator.locks.request('taopocket-poll',run);}
   else await run();
 }
+
+/* Live testnet proof: /api/testnet-proof reads Bittensor testnet RPC. */
+const proofData={owner:'5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB',hotkey:'5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ',tx:'0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999'};
+let lastBlock=null;
+const fmtN=n=>n==null?'—':Number(n).toLocaleString('en-US');
+const shortA=a=>a?a.slice(0,6)+'…'+a.slice(-5):'—';
+async function loadProof(){
+ const badge=$('proofBadge'),bt=$('proofBadgeText'),err=$('proofError');
+ try{
+  const r=await fetch('/api/testnet-proof',{cache:'no-store'});
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error||'RPC unavailable');
+  proofData.owner=d.ownerColdkey;proofData.hotkey=d.ownerHotkey;proofData.tx=d.registration.txHash;
+  badge.classList.remove('err');
+  bt.textContent=d.active?'Live · Started':'Live · '+d.subnetState;
+  $('proofState').textContent=d.subnetState;
+  const blk=$('proofBlock');blk.textContent=fmtN(d.currentBlock);
+  if(lastBlock!==null&&d.currentBlock!==lastBlock){blk.classList.add('flash');setTimeout(()=>blk.classList.remove('flash'),700);}
+  lastBlock=d.currentBlock;
+  $('proofPeers').textContent=(d.peers!=null?d.peers+' peers · ':'')+(d.isSyncing?'syncing':'in sync');
+  $('proofRegBlock').textContent=fmtN(d.registeredBlock);
+  $('proofAge').textContent=d.blocksSinceRegistration!=null?fmtN(d.blocksSinceRegistration)+' blocks ago':'—';
+  $('proofBalance').textContent=d.ownerBalanceTestTao!=null?'τ'+d.ownerBalanceTestTao.toFixed(3):'—';
+  $('proofOwner').textContent=shortA(d.ownerColdkey);
+  $('proofHotkey').textContent=shortA(d.ownerHotkey);
+  if(d.identity){
+   if(d.identity.name)$('proofName').textContent=d.identity.name+' · NetUID '+d.netuid;
+   if(d.identity.description)$('proofDesc').textContent=d.identity.description;
+   if(d.identity.website)$('proofSite').href=d.identity.website;
+   if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;
+  }
+  $('proofChecked').textContent='Last checked: '+new Date(d.checkedAt).toLocaleTimeString();
+  err.style.display='none';
+ }catch(e){
+  badge.classList.add('err');bt.textContent='Chain check failed';
+  $('proofState').textContent='Unverified now';
+  $('proofChecked').textContent='Last checked: '+new Date().toLocaleTimeString();
+  err.textContent='⚠ Could not reach Bittensor testnet RPC just now — showing registration record only (NetUID 824, block 8,775,234). Tap Refresh proof to retry.';
+  err.style.display='block';
+ }
+}
+document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',async()=>{
+ const v=proofData[b.dataset.copy];if(!v)return;
+ try{await navigator.clipboard.writeText(v);b.textContent='Copied ✓';}
+ catch(e){b.textContent=v.slice(0,10)+'…';}
+ setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);
+}));
+$('proofRefresh').addEventListener('click',loadProof);
+loadProof();setInterval(loadProof,12000);
+
 pollOnce();setInterval(pollOnce,12000);
 pollSharedState();setInterval(pollSharedState,5000);
 msg('👋 Welcome to TaoPocket (demo miner, live WhatsApp sandbox).\nYour simulated miner alpha-01 is running, score 92/100.\nKeep this page open and send STATUS on WhatsApp to +1 737 250 8034.');

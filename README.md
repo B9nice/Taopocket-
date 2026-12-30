@@ -45,6 +45,9 @@ Three delivery routes are implemented:
 
 **Real Bittensor testnet subnet:** TaoPocket is registered and started on testnet as **NetUID 824** (block 8,775,234, extrinsic `8775234-0006`, tx `0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999`). Owner coldkey `5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB`; owner hotkey `5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ`. Registration cost 1 test TAO + τ0.001731779 fee; start-call and subnet identity were then set on-chain. The installed Bittensor SDK reports no public explorer indexes testnet, so verification is by NetUID/extrinsic/owner on chain, not an invented explorer URL. The guided deployer flow and miner/validator mechanism remain demo/simulation until wired to register/configure from the UI; no mainnet or real TAO was used.
 
+
+**Live proof endpoint:** `GET /api/testnet-proof` reads Bittensor testnet RPC (`test.finney.opentensor.ai`) directly and returns NetUID 824 subnet state (Started), current block, registered block, owner coldkey/hotkey, owner test-TAO balance and on-chain identity. The website proof card refreshes it every 12 seconds; if RPC is unreachable it shows an honest unverified state instead of fabricated values.
+
 Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a demo NetUID is issued in the UI. That UI flow is still a simulation of the launch process; TaoPocket NetUID 824 above was registered/started/identified on testnet with btcli. Miner/validator mechanism remains demo.
 
 ### 3. Miner management dashboard
