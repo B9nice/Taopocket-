@@ -10,7 +10,7 @@
 // Storage: KV REST if configured, otherwise warm-instance memory (see
 // api/_miner.js for the honest limits).
 
-import { COMMANDS, applyCommand, readState, replyForState, stateBackend } from "./_miner.js";
+import { COMMANDS, alertSubscriberCount, applyCommand, notifyTelegramSubscribers, readState, replyForState, setAlertSubscription, stateBackend } from "./_miner.js";
 
 async function readJsonBody(req) {
   if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
@@ -35,6 +35,7 @@ export default async function handler(req, res) {
       route: "state",
       demo: true,
       backend: stateBackend(),
+      alertSubscribers: await alertSubscriberCount(),
       state,
     });
   }
@@ -51,6 +52,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: "Invalid JSON body." });
   }
 
+  // Telegram /alerts opt-in, routed here so subscribers live in the same
+  // instance that applies dashboard commands and fires the alerts.
+  if (body.alertAction === "subscribe" || body.alertAction === "unsubscribe") {
+    const sub = await setAlertSubscription(body.chatId, body.alertAction === "subscribe");
+    return res.status(sub.ok ? 200 : 400).json({ route: "state", demo: true, ...sub });
+  }
+
   const command = String(body.command || "").trim().toUpperCase();
   const source = String(body.source || "api").slice(0, 40);
   if (!COMMANDS.includes(command)) {
@@ -62,6 +70,9 @@ export default async function handler(req, res) {
   }
 
   const state = await applyCommand(command, source);
+  // Dashboard/WhatsApp STOP or RESTART pings /alerts Telegram subscribers.
+  // Telegram-origin commands skip this (sender already got a reply).
+  const alerts = await notifyTelegramSubscribers(command, source, state);
   return res.status(200).json({
     ok: true,
     route: "state",
@@ -69,6 +80,7 @@ export default async function handler(req, res) {
     backend: stateBackend(),
     command,
     source,
+    alerts,
     state,
     reply: replyForState(command, state),
   });

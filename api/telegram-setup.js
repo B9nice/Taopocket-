@@ -30,7 +30,7 @@ const LOGO_URL =
   "https://taopocket-be-nice-hackathon-and-project.vercel.app/assets/taopocket-logo.jpg";
 const BOT_NAME = "TaoPocket";
 const BOT_DESCRIPTION =
-  "TaoPocket lets a Bittensor miner owner control a miner from chat. WhatsApp is the main product; this Telegram bot is the public judge fallback. Send STATUS, RESTART, STOP or HELP. Demo miner only — no wallet keys, real TAO, or mainnet.";
+  "TaoPocket lets a Bittensor miner owner control a miner from chat. WhatsApp is the main product; this Telegram bot is the public judge fallback. Send STATUS, RESTART, STOP or HELP. Send /alerts for a Telegram ping when the miner stops/restarts from the dashboard. Demo miner only — no wallet keys, real TAO, or mainnet.";
 const BOT_SHORT_DESCRIPTION =
   "WhatsApp-first Bittensor miner control. Telegram judge fallback: STATUS / RESTART. Demo miner only.";
 const BOT_COMMANDS = [
@@ -38,6 +38,8 @@ const BOT_COMMANDS = [
   { command: "status", description: "Check demo miner status" },
   { command: "restart", description: "Restart the demo miner" },
   { command: "stop", description: "Simulate a miner stop" },
+  { command: "alerts", description: "Ping me when miner stops/restarts from dashboard" },
+  { command: "alertsoff", description: "Stop dashboard alerts" },
   { command: "help", description: "Show commands" },
 ];
 const COOLDOWN_MS = 10 * 1000;

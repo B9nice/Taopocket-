@@ -12,7 +12,7 @@
 //                             and checked in X-Telegram-Bot-Api-Secret-Token)
 
 import crypto from "node:crypto";
-import { commandOf, replyForState, sharedCommand } from "./_miner.js";
+import { commandOf, replyForState, sharedAlertSubscription, sharedCommand } from "./_miner.js";
 
 const seenUpdateIds = new Map(); // update_id -> timestamp; warm-instance guard
 const SEEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -35,6 +35,13 @@ function timingSafeEqual(a, b) {
   return crypto.timingSafeEqual(left, right);
 }
 
+export function telegramAlertActionOf(text) {
+  const raw = String(text || "").trim();
+  if (/^\/?alertsoff(@[A-Za-z0-9_]+)?\b/i.test(raw)) return "unsubscribe";
+  if (/^\/?alerts(@[A-Za-z0-9_]+)?\b/i.test(raw)) return "subscribe";
+  return null;
+}
+
 export function telegramCommandOf(text) {
   const raw = String(text || "").trim();
   if (/^\/(start|help)(@[A-Za-z0-9_]+)?\b/i.test(raw)) return "HELP";
@@ -50,6 +57,7 @@ export function telegramReplyFor(text, state) {
     return [
       "👋 TaoPocket judge fallback. WhatsApp is the main product.",
       "STATUS · RESTART · STOP · HELP",
+      "Send /alerts to get a Telegram ping when the miner stops or restarts from the dashboard. /alertsoff stops alerts.",
       "Demo miner only — no keys, real TAO, or mainnet.",
     ].join(String.fromCharCode(10));
   }
@@ -65,6 +73,10 @@ const COMMAND_KEYBOARD = {
     [
       { text: "STOP", callback_data: "STOP" },
       { text: "HELP", callback_data: "HELP" },
+    ],
+    [
+      { text: "🔔 ALERTS ON", callback_data: "/alerts" },
+      { text: "🔕 ALERTS OFF", callback_data: "/alertsoff" },
     ],
   ],
 };
@@ -124,7 +136,7 @@ export default async function handler(req, res) {
       purpose: "public judge fallback; WhatsApp remains the main product",
       configured: cfg,
       readyToReceive: cfg.botToken,
-      commands: ["/start", "STATUS", "RESTART", "STOP", "HELP"],
+      commands: ["/start", "STATUS", "RESTART", "STOP", "HELP", "/alerts", "/alertsoff"],
     });
   }
 
@@ -159,10 +171,17 @@ export default async function handler(req, res) {
   const message = callback?.message || update?.message;
   const chatId = message?.chat?.id;
   const text = callback?.data || message?.text || "";
-  const command = telegramCommandOf(text);
+  const alertAction = telegramAlertActionOf(text);
+  const command = alertAction ? null : telegramCommandOf(text);
   let reply = null;
   let sharedState = null;
-  if (command) {
+  if (alertAction && chatId) {
+    const sub = await sharedAlertSubscription(chatId, alertAction === "subscribe");
+    reply = alertAction === "subscribe"
+      ? "🔔 TaoPocket alerts ON. I will ping you here when the demo miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
+      : "🔕 TaoPocket alerts OFF. You will not get dashboard stop/restart pings. Send /alerts to turn them back on.";
+    if (!sub.ok) reply = "TaoPocket: could not save your alert setting. Please try /alerts again.";
+  } else if (command) {
     const shared = await sharedCommand(command, "telegram");
     sharedState = shared.state;
     reply = command === "HELP" ? telegramReplyFor(text, sharedState) : shared.reply;
@@ -191,7 +210,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       route: "telegram",
-      answered: [{ command }],
+      answered: [{ command: command || alertAction }],
       state: sharedState,
       configured: cfg,
     });
@@ -202,7 +221,7 @@ export default async function handler(req, res) {
       ok: false,
       route: "telegram",
       answered: [],
-      sendErrors: [{ command, status: e.status || null, code: e.code || null }],
+      sendErrors: [{ command: command || alertAction, status: e.status || null, code: e.code || null }],
       configured: cfg,
     });
   }

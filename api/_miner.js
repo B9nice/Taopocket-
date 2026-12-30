@@ -15,6 +15,7 @@
 // audit log. No wallet keys, real TAO, or mainnet are touched.
 
 const STATE_KEY = "taopocket:demo-miner-state";
+const ALERTS_KEY = "taopocket:telegram-alert-subscribers";
 const DEFAULT_STATE_URL =
   "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/state";
 
@@ -123,10 +124,108 @@ export function replyForState(command, state) {
   if (command === "STOP")
     return "⚠️ TaoPocket: Miner stopped (simulated). Send RESTART to restart it.";
   if (command === "HELP")
-    return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = simulate stop, HELP = this message.";
+    return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = simulate stop, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
   if (s.status === "STOPPED")
     return `⛏️ TaoPocket miner: STOPPED. Score ${s.score}. Uptime ${s.uptime}. Send RESTART to restart it. (Demo miner)`;
   return `⛏️ TaoPocket miner: RUNNING. Score ${s.score}. Uptime ${s.uptime}. Send RESTART or HELP. (Demo miner)`;
+}
+
+
+// ---- Telegram alert subscribers (opt-in via /alerts) ----
+// Chat IDs that asked for a Telegram ping when the demo miner is stopped
+// or restarted from a non-Telegram surface (dashboard / WhatsApp). Same
+// storage story as miner state: KV if configured, else warm-instance
+// memory in the instance serving /api/state (subscriptions are routed
+// through /api/state for exactly that reason). Resets on cold start
+// without KV — users can simply send /alerts again.
+const alertSubscribers =
+  globalThis.__taopocketAlertSubscribers ||
+  (globalThis.__taopocketAlertSubscribers = new Set());
+
+async function loadSubscribers() {
+  if (kvConfig()) {
+    try {
+      const raw = await kv(["GET", ALERTS_KEY]);
+      const list = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (Array.isArray(list)) for (const id of list) alertSubscribers.add(String(id));
+    } catch { /* warm copy stands */ }
+  }
+  return alertSubscribers;
+}
+
+async function persistSubscribers() {
+  if (!kvConfig()) return;
+  try { await kv(["SET", ALERTS_KEY, JSON.stringify([...alertSubscribers])]); } catch {}
+}
+
+export async function setAlertSubscription(chatId, subscribed) {
+  const id = String(chatId || "").trim();
+  if (!/^-?\d+$/.test(id)) return { ok: false, error: "invalid_chat_id", subscribers: alertSubscribers.size };
+  await loadSubscribers();
+  if (subscribed) alertSubscribers.add(id); else alertSubscribers.delete(id);
+  await persistSubscribers();
+  return { ok: true, subscribed: alertSubscribers.has(id), subscribers: alertSubscribers.size, backend: stateBackend() };
+}
+
+export async function alertSubscriberCount() {
+  await loadSubscribers();
+  return alertSubscribers.size;
+}
+
+// Send a Telegram alert to every /alerts subscriber. Only for STOP /
+// RESTART that did NOT come from Telegram (the Telegram sender already
+// gets a direct reply confirmation, so alerting again would duplicate).
+export async function notifyTelegramSubscribers(command, source, state) {
+  const result = { attempted: 0, sent: 0, failed: 0, skipped: null };
+  if (command !== "STOP" && command !== "RESTART") { result.skipped = "not_alert_command"; return result; }
+  if (String(source || "").toLowerCase().includes("telegram")) { result.skipped = "telegram_origin"; return result; }
+  const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
+  if (!token) { result.skipped = "bot_token_not_configured"; return result; }
+  await loadSubscribers();
+  if (!alertSubscribers.size) { result.skipped = "no_subscribers"; return result; }
+  const from = source === "dashboard" ? "the dashboard" : String(source || "another surface");
+  const text = command === "STOP"
+    ? `\u26a0\ufe0f TaoPocket alert: demo miner STOPPED from ${from}. Score ${(state && state.score) ?? 41}. Send RESTART here to restart it. Send /alertsoff to stop alerts.`
+    : `\u2705 TaoPocket alert: demo miner RESTARTED from ${from}. Status RUNNING, score ${(state && state.score) ?? 92}. Send /alertsoff to stop alerts.`;
+  for (const chatId of [...alertSubscribers]) {
+    result.attempted += 1;
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+        signal: AbortSignal.timeout(5000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok !== false) result.sent += 1;
+      else {
+        result.failed += 1;
+        if (res.status === 403) { alertSubscribers.delete(chatId); await persistSubscribers(); }
+      }
+    } catch { result.failed += 1; }
+  }
+  return result;
+}
+
+// Telegram route routes (un)subscription through central /api/state so
+// the subscriber list lives in the same instance that applies dashboard
+// commands and fires alerts. Local fallback keeps the reply honest.
+export async function sharedAlertSubscription(chatId, subscribed) {
+  const url = String(process.env.TAOPOCKET_STATE_URL || DEFAULT_STATE_URL).trim();
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alertAction: subscribed ? "subscribe" : "unsubscribe", chatId: String(chatId), source: "telegram" }),
+      signal: AbortSignal.timeout(4000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) return { ...data, shared: true };
+    throw new Error(`state endpoint ${res.status}`);
+  } catch {
+    const local = await setAlertSubscription(chatId, subscribed);
+    return { ...local, shared: false };
+  }
 }
 
 // Channel routes call this: POST the command to the central /api/state
