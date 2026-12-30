@@ -1,0 +1,14 @@
+# Secrets — never commit real values
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.vercel/
+.next/
+dist/
+
+# Local noise
+.DS_Store
+*.log

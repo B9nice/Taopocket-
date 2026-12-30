@@ -1,0 +1,132 @@
+# TaoPocket
+
+**Your miner, in your pocket.**
+
+TaoPocket lets a Bittensor miner owner control their miner from WhatsApp and launch a test subnet in one click, without a laptop.
+
+Built for the **2026 Bittensor Global Hackathon — Track 2: Tools and Infrastructure (Developer Tools)**.
+
+- **Live prototype:** https://taopocket-be-nice-hackathon-and-project.vercel.app
+- **Design identity:** Navy `#13203A` · Sky `#CFE2F3` · Tangerine `#FF8A3D`
+- **License:** MIT
+
+> **Honest status (30 December 2026):** the miner and subnet deployer are a clearly labelled simulation. WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
+
+## The problem
+
+Miners run on servers. Owners live on their phones.
+
+When a miner stops, drops in score, or starts earning less, the owner often finds out late — after rewards are already lost. Checking usually means opening a laptop, SSH-ing into a server, and reading logs. Launching a test subnet has the same problem: many manual steps before a builder can even test an idea.
+
+TaoPocket's answer is simple: **control from the chat app already in your pocket.**
+
+## What it does
+
+### 1. WhatsApp miner control
+
+Message TaoPocket on WhatsApp and use allowlisted commands only — never shell access:
+
+| Command | What it does |
+| --- | --- |
+| `STATUS` | Reports miner status, score, and uptime |
+| `RESTART` | Restarts the miner and confirms it is running |
+| `STOP` | Simulates stopping the miner |
+| `HELP` | Lists the commands |
+
+Natural variants such as “send status please” are also understood.
+
+Two delivery routes are implemented:
+
+- **Twilio sandbox polling fallback (working now):** keep the TaoPocket page open; it checks `/api/poll` about every 12 seconds, finds fresh commands sent to the sandbox number, and replies on real WhatsApp. Try it: keep the live page open, WhatsApp **+1 737 250 8034**, send `join twilio-trial` if asked, then send `STATUS`. Limit: replies work while the page is open, and the Twilio trial account forces replies through a pre-approved template, so the wording on the phone is template-limited.
+- **Meta WhatsApp Cloud API webhook (built, pending Meta review):** `/api/meta-whatsapp` verifies Meta's webhook handshake, checks the `X-Hub-Signature-256` signature when an app secret is configured, deduplicates message IDs, and sends proper free-form replies inside Meta's 24-hour customer-service window. Meta verified the webhook on 30 December 2026. The remaining steps are registering a public spare number after Meta's portfolio review, adding the access token / phone-number ID / app secret to Vercel, publishing the app, and a phone `STATUS` test. This route needs no open webpage and no judge phone-number registration: anyone can message the public TaoPocket number first.
+
+### 2. One-click subnet deployer (testnet simulation)
+
+Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a demo NetUID is issued. The deployed subnet then appears in Dashboard → Subnets and Deployments. This is a simulation of the launch flow — no real subnet is registered and no TAO is spent.
+
+### 3. Miner management dashboard
+
+Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, WhatsApp controls with command log, Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Every figure is labelled sample or simulation.
+
+## How it works
+
+```text
+Owner's WhatsApp
+      │  STATUS / RESTART / STOP / HELP
+      ▼
+Meta Cloud API webhook  ──►  /api/meta-whatsapp ─┐
+                                                  ├─► allowlisted command parser
+Twilio sandbox          ──►  /api/poll (12s)  ───┘        │
+      ▲                                                    ▼
+      └────────────── reply on WhatsApp ◄── demo miner state / dashboard
+```
+
+- `index.html` — the whole landing page + dashboard in one dependency-free file, with hand-drawn canvas charts. It also polls `/api/poll` for the Twilio fallback and shows the auto-check status.
+- `api/poll.js` — Twilio polling route. Lists recent sandbox messages, answers fresh commands (10-minute window), guards against duplicates using Twilio outbound history, and falls back to the trial content template when Twilio rejects free-form sends (error 21654).
+- `api/meta-whatsapp.js` — Meta Cloud API webhook: verification handshake, signature check, command parsing, free-form reply via the Graph API.
+- `api/whatsapp.js` — small TwiML webhook endpoint kept for a future Twilio webhook configuration.
+
+Production design: a small open-source agent on the miner server sends a heartbeat; if it stops, TaoPocket alerts the owner on WhatsApp; `RESTART` runs one allowlisted restart action on the server — never arbitrary commands, never wallet keys.
+
+## Run it locally
+
+No build step and no dependencies. Open `index.html` in a browser, or serve the folder:
+
+```bash
+npx serve .
+```
+
+The dashboard and deployer simulation work immediately. WhatsApp replies need the serverless routes deployed (for example on Vercel) with the environment variables below.
+
+## Environment variables
+
+Copy `.env.example` and fill values in your hosting provider's environment settings — never commit real values.
+
+Twilio fallback:
+
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_WHATSAPP_FROM` — sandbox sender, e.g. `+17372508034`
+- `TWILIO_CONTENT_SID` — pre-approved trial template used when free-form sends are rejected
+
+Meta Cloud API route:
+
+- `META_WHATSAPP_VERIFY_TOKEN` — a value you choose; enter the same value as Meta's Verify token
+- `META_WHATSAPP_TOKEN` — Meta access token (use a system-user token for production)
+- `META_WHATSAPP_PHONE_NUMBER_ID` — from Meta WhatsApp API Setup
+- `META_APP_SECRET` — recommended; enables webhook signature verification
+- `META_GRAPH_API_VERSION` — optional, defaults to `v23.0`
+
+Meta webhook callback URL for the live deployment:
+
+```text
+https://taopocket-be-nice-hackathon-and-project.vercel.app/api/meta-whatsapp
+```
+
+Subscribe the webhook to the `messages` field.
+
+## Safety
+
+- Allowlisted commands only (`STATUS`, `RESTART`, `STOP`, `HELP`) — no shell, no arbitrary execution.
+- TaoPocket never asks for wallet keys or seed phrases.
+- No real TAO, no mainnet. Mainnet is shown locked; the 1,000 TAO subnet lock is never touched.
+- Simulation data is labelled as simulation everywhere; no fabricated live statistics and no profit promises. No tool can guarantee mining profit.
+- Secrets live only in hosting environment variables, never in code or chat.
+- Production requires owner authentication and a database-backed command audit log before any real miner is controlled.
+
+## Roadmap
+
+1. Complete Meta number registration after portfolio review; publish the app; phone-test `STATUS` end to end.
+2. Open-source miner-server agent: heartbeat, stop detection, safe restart allowlist, signed commands.
+3. Database-backed duplicate claim and command audit log, replacing page polling.
+4. Bittensor testnet SDK integration for real subnet registration and hyperparameters.
+5. Owner authentication, per-owner miner linking, and alert rules (score drop, earnings drop).
+6. Mainnet only behind explicit cost display and owner confirmation.
+
+## Go-to-market sketch
+
+First users: independent Bittensor miner owners and small subnet teams who manage servers from their phones. Free tier for one miner with WhatsApp alerts; paid tier per additional miner/subnet with audit history and team access. Distribution through Bittensor community channels, subnet Discords, and hackathon/demo content showing a real phone controlling a miner.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
