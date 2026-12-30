@@ -29,6 +29,11 @@ const MG = {
   lastUpdate: '0x658faa385070e074c85bf6b568cf0555696e262a16e52255a69d8acd793541463803',
   tempo: '0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33173803',
   blocksSinceLastStep: '0x658faa385070e074c85bf6b568cf055563f934e48e59bf9413de427605faa0243803',
+  alphaIn: '0x658faa385070e074c85bf6b568cf05552ce12f7007574647d692ac7edf8b7a533803',
+  alphaOut: '0x658faa385070e074c85bf6b568cf05557837978cc6746112a2c9e680a18cfcb93803',
+  poolTao: '0x658faa385070e074c85bf6b568cf05557a57dce016211512d1700561066b85a33803',
+  volume: '0x658faa385070e074c85bf6b568cf05553c3226e141696000b4b239c65bc2b2b43803',
+  burn: '0x658faa385070e074c85bf6b568cf055501be1755d08418802946bca51b6863253803',
 };
 const MG_UID = {
   weights: '0x658faa385070e074c85bf6b568cf0555a1e7036061f484bc3048a64b64e35ec43803',
@@ -170,7 +175,15 @@ export default async function handler(req, res) {
       lastUpdateBlock: lastUpdate[uid] ?? null,
       weights: vecWeights(hexBytes(uidRaw[uid * 2])).map((w) => ({ uid: w.uid, weight: w.weight / 65535 })),
     }));
+    const u64v = (b) => (b && b.length >= 8 ? u64le(b) / 1e9 : null);
+    const alphaIn = u64v(mg.alphaIn), poolTao = u64v(mg.poolTao);
     const metagraph = {
+      pool: {
+        alphaIn, alphaOut: u64v(mg.alphaOut), tao: poolTao,
+        volumeTao: mg.volume && mg.volume.length >= 16 ? Number(u128le(mg.volume)) / 1e9 : null,
+        priceTaoPerAlpha: alphaIn && poolTao != null ? poolTao / alphaIn : null,
+        burnTestTao: u64v(mg.burn),
+      },
       tempo: mg.tempo ? u16le(mg.tempo) : null,
       blocksSinceLastStep: mg.blocksSinceLastStep ? u64le(mg.blocksSinceLastStep) : null,
       neurons,

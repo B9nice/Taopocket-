@@ -8,12 +8,12 @@
 <meta property="og:title" content="TaoPocket — Your miner, in your pocket">
 <meta property="og:description" content="Monitor Bittensor miners from your phone, get WhatsApp alerts, restart with one reply, and verify TaoPocket's live testnet subnet NetUID 824.">
 <meta property="og:url" content="https://taopocket.vercel.app/">
-<meta property="og:image" content="https://taopocket.vercel.app/assets/taopocket-logo.jpg">
+<meta property="og:image" content="https://taopocket.vercel.app/assets/taopocket-logo.svg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TaoPocket — Your miner, in your pocket">
 <meta name="twitter:description" content="Monitor Bittensor miners from your phone, get WhatsApp alerts, restart with one reply, and verify TaoPocket's live testnet subnet NetUID 824.">
-<meta name="twitter:image" content="https://taopocket.vercel.app/assets/taopocket-logo.jpg">
-<link rel="icon" href="assets/taopocket-logo.jpg">
+<meta name="twitter:image" content="https://taopocket.vercel.app/assets/taopocket-logo.svg">
+<link rel="icon" href="assets/taopocket-logo.svg">
 <style>
 /* TaoPocket design system — Navy #13203A dominant · Sky #CFE2F3 · Tangerine #FF8A3D accent */
 :root{
@@ -843,6 +843,11 @@ canvas.chart.mid{height:170px}
 .role-tag.miner{color:var(--tang-2);border-color:rgba(255,138,61,.45)}
 .role-tag.val{color:#7FB3E8;border-color:rgba(127,179,232,.45)}
 .role-tag.owner{color:var(--mut);border-color:var(--line-2)}
+.split-wrap{min-width:170px}
+.split-labels{display:flex;gap:10px;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.split-bar{display:flex;height:5px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);margin-top:5px}
+.split-bar i{display:block;height:100%}
+.plain-note{color:var(--faint);font-size:11.5px;line-height:1.55;margin-top:10px}
 @media(max-width:900px){.an-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.an-stat:nth-child(3){border-right:0}.an-stat:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:640px){canvas.chart.tall{height:190px}.an-stat b{font-size:14px}.range-group button{padding:6px 9px}}
 </style>
@@ -876,7 +881,7 @@ canvas.chart.mid{height:170px}
 
 <div id="site">
 <nav class="site"><div class="wrap">
-<a class="logo" href="#top" aria-label="TaoPocket home"><img src="assets/taopocket-logo.jpg" alt="">Tao<b>Pocket</b></a>
+<a class="logo" href="#top" aria-label="TaoPocket home"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <div class="links">
 <a href="#product">Product</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a>
 </div>
@@ -988,7 +993,7 @@ canvas.chart.mid{height:170px}
 <p class="note" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
 </div>
 <div class="phone" aria-label="WhatsApp chat preview">
-<div class="phone-head"><img src="assets/taopocket-logo.jpg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
+<div class="phone-head"><img src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
 <div class="chat" id="chat"></div>
 <div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" aria-label="Chat command" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()" aria-label="Send command"><svg class="ic"><use href="#i-send"/></svg></button></div>
 </div>
@@ -1003,7 +1008,7 @@ canvas.chart.mid{height:170px}
 
 <div class="proof" id="proofCard">
 <div class="proof-head">
-<img src="assets/taopocket-logo.jpg" alt="TaoPocket logo">
+<img src="assets/taopocket-logo.svg" alt="TaoPocket logo">
 <div><h3 id="proofName">TaoPocket · NetUID 824</h3><small id="proofDesc">Bittensor testnet subnet</small></div>
 <span class="live-badge" id="proofBadge"><span class="dot pulse"></span><span id="proofBadgeText">Checking chain…</span></span>
 </div>
@@ -1082,7 +1087,7 @@ canvas.chart.mid{height:170px}
 
 <footer class="site"><div class="wrap">
 <div class="cols">
-<div><a class="logo" href="#top"><img src="assets/taopocket-logo.jpg" alt="">Tao<b>Pocket</b></a>
+<div><a class="logo" href="#top"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <p style="margin-top:13px;max-width:300px;line-height:1.65">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
 <div><b class="h">Product</b><a href="#product">Overview</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#deploy">Testnet proof</a></div>
 <div><b class="h">Control</b><a href="#whatsapp">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
@@ -1094,7 +1099,7 @@ canvas.chart.mid{height:170px}
 <!-- ================= DASHBOARD ================= -->
 <div id="app"><div class="shell">
 <aside class="side" aria-label="Dashboard navigation">
-<div class="logo"><img src="assets/taopocket-logo.jpg" alt="">Tao<b>Pocket</b></div>
+<div class="logo"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></div>
 <div class="nav-label">Monitor</div>
 <button class="snav on" data-p="overview" onclick="showPanel('overview')"><svg class="ic"><use href="#i-grid"/></svg>Overview</button>
 <button class="snav" data-p="miners" onclick="showPanel('miners')"><svg class="ic"><use href="#i-cpu"/></svg>Miners</button>
@@ -1140,9 +1145,11 @@ canvas.chart.mid{height:170px}
 </div></section>
 
 <section class="panel" id="p-subnets"><div class="box">
-<h3>Your subnets <span class="mode live"><i></i>LIVE · 824</span></h3>
-<p class="box-sub">NetUID 824 is verified live on the website proof card, read directly from testnet chain storage. No other chain statistics are invented here.</p>
-<table><thead><tr><th>Name</th><th class="hideM">Template</th><th>NetUID</th><th>Status</th></tr></thead><tbody id="subnetRows"></tbody></table>
+<h3>Your subnet <span class="mode live"><i></i>LIVE · testnet</span></h3>
+<p class="box-sub">Same idea as a mining explorer table, in plain words. Every number is read live from Bittensor testnet chain storage — test TAO only, no cash value.</p>
+<div class="mg-scroll"><table class="mg-table"><thead><tr><th>#</th><th style="text-align:left">Subnet</th><th style="text-align:left">Emission split — who the chain paid</th><th>Alpha price</th><th>Pool TAO</th><th>Neurons</th><th>Tempo</th><th>Status</th></tr></thead>
+<tbody id="subnetRows"><tr><td colspan="8" style="text-align:left">Loading chain data…</td></tr></tbody></table></div>
+<p class="plain-note"><b style="color:var(--mut)">How to read it:</b> <span style="color:#A1A7B3">Owner</span> = subnet creator · <span style="color:#FFAB61">Miner</span> = worker (UID 1) · <span style="color:#7FB3E8">Validator</span> = checker (UID 2). Alpha price = test TAO per subnet token in the pool. Tempo = blocks between reward rounds.</p>
 <div class="quick"><button onclick="closeApp();location.hash='deploy'"><svg class="ic sm"><use href="#i-eye"/></svg>View live proof</button>
 <button onclick="showPanel('deployments')">Deployment history</button></div>
 </div></section>
@@ -1206,7 +1213,7 @@ canvas.chart.mid{height:170px}
 <button onclick="sendCmd('STATUS')">STATUS</button>
 <button onclick="sendCmd('HELP')">HELP</button></div>
 <h3 style="margin-top:26px">Command log</h3><div id="cmdLog" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
-<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img src="assets/taopocket-logo.jpg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
+<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
 <div class="chat" id="chat2"></div></div>
 </div></section>
 
@@ -1333,8 +1340,6 @@ function render(){
   '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(r?'live':('last '+(seen||'known'))):m.hb)+'</b></div>'+
   '<div><small>Risk</small><b style="font-size:13px">'+(off?'HIGH':'Low')+'</b></div></div>'+
   (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join('');
- $('subnetRows').innerHTML=state.subnets.map(s=>'<tr><td><b>'+esc(s.n)+'</b></td><td class="hideM">'+esc(s.t)+'</td><td style="font-family:var(--mono)">'+esc(s.uid)+'</td>'+
-  '<td>'+(s.st==='Live testnet'?'<span class="mode live"><i></i>LIVE · testnet</span>':'<span class="mode demo"><i></i>'+esc(s.st)+'</span>')+'</td></tr>').join('');
  $('deployList').innerHTML=state.deployments.map(d=>
   '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
   '<span class="mode '+(d.real?'live':'demo')+'" style="margin-left:auto"><i></i>'+esc(d.st)+'</span></div>').join('');
@@ -1686,6 +1691,13 @@ function renderMetagraph(d){
  const role=uid=>uid===1?'<span class="role-tag miner">MINER</span>':uid===2?'<span class="role-tag val">VALIDATOR</span>':'<span class="role-tag owner">OWNER</span>';
  const rows=$('mgRows');
  if(rows)rows.innerHTML=mg.neurons.map(n=>'<tr><td><b>'+n.uid+'</b></td><td style="text-align:left">'+role(n.uid)+'</td><td title="'+(n.hotkey||'')+'">'+shortA(n.hotkey)+'</td><td>'+(n.active?'● active':'○ inactive')+'</td><td><b>'+(n.emissionTestTao!=null?'τ'+n.emissionTestTao.toFixed(4):'—')+'</b></td><td>'+(n.incentive!=null?n.incentive.toFixed(4):'—')+'</td><td>'+(n.consensus!=null?n.consensus.toFixed(4):'—')+'</td><td>'+(n.dividends!=null?n.dividends.toFixed(4):'—')+'</td><td>'+(n.validatorTrust!=null?n.validatorTrust.toFixed(4):'—')+'</td><td>'+(n.weights&&n.weights.length?n.weights.map(w=>'UID '+w.uid+' · '+(w.weight*100).toFixed(0)+'%').join(', '):'—')+'</td><td>'+fmtN(n.lastUpdateBlock)+'</td></tr>').join('');
+ const totalEm=mg.neurons.reduce((a,n)=>a+(n.emissionTestTao||0),0);
+ const share=uid=>totalEm>0?((mg.neurons.find(n=>n.uid===uid)?.emissionTestTao||0)/totalEm*100):0;
+ const segs=[['Owner',share(0),'#A1A7B3'],['Miner',share(1),'#FF8A3D'],['Validator',share(2),'#7FB3E8']];
+ const splitHtml='<div class="split-wrap"><div class="split-labels">'+segs.map(g=>'<span style="color:'+g[2]+'">'+g[0]+' '+g[1].toFixed(1)+'%</span>').join('')+'</div><div class="split-bar">'+segs.map(g=>'<i style="width:'+g[1]+'%;background:'+g[2]+'"></i>').join('')+'</div></div>';
+ const sr=$('subnetRows');
+ if(sr){const pool=mg.pool||{};
+  sr.innerHTML='<tr><td>1</td><td style="text-align:left"><b>TaoPocket</b><br><span style="color:var(--faint)">SN824 · testnet</span></td><td style="text-align:left">'+splitHtml+'</td><td><b>'+(pool.priceTaoPerAlpha!=null?'τ'+pool.priceTaoPerAlpha.toFixed(6):'—')+'</b></td><td>'+(pool.tao!=null?'τ'+pool.tao.toFixed(3):'—')+'</td><td>'+mg.neurons.length+' active</td><td>'+fmtN(mg.tempo)+' blocks<br><span style="color:var(--faint)">'+fmtN(mg.blocksSinceLastStep)+' elapsed</span></td><td><span class="mode live"><i></i>'+esc(d.subnetState||'Started')+'</span></td></tr>';}
  barChart('cReward',mg.neurons.map(n=>({label:'UID '+n.uid+(n.uid===1?' miner':n.uid===2?' validator':' owner'),
   value:n.emissionTestTao||0,color:n.uid===1?'#FF8A3D':n.uid===2?'#7FB3E8':'#6E7582'})),'τ');
  const en=$('emissionNote');
