@@ -66,7 +66,7 @@ Twilio sandbox          ──►  /api/poll (12s)  ───┘        │
 - `api/poll.js` — Twilio polling route. Lists recent sandbox messages, answers fresh commands (10-minute window), guards against duplicates using Twilio outbound history, and falls back to the trial content template when Twilio rejects free-form sends (error 21654).
 - `api/meta-whatsapp.js` — Meta Cloud API webhook: verification handshake, signature check, command parsing, free-form reply via the Graph API.
 - `api/telegram.js` — Telegram Bot API webhook for the public judge fallback: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP`, secret-header check, duplicate `update_id` guard, inline command buttons.
-- `api/telegram-setup.js` — idempotent server-side webhook registration: `POST` calls Telegram `setWebhook` (hard-coded TaoPocket URL only) using env secrets and returns sanitized `getWebhookInfo`; `GET` is read-only webhook info.
+- `api/telegram-setup.js` — idempotent server-side setup: `POST` calls Telegram `setWebhook` (hard-coded TaoPocket URL only) and sets bot name/description/short description/commands/profile photo (`assets/taopocket-logo.jpg`, Navy/Sky/Tangerine) using env secrets, returning sanitized webhook/profile info; `GET` is read-only webhook/profile info.
 - `api/whatsapp.js` — small TwiML webhook endpoint kept for a future Twilio webhook configuration.
 
 Production design: a small open-source agent on the miner server sends a heartbeat; if it stops, TaoPocket alerts the owner on WhatsApp; `RESTART` runs one allowlisted restart action on the server — never arbitrary commands, never wallet keys.
@@ -125,7 +125,7 @@ After adding the token/secret to Vercel Production and redeploying, register the
 curl -X POST https://taopocket-be-nice-hackathon-and-project.vercel.app/api/telegram-setup
 ```
 
-`api/telegram-setup.js` calls Telegram `setWebhook` with the hard-coded TaoPocket webhook URL, `allowed_updates: ["message", "callback_query"]`, and the `TELEGRAM_WEBHOOK_SECRET` env value as `secret_token`, then returns a sanitized `getWebhookInfo` summary. It never returns or accepts the token/secret, and because the URL is hard-coded it can only (re)point the bot at TaoPocket's own route — repeated calls are idempotent. `GET /api/telegram-setup` returns the sanitized webhook info read-only.
+`api/telegram-setup.js` calls Telegram `setWebhook` with the hard-coded TaoPocket webhook URL, `allowed_updates: ["message", "callback_query"]`, and the `TELEGRAM_WEBHOOK_SECRET` env value as `secret_token`, then sets the bot profile (name, descriptions, commands, logo photo) and returns a sanitized webhook/profile summary. It never returns or accepts the token/secret, and because the URL is hard-coded it can only (re)point the bot at TaoPocket's own route — repeated calls are idempotent. `GET /api/telegram-setup` returns the sanitized webhook info read-only.
 
 ## Safety
 

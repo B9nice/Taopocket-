@@ -14,8 +14,10 @@
 // It is therefore idempotent: repeated calls set exactly the same
 // webhook. A short warm-instance cooldown limits accidental hammering.
 //
-//   POST /api/telegram-setup   -> setWebhook + getWebhookInfo (sanitized)
-//   GET  /api/telegram-setup   -> getWebhookInfo only (sanitized, read-only)
+//   POST /api/telegram-setup   -> setWebhook + bot profile (name/description/
+//                                 short description/commands/profile photo)
+//                                 + getWebhookInfo (sanitized)
+//   GET  /api/telegram-setup   -> getWebhookInfo + profile info (read-only)
 //
 // Secrets live ONLY in Vercel environment variables, never in code/chat:
 //   TELEGRAM_BOT_TOKEN
@@ -24,6 +26,20 @@
 const WEBHOOK_URL =
   "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/telegram";
 const ALLOWED_UPDATES = ["message", "callback_query"];
+const LOGO_URL =
+  "https://taopocket-be-nice-hackathon-and-project.vercel.app/assets/taopocket-logo.jpg";
+const BOT_NAME = "TaoPocket";
+const BOT_DESCRIPTION =
+  "TaoPocket lets a Bittensor miner owner control a miner from chat. WhatsApp is the main product; this Telegram bot is the public judge fallback. Send STATUS, RESTART, STOP or HELP. Demo miner only — no wallet keys, real TAO, or mainnet.";
+const BOT_SHORT_DESCRIPTION =
+  "WhatsApp-first Bittensor miner control. Telegram judge fallback: STATUS / RESTART. Demo miner only.";
+const BOT_COMMANDS = [
+  { command: "start", description: "Start TaoPocket judge fallback" },
+  { command: "status", description: "Check demo miner status" },
+  { command: "restart", description: "Restart the demo miner" },
+  { command: "stop", description: "Simulate a miner stop" },
+  { command: "help", description: "Show commands" },
+];
 const COOLDOWN_MS = 10 * 1000;
 
 let lastSetupAt = 0;
@@ -54,6 +70,87 @@ async function telegramApi(method, payload) {
     throw err;
   }
   return data;
+}
+
+
+async function setProfilePhoto() {
+  const token = env("TELEGRAM_BOT_TOKEN");
+  const logoRes = await fetch(LOGO_URL);
+  if (!logoRes.ok) {
+    const err = new Error(`Logo fetch ${logoRes.status}`);
+    err.status = logoRes.status;
+    err.code = "logo_fetch_failed";
+    throw err;
+  }
+  const bytes = await logoRes.arrayBuffer();
+  const form = new FormData();
+  form.append(
+    "photo",
+    JSON.stringify({ type: "static", photo: "attach://logo" })
+  );
+  form.append("logo", new Blob([bytes], { type: "image/jpeg" }), "taopocket-logo.jpg");
+  const res = await fetch(`https://api.telegram.org/bot${token}/setMyProfilePhoto`, {
+    method: "POST",
+    body: form,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) {
+    const err = new Error(`Telegram Bot API ${res.status}`);
+    err.status = res.status;
+    err.code = data.error_code || null;
+    throw err;
+  }
+  return data;
+}
+
+async function applyBotProfile() {
+  const steps = [
+    ["name", () => telegramApi("setMyName", { name: BOT_NAME })],
+    ["description", () => telegramApi("setMyDescription", { description: BOT_DESCRIPTION })],
+    ["shortDescription", () => telegramApi("setMyShortDescription", { short_description: BOT_SHORT_DESCRIPTION })],
+    ["commands", () => telegramApi("setMyCommands", { commands: BOT_COMMANDS })],
+    ["profilePhoto", () => setProfilePhoto()],
+  ];
+  const results = {};
+  for (const [key, run] of steps) {
+    try {
+      await run();
+      results[key] = { ok: true };
+    } catch (e) {
+      results[key] = { ok: false, status: e.status || null, code: e.code || null };
+    }
+  }
+  return results;
+}
+
+async function readBotProfile() {
+  const out = {};
+  try {
+    const me = await telegramApi("getMe", {});
+    out.username = me?.result?.username || null;
+    out.firstName = me?.result?.first_name || null;
+    out.hasProfilePhoto = Boolean(me?.result?.photo);
+    if (me?.result?.id) {
+      try {
+        const photos = await telegramApi("getUserProfilePhotos", { user_id: me.result.id, limit: 1 });
+        out.profilePhotoCount = photos?.result?.total_count ?? null;
+        out.hasProfilePhoto = (photos?.result?.total_count || 0) > 0;
+      } catch { out.profilePhotoCount = null; }
+    }
+  } catch { out.username = null; }
+  try {
+    const d = await telegramApi("getMyDescription", {});
+    out.description = d?.result?.description || "";
+  } catch { out.description = null; }
+  try {
+    const sd = await telegramApi("getMyShortDescription", {});
+    out.shortDescription = sd?.result?.short_description || "";
+  } catch { out.shortDescription = null; }
+  try {
+    const c = await telegramApi("getMyCommands", {});
+    out.commands = Array.isArray(c?.result) ? c.result.map((x) => x.command) : [];
+  } catch { out.commands = null; }
+  return out;
 }
 
 function sanitizeWebhookInfo(info) {
@@ -97,6 +194,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === "GET") {
       const info = await telegramApi("getWebhookInfo", {});
+      const profile = await readBotProfile();
       return res.status(200).json({
         ok: true,
         route: "telegram-setup",
@@ -104,6 +202,7 @@ export default async function handler(req, res) {
         configured,
         webhookUrl: WEBHOOK_URL,
         webhook: sanitizeWebhookInfo(info),
+        profile,
       });
     }
 
@@ -115,6 +214,7 @@ export default async function handler(req, res) {
     const now = Date.now();
     if (now - lastSetupAt < COOLDOWN_MS) {
       const info = await telegramApi("getWebhookInfo", {});
+      const profile = await readBotProfile();
       return res.status(200).json({
         ok: true,
         route: "telegram-setup",
@@ -123,6 +223,7 @@ export default async function handler(req, res) {
         configured,
         webhookUrl: WEBHOOK_URL,
         webhook: sanitizeWebhookInfo(info),
+        profile,
       });
     }
     lastSetupAt = now;
@@ -136,8 +237,10 @@ export default async function handler(req, res) {
     if (secret) payload.secret_token = secret;
 
     await telegramApi("setWebhook", payload);
+    const profileSetup = await applyBotProfile();
     const info = await telegramApi("getWebhookInfo", {});
     const webhook = sanitizeWebhookInfo(info);
+    const profile = await readBotProfile();
 
     return res.status(200).json({
       ok: webhook.urlMatchesExpected,
@@ -147,6 +250,8 @@ export default async function handler(req, res) {
       webhookUrl: WEBHOOK_URL,
       allowedUpdates: ALLOWED_UPDATES,
       webhook,
+      profileSetup,
+      profile,
     });
   } catch (e) {
     return res.status(200).json({

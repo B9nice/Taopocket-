@@ -53,16 +53,9 @@ export function telegramReplyFor(text) {
   }
   if (command === "HELP") {
     return [
-      "👋 Welcome to TaoPocket — public Telegram fallback for judges.",
-      "WhatsApp is the main product; this bot proves the same control flow while Meta reviews the public WhatsApp number.",
-      "",
-      "Commands:",
-      "STATUS — check the demo miner",
-      "RESTART — restart the demo miner",
-      "STOP — simulate a miner stop",
-      "HELP — show this message",
-      "",
-      "Demo miner only. No wallet keys, real TAO, or mainnet actions.",
+      "👋 TaoPocket judge fallback. WhatsApp is the main product.",
+      "STATUS · RESTART · STOP · HELP",
+      "Demo miner only — no keys, real TAO, or mainnet.",
     ].join("\n");
   }
   if (command === "STATUS") {
