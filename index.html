@@ -1033,14 +1033,16 @@ canvas.chart.mid{height:170px}
 </div>
 
 <div class="deploy">
-<span class="mode demo"><i></i>DEMO · Guided simulation</span>
-<h3 style="margin-top:13px">Try the deployer flow</h3>
+<span class="mode live"><i></i>LIVE · Real testnet checks</span> <span class="mode demo"><i></i>DEMO · Guided simulation</span>
+<h3 style="margin-top:13px">Deployer: live checks, then rehearsal</h3>
+<div class="result" id="liveChecks" style="display:block">Checking live testnet cost, balance and rate limit…</div>
+<button class="btn secondary sm" id="liveCheckBtn" onclick="runLiveChecks()" style="margin:10px 0">Run live checks again</button>
 <p class="deploy-sub">NetUID 824 above is the real one. This flow does <strong style="color:#fff">not</strong> create another subnet — it rehearses the seven checks TaoPocket guides you through before a real testnet registration.</p>
 <div class="tpls" id="tpls" role="radiogroup" aria-label="Subnet template"></div>
 <div class="field">
 <label for="subnetName">Subnet name</label>
 <input type="text" id="subnetName" placeholder="e.g. ProofNet" maxlength="32" autocomplete="off">
-<p class="hint" id="nameHint">Letters, numbers and spaces. Simulation only — nothing is registered.</p>
+<p class="hint" id="nameHint">Letters, numbers and spaces, 2–32 characters. Live check validates the name; rehearsal registers nothing.</p>
 </div>
 <div class="deploy-actions">
 <button class="btn primary" id="deployBtn" onclick="deploy()"><svg class="ic sm"><use href="#i-rocket"/></svg>Simulate another deploy</button>
@@ -1426,6 +1428,17 @@ function sendCmd(raw){
  render();}
 function sendFromInput(){sendCmd($('chatIn').value);$('chatIn').value='';}
 
+/* ---------- deployer live checks ---------- */
+async function runLiveChecks(){
+ const box=$('liveChecks');box.style.display='block';box.textContent='Checking live testnet…';
+ try{
+  const name=$('subnetName').value.trim();
+  const r=await fetch('/api/deployer'+(name?'?name='+encodeURIComponent(name):''));const d=await r.json();
+  if(!d.ok)throw new Error(d.error||'check failed');
+  box.innerHTML='<b>'+esc(d.dryRun)+'</b><br>Cost: <b>'+d.registrationCostTestTao+' test TAO</b> · Owner balance: <b>'+Number(d.ownerBalanceTestTao).toFixed(3)+' test TAO</b><br>Rate limit: '+d.rateLimitBlocks+' blocks · next allowed block '+d.nextAllowedBlock+' · current '+d.currentBlock+' ('+(d.rateLimitReady?'window passed':'wait '+d.blocksRemaining+' blocks')+')<br>Total testnet subnets: '+d.totalNetworks+(d.name?'<br>Name “'+esc(d.name)+'”: '+(d.nameValid?'valid':'invalid — use 2–32 letters/numbers/spaces'):'')+'<br><small>LIVE chain data · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · No subnet registered, no test TAO spent. Registration needs separate approval.</small>';
+ }catch(e){box.innerHTML='Live check unavailable: '+esc(e.message)+'. Simulation below still registers nothing.';}
+}
+runLiveChecks();
 /* ---------- deployer simulation ---------- */
 $('tpls').innerHTML=TPLS.map(t=>'<button class="tpl'+(t[0]===state.tpl?' sel':'')+'" role="radio" aria-checked="'+(t[0]===state.tpl)+'" onclick="pickTpl(\''+t[0]+'\',this)"><span class="tic"><svg class="ic lg"><use href="#'+t[2]+'"/></svg></span><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('');
 function pickTpl(t,el){state.tpl=t;document.querySelectorAll('.tpl').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-checked','false');});
@@ -1438,7 +1451,7 @@ function deploy(){
  const raw=$('subnetName').value.trim();
  const hint=$('nameHint');
  if(raw&&!/^[A-Za-z0-9 ]+$/.test(raw)){hint.textContent='Use letters, numbers and spaces only.';hint.className='hint err';$('subnetName').focus();return;}
- hint.textContent='Letters, numbers and spaces. Simulation only — nothing is registered.';hint.className='hint';
+ hint.textContent='Letters, numbers and spaces, 2–32 characters. Live check validates the name; rehearsal registers nothing.';hint.className='hint';
  const name=esc(raw||'MySubnet');
  deploying=true;
  const btn=$('deployBtn');btn.disabled=true;
