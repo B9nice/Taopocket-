@@ -79,7 +79,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     ok: true,
     route: "state",
-    demo: true,
+    demo: false,
     backend: stateBackend(),
     command,
     source,

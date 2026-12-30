@@ -20,7 +20,7 @@ def get():
         return json.loads(r.read())
 
 def post(payload):
-    raw = json.dumps(payload).encode()
+    raw = json.dumps(payload,separators=(',',':')).encode()
     sig = hmac.new(SECRET, raw, hashlib.sha256).hexdigest()
     req = urllib.request.Request(API, data=raw, method="POST",
         headers={"Content-Type": "application/json", "X-Agent-Signature": sig})

@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     try {
       const raw = await rpc("state_call", ["SubnetRegistrationRuntimeApi_get_network_registration_cost", "0x"]);
       const b = hexBytes(raw);
-      if (b && b.length >= 16) cost = Number(u128le(b, 0)) / 1e9;
+      if (b && b.length >= 8) cost = Number(BigInt("0x" + [...b.slice(0,8)].reverse().map(x=>x.toString(16).padStart(2,"0")).join(""))) / 1e9;
     } catch { /* cost stays null, reported honestly */ }
     return res.status(200).json({
       ok: true, network: "Bittensor testnet", netuid: 824,
