@@ -24,13 +24,13 @@
 //   TELEGRAM_WEBHOOK_SECRET (optional; passed as secret_token when set)
 
 const WEBHOOK_URL =
-  "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/telegram";
+  "https://taopocket.vercel.app/api/telegram";
 const ALLOWED_UPDATES = ["message", "callback_query"];
 const LOGO_URL =
-  "https://taopocket-be-nice-hackathon-and-project.vercel.app/assets/taopocket-logo.jpg";
+  "https://taopocket.vercel.app/assets/taopocket-logo.jpg";
 const BOT_NAME = "TaoPocket";
 const BOT_DESCRIPTION =
-  "TaoPocket lets a Bittensor miner owner control a miner from chat. WhatsApp is the main product; this Telegram bot is the public judge fallback. Send STATUS, RESTART, STOP or HELP. Send /alerts for a Telegram ping when the miner stops/restarts from the dashboard. Live testnet miner UID 1 on NetUID 824 — no wallet keys, real TAO, or mainnet.";
+  "TaoPocket lets a Bittensor miner owner control a miner from chat. WhatsApp is the main product; this Telegram bot is the public judge fallback. Send STATUS, RESTART, STOP or HELP. Send /alerts for a Telegram ping when the miner stops/restarts from the dashboard. Live testnet miner UID 1 on NetUID 824 — no wallet keys, real TAO, or mainnet. https://taopocket.vercel.app";
 const BOT_SHORT_DESCRIPTION =
   "WhatsApp-first Bittensor miner control. Telegram judge fallback for live testnet Miner UID 1: STATUS / RESTART.";
 const BOT_COMMANDS = [

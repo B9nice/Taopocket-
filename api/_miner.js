@@ -18,7 +18,7 @@ const ALERTS_KEY = "taopocket:telegram-alert-subscribers";
 const BLOB_STATE_PATH = "taopocket/demo-miner-state.json";
 const BLOB_ALERTS_PATH = "taopocket/telegram-alert-subscribers.json";
 const DEFAULT_STATE_URL =
-  "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/state";
+  "https://taopocket.vercel.app/api/state";
 
 export const COMMANDS = ["STATUS", "RESTART", "STOP", "HELP"];
 

@@ -10,7 +10,7 @@ Env: AGENT_SECRET, TAOPOCKET_API, VALIDATOR_HOTKEY, VALIDATOR_UID.
 """
 import hashlib, hmac, json, os, random, time, urllib.request
 
-API = os.environ.get("TAOPOCKET_API", "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/agent")
+API = os.environ.get("TAOPOCKET_API", "https://taopocket.vercel.app/api/agent")
 SECRET = os.environ["AGENT_SECRET"].encode()
 HOTKEY = os.environ.get("VALIDATOR_HOTKEY", "")
 UID = os.environ.get("VALIDATOR_UID", "")

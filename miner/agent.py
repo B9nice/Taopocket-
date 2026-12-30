@@ -9,7 +9,7 @@ No wallet keys are used or needed by this agent.
 """
 import hashlib, hmac, json, os, re, time, urllib.request
 
-API = os.environ.get("TAOPOCKET_API", "https://taopocket-be-nice-hackathon-and-project.vercel.app/api/agent")
+API = os.environ.get("TAOPOCKET_API", "https://taopocket.vercel.app/api/agent")
 SECRET = os.environ["AGENT_SECRET"].encode()
 HOTKEY = os.environ.get("MINER_HOTKEY", "")
 UID = os.environ.get("MINER_UID", "")
