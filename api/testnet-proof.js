@@ -3,6 +3,7 @@
 // SubtensorModule storage. Storage keys = twox128(pallet)+twox128(item)
 // + Identity hasher for the u16 NetUID (SubnetIdentitiesV3 uses
 // Blake2_128Concat). Verified against live chain 2026-12-30.
+import crypto from 'node:crypto';
 const RPC = 'https://test.finney.opentensor.ai';
 const NETUID = 824;
 const KEYS = {
@@ -37,7 +38,6 @@ const u128le = (b, o = 0) => BigInt('0x' + [...b.slice(o, o + 16)].reverse().map
 // SS58 encode (Bittensor prefix 42) with blake2b-512 checksum via WebCrypto-free
 // fallback: Node crypto supports blake2b512.
 function ss58(pubkeyBytes) {
-  const crypto = require('crypto');
   const prefix = Buffer.from([42]);
   const payload = Buffer.concat([prefix, Buffer.from(pubkeyBytes)]);
   const hash = crypto.createHash('blake2b512')
@@ -92,7 +92,7 @@ async function rpcBatch(calls) {
   } finally { clearTimeout(timer); }
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (Date.now() - cache.at < 12000 && cache.body) {
     res.setHeader('Cache-Control', 'public, s-maxage=12, stale-while-revalidate=30');
@@ -152,4 +152,4 @@ module.exports = async (req, res) => {
       checkedAt: new Date().toISOString(),
     });
   }
-};
+}
