@@ -929,7 +929,7 @@ canvas.chart.mid{height:170px}
 <div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Running</span></b><span class="sub" id="pvSince">alpha-01 · Miner UID 1 · live heartbeat</span></div>
 <div class="pcard"><small>Health score</small><b id="pvScore">—/100</b><span class="sub">Validator UID 2 score</span></div>
 <div class="pcard"><small>Uptime · measured</small><b id="pvUp">—</b><span class="sub">from agent heartbeats</span></div>
-<div class="pcard"><small>Rewards at risk</small><b id="pvRisk">Low</b><span class="sub" id="pvRiskD">from heartbeat age</span></div>
+<div class="pcard"><small>Miner risk</small><b id="pvRisk">Low</b><span class="sub" id="pvRiskD">from heartbeat age</span></div>
 </div>
 <div class="chart-wrap"><small>Validator score · live agent history — tap points</small>
 <canvas class="chart" id="pvChart" style="height:132px" aria-label="Live validator score chart"></canvas>
@@ -1070,7 +1070,7 @@ canvas.chart.mid{height:170px}
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-layers"/></svg></div><div><b>Testnet subnet <span class="mode live"><i></i>LIVE</span></b><p>NetUID 824, registered block 8,775,234, identity on chain, live proof above.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram bot <span class="mode live"><i></i>LIVE</span></b><p>Public judge fallback controlling the live testnet miner agent (UID 1).</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>OFFLINE</span></b><p>Meta webhook verified; public number pending portfolio review. Twilio sandbox answers meanwhile.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><b>Miner &amp; rewards <span class="mode live"><i></i>LIVE · testnet</span></b><p>Real miner/validator agents on NetUID 824. Test TAO only — no real TAO moves.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><b>Miner agent <span class="mode live"><i></i>LIVE · testnet</span></b><p>Real miner/validator agents on NetUID 824. Test TAO only — no real TAO moves.</p></div></div>
 </div>
 </div>
 </div></div></section>
@@ -1126,7 +1126,7 @@ canvas.chart.mid{height:170px}
 <div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Running</span></b><span id="kSince">Live agent heartbeat</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 5s</span></div>
 <div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">—</b><span class="up" id="kScoreD">▲ healthy range</span><span class="src" id="kScoreSrc">Validator UID 2 score from real challenge answers + heartbeat freshness</span></div>
 <div class="kpi"><div class="k-head"><small>Uptime · measured</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp">—</b><span id="kUpD">Measured from agent heartbeats</span><span class="src">Source: Miner UID 1 heartbeat history since first seen</span></div>
-<div class="kpi"><div class="k-head"><small>Rewards at risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Low</b><span id="kRiskD">Heartbeat fresh</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
+<div class="kpi"><div class="k-head"><small>Miner risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Low</b><span id="kRiskD">Heartbeat fresh</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
 </div>
 <div class="grid2">
 <div class="box"><div class="chart-head"><h3 style="margin:0">Miner performance</h3><div class="legend" id="lgScore"></div></div><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b id="cScoreRange">All recorded rounds</b><span>Validator UID 2 score + measured uptime · hover / tap for values</span></div>
@@ -1147,9 +1147,9 @@ canvas.chart.mid{height:170px}
 <section class="panel" id="p-subnets"><div class="box">
 <h3>Your subnet <span class="mode live"><i></i>LIVE · testnet</span></h3>
 <p class="box-sub">Same idea as a mining explorer table, in plain words. Every number is read live from Bittensor testnet chain storage — test TAO only, no cash value.</p>
-<div class="mg-scroll"><table class="mg-table"><thead><tr><th>#</th><th style="text-align:left">Subnet</th><th style="text-align:left">Emission split — who the chain paid</th><th>Alpha price</th><th>Pool TAO</th><th>Neurons</th><th>Tempo</th><th>Status</th></tr></thead>
+<div class="mg-scroll"><table class="mg-table"><thead><tr><th>#</th><th style="text-align:left">Subnet</th><th style="text-align:left">Emission split — chain allocation, not cash paid</th><th>Alpha price</th><th>Pool TAO</th><th>Neurons</th><th>Tempo</th><th>Status</th></tr></thead>
 <tbody id="subnetRows"><tr><td colspan="8" style="text-align:left">Loading chain data…</td></tr></tbody></table></div>
-<p class="plain-note"><b style="color:var(--mut)">How to read it:</b> <span style="color:#A1A7B3">Owner</span> = subnet creator · <span style="color:#FFAB61">Miner</span> = worker (UID 1) · <span style="color:#7FB3E8">Validator</span> = checker (UID 2). Alpha price = test TAO per subnet token in the pool. Tempo = blocks between reward rounds.</p>
+<p class="plain-note"><b style="color:var(--mut)">How to read it:</b> <span style="color:#A1A7B3">Owner</span> = subnet creator · <span style="color:#FFAB61">Miner</span> = worker (UID 1) · <span style="color:#7FB3E8">Validator</span> = checker (UID 2). Alpha price = test TAO per subnet token in the pool. Tempo = blocks between reward rounds. Miner/validator can show 0% until chain distribution updates — that is real chain data, not missing data.</p>
 <div class="quick"><button onclick="closeApp();location.hash='deploy'"><svg class="ic sm"><use href="#i-eye"/></svg>View live proof</button>
 <button onclick="showPanel('deployments')">Deployment history</button></div>
 </div></section>
@@ -1167,7 +1167,7 @@ canvas.chart.mid{height:170px}
 <div class="kpi"><div class="k-head"><small>Active miner</small><svg class="ic k-ic"><use href="#i-cpu"/></svg></div><b>alpha-01 · UID 1</b><span>scored by Validator UID 2</span></div>
 <div class="kpi"><div class="k-head"><small>Profit promise</small><svg class="ic k-ic"><use href="#i-shield"/></svg></div><b>None</b><span>mining income varies</span></div>
 </div>
-<div class="box"><div class="chart-head"><h3 style="margin:0">Chain emission by neuron</h3><span class="mode live"><i></i>LIVE · RPC</span></div><div class="chart-meta"><span>SubtensorModule <b>Emission</b> vector, NetUID 824 · test TAO allocation on chain, no cash value, not a payout promise</span></div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Chain emission by neuron</h3><span class="mode live"><i></i>LIVE · RPC</span></div><div class="chart-meta"><span>NetUID 824 chain allocation · test TAO only, no cash value, not money paid out</span></div>
 <div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cReward" aria-label="Chain emission by neuron chart"></canvas><div class="chart-tip" id="cRewardTip"></div></div>
 <p class="source-note" id="emissionNote">Reading metagraph from Bittensor testnet RPC…</p></div>
 </section>
@@ -1189,20 +1189,20 @@ canvas.chart.mid{height:170px}
 <div class="chart-meta"><span>Seconds since last heartbeat at each scoring round · stale line at 90s</span></div>
 <div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cHb" aria-label="Heartbeat age chart"></canvas><div class="chart-tip" id="cHbTip"></div></div></div>
 </div>
-<div class="box"><div class="chart-head"><h3 style="margin:0">Metagraph · NetUID 824</h3><span class="mode live"><i></i>LIVE · testnet RPC</span></div>
-<div class="chart-meta"><span id="mgMeta">Reading SubtensorModule storage…</span></div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Neurons on chain · NetUID 824</h3><span class="mode live"><i></i>LIVE · testnet RPC</span></div>
+<div class="chart-meta"><span id="mgMeta">Reading live testnet chain…</span></div>
 <div class="tempo-bar" aria-hidden="true"><i id="tempoFill" style="width:0%"></i></div>
 <div class="mg-scroll"><table class="mg-table"><thead><tr><th>UID</th><th>Role</th><th>Hotkey</th><th>Active</th><th>Emission τ</th><th>Incentive</th><th>Consensus</th><th>Dividends</th><th>Val. trust</th><th>Weights →</th><th>Last update</th></tr></thead>
 <tbody id="mgRows"><tr><td colspan="11" style="text-align:left">Loading chain data…</td></tr></tbody></table></div>
-<p class="source-note">Emission is the on-chain testnet allocation vector (test TAO, no cash value). Incentive / consensus / dividends update at each tempo step; zeros mean the chain has not distributed for this subnet yet — shown as-is, never filled in.</p></div>
-<div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.</p></div>
+<p class="source-note">Plain meaning: Emission = chain allocation (test TAO, no cash). Incentive = miner reward share. Dividends = validator reward share. Consensus/trust = validator agreement. Zeros are real current chain values until distribution updates.</p></div>
+<div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk is silent downtime — exactly what chat alerts prevent.</p></div>
 </section>
 
 <section class="panel" id="p-whatsappP">
 <div class="box"><h3>Connection status</h3><p class="box-sub">WhatsApp is the main product. Its public number is in Meta review today — here is exactly what works right now.</p>
 <div class="conn-grid">
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>OFFLINE</span></b><p>Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode live"><i></i>LIVE</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Real WhatsApp messages controlling the testnet miner. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode demo"><i></i>SANDBOX</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Sandbox WhatsApp messages controlling the testnet miner; reply wording is Twilio trial template, public WhatsApp pending Meta review. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Public bot, same live agent state. Judges can test STATUS / RESTART without registering a phone number. Send <b>/alerts</b> to get a Telegram ping when the miner stops or restarts from this dashboard.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
 </div></div>
 <div class="grid2">
@@ -1324,8 +1324,8 @@ function render(){
  $('rEarn').textContent=r?'Testnet only':'At risk';
  $('liveText').textContent=r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the Validator UID 2 score, uptime is measured from heartbeats, and chain proof is live.'
   :'Miner alpha-01 (UID 1) is stopped or stale. Health and uptime shown are last known values, not live readings. Restart to resume the agent work loop.';
- $('insight').textContent=r?'Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.'
-  :'Miner is down. Every minute stopped is emissions lost. Restart first, investigate second.';
+ $('insight').textContent=r?'Scores are stable and uptime is high. The biggest risk is silent downtime — exactly what chat alerts prevent.'
+  :'Miner is down. Every minute stopped can reduce score and future testnet allocation. Restart first, investigate second.';
  $('minerRows').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
   const hb=m.main?(r?'live · just now':'last known '+(seen||'before stop')):m.hb;
   const st=m.main?(off?'<span class="mode offline"><i></i>OFFLINE · STOPPED</span>':'<span class="mode live"><i></i>LIVE · RUNNING</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
