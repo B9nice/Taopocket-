@@ -10,7 +10,7 @@ Built for the **2026 Bittensor Global Hackathon — Track 2: Tools and Infrastru
 - **Design identity:** Navy `#13203A` · Sky `#CFE2F3` · Tangerine `#FF8A3D`
 - **License:** MIT
 
-> **Honest status (30 December 2026):** the miner and guided subnet-deployer flow are a clearly labelled simulation, while TaoPocket itself is now a real registered Bittensor testnet subnet (NetUID 824). WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). A Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is live (webhook registered server-side on 30 December 2026) so judges can test the same commands without registering a phone number. WhatsApp remains the main product. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
+> **Honest status (30 December 2026):** real miner and validator agents run for TaoPocket's registered Bittensor testnet subnet (NetUID 824): the miner heartbeats and answers validator challenges, the validator scores correctness/latency/freshness, and dashboard health/uptime are measured from those heartbeats. The guided subnet-deployer UI flow remains a clearly labelled simulation, with live registration cost/balance/dry-run checks at `/api/deployer`. WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). A Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is live (webhook registered server-side on 30 December 2026) so judges can test the same commands without registering a phone number. WhatsApp remains the main product. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
 
 ## The problem
 
@@ -30,7 +30,7 @@ Message TaoPocket on WhatsApp and use allowlisted commands only — never shell 
 | --- | --- |
 | `STATUS` | Reports miner status, score, and uptime |
 | `RESTART` | Restarts the miner and confirms it is running |
-| `STOP` | Simulates stopping the miner |
+| `STOP` | Pauses the testnet miner agent work loop |
 | `HELP` | Lists the commands |
 
 Natural variants such as “send status please” are also understood.
@@ -38,21 +38,21 @@ Natural variants such as “send status please” are also understood.
 Three delivery routes are implemented:
 
 - **Twilio sandbox polling fallback (working now):** keep the TaoPocket page open; it checks `/api/poll` about every 12 seconds, finds fresh commands sent to the sandbox number, and replies on real WhatsApp. Try it: keep the live page open, WhatsApp **+1 737 250 8034**, send `join twilio-trial` if asked, then send `STATUS`. Limit: replies work while the page is open, and the Twilio trial account forces replies through a pre-approved template, so the wording on the phone is template-limited.
-- **Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), live):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP`, `/alerts`, `/alertsoff` and natural variants, replies with demo-miner status/restart/stop/help text plus tap buttons, checks the optional `X-Telegram-Bot-Api-Secret-Token` header, and deduplicates `update_id`s in a warm instance. Anyone can open the bot link and test — no phone-number registration. This is a fallback proof surface only; WhatsApp is the main product. Bot link: https://t.me/Taopocketbot.
+- **Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), live):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP`, `/alerts`, `/alertsoff` and natural variants, replies with live testnet-miner status/restart/stop/help text plus tap buttons, checks the optional `X-Telegram-Bot-Api-Secret-Token` header, and deduplicates `update_id`s in a warm instance. Anyone can open the bot link and test — no phone-number registration. This is a fallback proof surface only; WhatsApp is the main product. Bot link: https://t.me/Taopocketbot.
 - **Meta WhatsApp Cloud API webhook (built, pending Meta review):** `/api/meta-whatsapp` verifies Meta's webhook handshake, checks the `X-Hub-Signature-256` signature when an app secret is configured, deduplicates message IDs, and sends proper free-form replies inside Meta's 24-hour customer-service window. Meta verified the webhook on 30 December 2026. The remaining steps are registering a public spare number after Meta's portfolio review, adding the access token / phone-number ID / app secret to Vercel, publishing the app, and a phone `STATUS` test. This route needs no open webpage and no judge phone-number registration: anyone can message the public TaoPocket number first.
 
 ### 2. One-click subnet deployer (guided simulation) + real testnet subnet
 
-**Real Bittensor testnet subnet:** TaoPocket is registered and started on testnet as **NetUID 824** (block 8,775,234, extrinsic `8775234-0006`, tx `0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999`). Owner coldkey `5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB`; owner hotkey `5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ`. Registration cost 1 test TAO + τ0.001731779 fee; start-call and subnet identity were then set on-chain. The installed Bittensor SDK reports no public explorer indexes testnet, so verification is by NetUID/extrinsic/owner on chain, not an invented explorer URL. The guided deployer flow and miner/validator mechanism remain demo/simulation until wired to register/configure from the UI; no mainnet or real TAO was used.
+**Real Bittensor testnet subnet:** TaoPocket is registered and started on testnet as **NetUID 824** (block 8,775,234, extrinsic `8775234-0006`, tx `0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999`). Owner coldkey `5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB`; owner hotkey `5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ`. Registration cost 1 test TAO + τ0.001731779 fee; start-call and subnet identity were then set on-chain. The installed Bittensor SDK reports no public explorer indexes testnet, so verification is by NetUID/extrinsic/owner on chain, not an invented explorer URL. Miner/validator agents (`miner/agent.py`, `validator/agent.py`) run as real processes against NetUID 824; the guided deployer UI flow remains simulation. No mainnet or real TAO was used.
 
 
 **Live proof endpoint:** `GET /api/testnet-proof` reads Bittensor testnet RPC (`test.finney.opentensor.ai`) directly and returns NetUID 824 subnet state (Started), current block, registered block, owner coldkey/hotkey, owner test-TAO balance and on-chain identity. The website proof card refreshes it every 12 seconds; if RPC is unreachable it shows an honest unverified state instead of fabricated values.
 
-Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a demo NetUID is issued in the UI. That UI flow is still a simulation of the launch process; TaoPocket NetUID 824 above was registered/started/identified on testnet with btcli. Miner/validator mechanism remains demo.
+Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a demo NetUID is issued in the UI. That UI flow is still a simulation of the launch process; TaoPocket NetUID 824 above was registered/started/identified on testnet with btcli. 
 
 ### 3. Miner management dashboard
 
-Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, WhatsApp controls with command log, Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Operating modes are consistent across the product: **LIVE** means real chain data or a working channel, **DEMO** means simulated miner data/operations, and **OFFLINE** means not connected yet. Health, uptime and rewards figures explain their demo source; when the demo miner is stopped they are shown as last known values, never as live readings.
+Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, WhatsApp controls with command log, Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Operating modes are consistent across the product: **LIVE** means real chain data or a working channel, **DEMO** means simulated miner data/operations, and **OFFLINE** means not connected yet. Health is the validator score, uptime is measured from agent heartbeats; when the miner is stopped/stale they are shown as last known values, never as live readings.
 
 ## How it works
 
@@ -161,3 +161,12 @@ First users: independent Bittensor miner owners and small subnet teams who manag
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Real testnet agents
+
+- `miner/agent.py` — polls `/api/agent`, heartbeats every 30s (HMAC-signed with `AGENT_SECRET`), answers validator challenges, pauses when STOP sets `enabled=false`.
+- `validator/agent.py` — issues arithmetic challenges every ~60s (expected answer sent only as SHA-256 hash), scores correctness + latency + heartbeat freshness, posts the score that drives dashboard health.
+- `GET /api/agent` — public live metrics; `GET /api/deployer` — live registration cost/balance/dry-run checks (signing stays offline with the owner wallet; registration POST requires explicit approval token).
+- `POST /api/workspace` — lightweight per-user workspace + alert subscription, token shown once, only its hash stored.
+- Run agents: `AGENT_SECRET=... MINER_HOTKEY=... MINER_UID=... python3 miner/agent.py` (same pattern for validator).

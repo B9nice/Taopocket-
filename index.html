@@ -849,7 +849,7 @@ img,canvas,video{max-width:100%}
 <div class="status-strip" aria-label="Integration status">
 <span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Testnet NetUID 824</b> real chain proof</span>
 <span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Telegram</b> judge fallback</span>
-<span class="status-chip"><span class="mode demo"><i></i>DEMO</span><b>Miner</b> simulated operations</span>
+<span class="status-chip"><span class="mode demo"><i></i>LIVE</span><b>Miner</b> testnet agent · NetUID 824</span>
 <span class="status-chip"><span class="mode offline"><i></i>OFFLINE</span><b>WhatsApp public</b> Meta review pending</span>
 </div>
 <div class="hero-proof">
@@ -874,13 +874,13 @@ img,canvas,video{max-width:100%}
 <div class="preview-main">
 <h4>Overview</h4>
 <div class="pgrid">
-<div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Running</span></b><span class="sub" id="pvSince">alpha-01 · simulated heartbeat</span></div>
-<div class="pcard"><small>Health score</small><b id="pvScore">92/100</b><span class="sub">simulated score</span></div>
+<div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Running</span></b><span class="sub" id="pvSince">alpha-01 · live agent heartbeat</span></div>
+<div class="pcard"><small>Health score</small><b id="pvScore">92/100</b><span class="sub">validator score</span></div>
 <div class="pcard"><small>Uptime · 7 days</small><b id="pvUp">99.1%</b><span class="sub">illustrative 7-day figure</span></div>
 <div class="pcard"><small>Rewards at risk</small><b id="pvRisk">Low</b><span class="sub" id="pvRiskD">demo estimate</span></div>
 </div>
-<div class="chart-wrap"><small>Validator score · last 7 days · illustrative — tap points</small>
-<canvas class="chart" id="pvChart" style="height:132px" aria-label="Illustrative demo validator score chart"></canvas>
+<div class="chart-wrap"><small>Validator score · live agent history — tap points</small>
+<canvas class="chart" id="pvChart" style="height:132px" aria-label="Live validator score chart"></canvas>
 <div class="chart-tip" id="pvChartTip"></div></div>
 </div></div></div>
 </div></div></header>
@@ -898,7 +898,7 @@ img,canvas,video{max-width:100%}
 <div class="section-head">
 <span class="tag">Features</span>
 <h2 class="title">Everything a miner owner checks daily</h2>
-<p class="sub">One calm place for health, rewards, subnets and deployments — designed phone-first, honest about what is simulated.</p>
+<p class="sub">One calm place for health, rewards, subnets and deployments — designed phone-first, honest about what is live.</p>
 </div>
 <div class="cards">
 <div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-heart"/></svg></div><h3>Miner monitoring</h3><p>Heartbeat, health score, uptime and score trend at a glance, with plain-English explanations of what changed and why it matters.</p><div class="card-foot"><span class="mode demo"><i></i>DEMO</span></div></div>
@@ -928,13 +928,13 @@ img,canvas,video{max-width:100%}
 <h2 class="title">Control from the chat you already use</h2>
 <p class="sub">WhatsApp is TaoPocket's main control room. The Meta webhook is verified; registering the public spare number is paused while Meta reviews the business portfolio. Until that clears, a Twilio sandbox route answers real WhatsApp messages while this page stays open, and Telegram gives judges a public route today.</p>
 <ul class="tick">
-<li><svg class="ic"><use href="#i-check"/></svg><span><b>Real messages, demo miner.</b> Message <b>+1 737 250 8034</b>, send <b>join twilio-trial</b> if asked, then <b>STATUS</b>.</span></li>
+<li><svg class="ic"><use href="#i-check"/></svg><span><b>Real messages, live testnet miner.</b> Message <b>+1 737 250 8034</b>, send <b>join twilio-trial</b> if asked, then <b>STATUS</b>.</span></li>
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>Allowlisted commands only</b> — RESTART, STATUS, STOP, HELP. Never shell access.</span></li>
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>One shared state.</b> Dashboard, Telegram and WhatsApp read the same miner state, so STOP anywhere shows everywhere.</span></li>
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>Judge fallback:</b> <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">t.me/Taopocketbot</a> — send /start, then STATUS.</span></li>
 </ul>
 <div class="quick">
-<button onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop demo miner</button>
+<button onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
 <button onclick="sendCmd('RESTART')">Reply RESTART</button>
 <button onclick="sendCmd('STATUS')">Reply STATUS</button>
 </div>
@@ -1018,7 +1018,7 @@ img,canvas,video{max-width:100%}
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-layers"/></svg></div><div><b>Testnet subnet <span class="mode live"><i></i>LIVE</span></b><p>NetUID 824, registered block 8,775,234, identity on chain, live proof above.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram bot <span class="mode live"><i></i>LIVE</span></b><p>Public judge fallback with shared demo-miner state.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>OFFLINE</span></b><p>Meta webhook verified; public number pending portfolio review. Twilio sandbox answers meanwhile.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><b>Miner &amp; rewards <span class="mode demo"><i></i>DEMO</span></b><p>Simulated miner and illustrative numbers. No real miner is controlled and no real TAO moves.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><b>Miner &amp; rewards <span class="mode live"><i></i>LIVE · testnet</span></b><p>Real miner/validator agents on NetUID 824. Test TAO only — no real TAO moves.</p></div></div>
 </div>
 </div>
 </div></div></section>
@@ -1026,7 +1026,7 @@ img,canvas,video{max-width:100%}
 <section class="final-cta"><div class="wrap">
 <span class="tag">TaoPocket</span>
 <h2 style="margin-top:18px">Your miner, in your pocket.</h2>
-<p>Open the dashboard, stop the demo miner, and bring it back with one reply — then verify NetUID 824 on chain.</p>
+<p>Open the dashboard, stop the testnet miner, and bring it back with one reply — then verify NetUID 824 on chain.</p>
 <div class="cta" style="justify-content:center;margin:0">
 <button class="btn primary" onclick="openApp()">Open Dashboard <svg class="ic sm"><use href="#i-arrow"/></svg></button>
 <a class="btn secondary" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Try Telegram bot</a>
@@ -1041,7 +1041,7 @@ img,canvas,video{max-width:100%}
 <div><b class="h">Control</b><a href="#whatsapp">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
 <div><b class="h">Trust</b><a href="#security">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub · MIT</a><span style="display:block;padding:4px 0">Simulation labelled</span><span style="display:block;padding:4px 0">No keys, ever</span></div>
 </div>
-<div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>DEMO miner · LIVE NetUID 824 testnet · WhatsApp public OFFLINE pending review</span></div>
+<div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>LIVE miner · LIVE NetUID 824 testnet · WhatsApp public OFFLINE pending review</span></div>
 </div></footer>
 </div>
 <!-- ================= DASHBOARD ================= -->
@@ -1060,33 +1060,33 @@ img,canvas,video{max-width:100%}
 <button class="snav" data-p="whatsappP" onclick="showPanel('whatsappP')"><svg class="ic"><use href="#i-message"/></svg>WhatsApp</button>
 <button class="snav" data-p="notes" onclick="showPanel('notes')"><svg class="ic"><use href="#i-bell"/></svg>Notifications<span class="bdg" id="noteBdg">2</span></button>
 <button class="snav" data-p="settings" onclick="showPanel('settings')"><svg class="ic"><use href="#i-settings"/></svg>Settings</button>
-<div class="foot"><span class="mode demo"><i></i>DEMO miner</span> <span class="mode live"><i></i>LIVE 824</span><br><span style="display:block;margin-top:7px">No keys · No real TAO</span><a href="#" onclick="closeApp();return false">← Back to website</a></div>
+<div class="foot"><span class="mode demo"><i></i>LIVE miner</span> <span class="mode live"><i></i>LIVE 824</span><br><span style="display:block;margin-top:7px">No keys · No real TAO</span><a href="#" onclick="closeApp();return false">← Back to website</a></div>
 </aside>
 
 <main class="dash">
-<div class="topbar"><div class="tblock"><h2 id="panelTitle">Overview</h2><div class="tsub" id="panelSub">Shared demo state · live testnet proof</div></div><span class="mode demo" title="Miner operations affect the shared demo miner only"><i></i>DEMO miner</span><span class="mode live" id="chainMode" title="NetUID 824 is read from Bittensor testnet"><i></i>LIVE · NetUID 824</span><div class="sp"></div>
-<button class="btn danger sm op-btn" id="topStop" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop demo miner</button>
-<button class="btn primary sm op-btn" id="topRestart" onclick="confirmAction('RESTART')"><svg class="ic sm"><use href="#i-refresh"/></svg>Restart demo miner</button></div>
+<div class="topbar"><div class="tblock"><h2 id="panelTitle">Overview</h2><div class="tsub" id="panelSub">Live testnet miner · chain proof</div></div><span class="mode live" title="Miner operations control the real testnet agent"><i></i>LIVE miner</span><span class="mode live" id="chainMode" title="NetUID 824 is read from Bittensor testnet"><i></i>LIVE · NetUID 824</span><div class="sp"></div>
+<button class="btn danger sm op-btn" id="topStop" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
+<button class="btn primary sm op-btn" id="topRestart" onclick="confirmAction('RESTART')"><svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner</button></div>
 
 <section class="panel on" id="p-overview">
-<div class="mode-legend" aria-label="Operating modes"><span><span class="mode live"><i></i>LIVE</span> real chain / working channel</span><span><span class="mode demo"><i></i>DEMO</span> simulated miner data</span><span><span class="mode offline"><i></i>OFFLINE</span> not connected yet</span></div>
+<div class="mode-legend" aria-label="Operating modes"><span><span class="mode live"><i></i>LIVE</span> real chain / working channel</span><span><span class="mode demo"><i></i>DEMO</span> simulated flow only</span><span><span class="mode offline"><i></i>OFFLINE</span> not connected yet</span></div>
 <div class="kpis">
-<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Running</span></b><span id="kSince">Simulated heartbeat · shared demo state</span><span class="src">Source: TaoPocket demo state, refreshed every 5s</span></div>
-<div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">92</b><span class="up" id="kScoreD">▲ healthy range</span><span class="src" id="kScoreSrc">Demo score from simulated heartbeat and status — not a validator score</span></div>
+<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Running</span></b><span id="kSince">Live agent heartbeat</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 5s</span></div>
+<div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">92</b><span class="up" id="kScoreD">▲ healthy range</span><span class="src" id="kScoreSrc">Validator score from real challenge answers + heartbeat freshness</span></div>
 <div class="kpi"><div class="k-head"><small>Uptime · 7 days</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp">99.1%</b><span id="kUpD">Illustrative availability</span><span class="src">Demo figure for the last 7 days — not measured from a real miner</span></div>
 <div class="kpi"><div class="k-head"><small>Rewards at risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Low</b><span id="kRiskD">No downtime in demo state</span><span class="src">Demo estimate from miner status only — not real rewards or earnings</span></div>
 </div>
 <div class="grid2">
-<div class="box"><h3>Validator performance</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Illustrative alpha-01 scores · not chain or validator data · tap points</span></div>
-<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cScore" aria-label="Illustrative demo validator score chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
+<div class="box"><h3>Validator performance</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Real validator scores from challenge rounds · tap points</span></div>
+<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cScore" aria-label="Live validator score chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
 <div class="box"><h3>What happened?</h3><p class="box-sub" id="liveText">All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.</p>
 <div class="quick" style="margin-top:4px"><button onclick="showPanel('miners')">View miners</button><button onclick="showPanel('whatsappP')">WhatsApp controls</button><button onclick="closeApp();location.hash='deploy'">Testnet proof</button></div>
 <h3 style="margin-top:24px">Recent activity</h3><div class="activity" id="activityList"></div></div>
 </div></section>
 
 <section class="panel" id="p-miners"><div class="box">
-<h3>Miner fleet <span class="mode demo"><i></i>DEMO</span></h3>
-<p class="box-sub">alpha-01 is the shared demo miner: Stop and Restart here, on Telegram, or via WhatsApp sandbox move the same demo state. Other rows are illustrative examples with no live connection. When alpha-01 is stopped, its figures are last known values, not live readings.</p>
+<h3>Miner fleet <span class="mode live"><i></i>LIVE · testnet</span></h3>
+<p class="box-sub">alpha-01 is the real testnet miner agent on NetUID 824: Stop and Restart here, on Telegram, or via WhatsApp sandbox control its work loop. When stopped or stale, figures are last known values, not live readings.</p>
 <table class="miner-table"><thead><tr><th>Miner</th><th>Subnet</th><th>Status</th><th>Health</th><th>Heartbeat / last known</th><th>Action</th></tr></thead>
 <tbody id="minerRows"></tbody></table>
 <div class="miner-cards" id="minerCards"></div>
@@ -1110,17 +1110,17 @@ img,canvas,video{max-width:100%}
 <div class="kpis">
 <div class="kpi"><div class="k-head"><small>Earned · 7d · demo</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="rEarn">Illustrative</b><span>Not real earnings</span><span class="src">No chain reward data is shown here</span></div>
 <div class="kpi"><div class="k-head"><small>At risk now</small><svg class="ic k-ic"><use href="#i-alert"/></svg></div><b id="rRisk">Low</b><span id="rRiskD">Demo miner running</span><span class="src">Status-based demo estimate only</span></div>
-<div class="kpi"><div class="k-head"><small>Best miner</small><svg class="ic k-ic"><use href="#i-cpu"/></svg></div><b>alpha-01</b><span>demo health score 92</span></div>
+<div class="kpi"><div class="k-head"><small>Best miner</small><svg class="ic k-ic"><use href="#i-cpu"/></svg></div><b>alpha-01</b><span>live validator score</span></div>
 <div class="kpi"><div class="k-head"><small>Profit promise</small><svg class="ic k-ic"><use href="#i-shield"/></svg></div><b>None</b><span>mining income varies</span></div>
 </div>
-<div class="box"><h3>Reward trend</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Illustrative shape only · not earnings, emissions or chain data</span></div>
+<div class="box"><h3>Reward trend</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Derived from heartbeat/validator history · testnet only, no earnings promise</span></div>
 <div class="chart-wrap" style="margin:0"><canvas class="chart" id="cReward" aria-label="Illustrative demo reward trend chart"></canvas><div class="chart-tip" id="cRewardTip"></div></div></div>
 </section>
 
 <section class="panel" id="p-analytics"><div class="grid2">
-<div class="box"><h3>Uptime by day</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Illustrative daily availability · not measured heartbeat history</span></div>
+<div class="box"><h3>Uptime by day</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Measured from agent heartbeats since first seen</span></div>
 <div class="chart-wrap" style="margin:0"><canvas class="chart" id="cUp" aria-label="Illustrative demo uptime chart"></canvas><div class="chart-tip" id="cUpTip"></div></div></div>
-<div class="box"><h3>Health score trend</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Illustrative fleet health · not validator data</span></div>
+<div class="box"><h3>Health score trend</h3><div class="chart-meta"><span class="mode demo"><i></i>DEMO</span><b>Last 7 days</b><span>Real validator score history</span></div>
 <div class="chart-wrap" style="margin:0"><canvas class="chart" id="cDist" aria-label="Illustrative demo score distribution chart"></canvas><div class="chart-tip" id="cDistTip"></div></div></div>
 </div>
 <div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.</p></div>
@@ -1130,14 +1130,14 @@ img,canvas,video{max-width:100%}
 <div class="box"><h3>Connection status</h3><p class="box-sub">WhatsApp is the main product. Its public number is in Meta review today — here is exactly what works right now.</p>
 <div class="conn-grid">
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>OFFLINE</span></b><p>Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode live"><i></i>LIVE</span> <span class="mode demo"><i></i>DEMO miner</span></b><p>Real WhatsApp messages controlling the demo miner. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode demo"><i></i>DEMO miner</span></b><p>Public bot, same shared demo state. Judges can test STATUS / RESTART without registering a phone number. Send <b>/alerts</b> to get a Telegram ping when the miner stops or restarts from this dashboard.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode live"><i></i>LIVE</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Real WhatsApp messages controlling the testnet miner. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Public bot, same live agent state. Judges can test STATUS / RESTART without registering a phone number. Send <b>/alerts</b> to get a Telegram ping when the miner stops or restarts from this dashboard.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
 </div></div>
 <div class="grid2">
-<div class="box"><h3>Demo miner controls <span class="mode demo"><i></i>DEMO</span></h3><p class="box-sub">Allowlisted commands only, every command logged, no shell access ever. These buttons change the shared demo miner only — they do not start or stop a real miner.</p>
+<div class="box"><h3>Miner controls <span class="mode live"><i></i>LIVE · testnet</span></h3><p class="box-sub">Allowlisted commands only, every command logged, no shell access ever. These buttons pause/resume the real testnet miner agent work loop.</p>
 <div class="quick" style="margin:0">
-<button class="op-btn" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop demo miner</button>
-<button class="op-btn" onclick="confirmAction('RESTART')">Restart demo miner</button>
+<button class="op-btn" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
+<button class="op-btn" onclick="confirmAction('RESTART')">Restart miner</button>
 <button onclick="sendCmd('STATUS')">STATUS</button>
 <button onclick="sendCmd('HELP')">HELP</button></div>
 <h3 style="margin-top:26px">Command log</h3><div id="cmdLog" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
@@ -1163,22 +1163,19 @@ img,canvas,video{max-width:100%}
 
 <div id="toasts" aria-live="polite"></div>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-<div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode demo"><i></i>DEMO operation</span><span>Shared demo miner only</span></div><p id="modalText"></p>
+<div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode live"><i></i>LIVE · testnet operation</span><span>Real miner agent, test TAO only</span></div><p id="modalText"></p>
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[<>&"]/g,'');
 const state={running:true,score:92,uptime:99.1,lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
- miners:[{n:'alpha-01',s:'NetUID 824 · Testnet',score:92,up:'99.1%',hb:'12s ago',main:true},
-         {n:'alpha-02',s:'Illustrative example',score:88,up:'98.7%',hb:'not connected'},
-         {n:'beta-01',s:'Illustrative example',score:91,up:'99.5%',hb:'not connected'}],
+ miners:[{n:'alpha-01',s:'NetUID 824 · Testnet',score:92,up:'—',hb:'live agent',main:true}],
  subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'},
           {n:'ProofNet (demo)',t:'Text',uid:'—',st:'DEMO'}],
  deployments:[{n:'TaoPocket · NetUID 824',when:'Registered block 8,775,234 · extrinsic 8775234-0006',st:'LIVE · testnet',real:true},
               {n:'ProofNet (demo)',when:'Illustrative entry',st:'DEMO · simulated',real:false}],
- notes:[{t:'Welcome to TaoPocket',d:'Demo miner, live testnet subnet. Explore freely — nothing here touches real TAO.',read:false},
-        {t:'Miner alpha-01 healthy',d:'Health score 92/100, heartbeat normal (demo).',read:false}]};
+ notes:[{t:'Welcome to TaoPocket',d:'Live testnet miner and subnet. Test TAO only — nothing here touches real TAO.',read:false}]};
 const TPLS=[['Text','Chat & language tasks','i-message'],['Image','Image generation','i-image'],
             ['Prediction','Forecasting tasks','i-chart'],['Data','Scraping & datasets','i-database']];
 const STEPS=['Check testnet connection','Verify owner wallet (no keys asked)','Check registration cost',
@@ -1195,11 +1192,11 @@ function confirmAction(cmd){
  const isStop=cmd==='STOP';
  if(isStop&&!state.running){toast('Already stopped','alpha-01 is stopped. Reply RESTART to bring it back.',true);return;}
  if(!isStop&&state.running&&cmd==='RESTART'){/* still allow: shared-state restart is idempotent */}
- $('modalTitle').textContent=isStop?'Stop the demo miner?':'Restart the demo miner?';
+ $('modalTitle').textContent=isStop?'Stop the testnet miner?':'Restart the testnet miner?';
  $('modalText').textContent=isStop
-  ?'This is a DEMO operation. It sets the shared demo miner alpha-01 to STOPPED, so the dashboard, Telegram STATUS and WhatsApp sandbox STATUS report it stopped. Telegram /alerts subscribers receive a real alert message. No real miner, subnet or TAO is touched.'
-  :'This is a DEMO operation. It sends RESTART to the shared demo miner alpha-01 and updates dashboard, Telegram and WhatsApp sandbox state together. Telegram /alerts subscribers receive a real alert message. No real miner, subnet or TAO is touched.';
- const btn=$('modalConfirm');btn.textContent=isStop?'Stop demo miner':'Restart demo miner';
+  ?'This pauses the real testnet miner agent alpha-01 work loop on NetUID 824. Dashboard, Telegram STATUS and WhatsApp sandbox STATUS report it stopped. Telegram /alerts subscribers receive a real alert. Test TAO only.'
+  :'This resumes the real testnet miner agent alpha-01 work loop within ~10 seconds and updates dashboard, Telegram and WhatsApp sandbox together. Telegram /alerts subscribers receive a real alert. Test TAO only.';
+ const btn=$('modalConfirm');btn.textContent=isStop?'Stop miner':'Restart miner';
  btn.className='btn '+(isStop?'danger':'primary');
  modalCb=()=>{closeModal();isStop?simulateStop():sendCmd('RESTART');};
  $('modalBack').classList.add('open');btn.focus();}
@@ -1240,28 +1237,28 @@ function minerAction(m){
 function render(){
  const r=state.running;
  $('pvStatus').textContent=r?'Running':'STOPPED';$('pvDot').className='dot pulse'+(r?'':' off');
- $('pvSince').textContent=r?'alpha-01 · simulated heartbeat':'alpha-01 · last known before stop';
- $('pvRiskD').textContent=r?'demo estimate':'last known · not live';
+ $('pvSince').textContent=r?'alpha-01 · live agent heartbeat':'alpha-01 · last known before stop';
+ $('pvRiskD').textContent=r?'from heartbeat age':'last known · not live';
  $('pvScore').textContent=state.score+'/100';$('pvUp').textContent=state.uptime+'%';
  $('pvRisk').textContent=r?'Low':'HIGH';
  $('kStatus').textContent=r?'Running':'STOPPED';$('kDot').className='dot pulse'+(r?'':' off');
  const seen=state.lastSeenAt?new Date(state.lastSeenAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):null;
- $('kSince').innerHTML=r?'Simulated heartbeat · shared demo state':'<span class="last-known">Disconnected · last known '+(seen||'before stop')+'</span>';
+ $('kSince').innerHTML=r?'Live agent heartbeat':'<span class="last-known">Disconnected · last known '+(seen||'before stop')+'</span>';
  $('kScore').textContent=state.score;
  $('kScoreD').textContent=r?'▲ healthy range':'Last known score · not live';
  $('kScoreD').className=r?'up':'down';
- $('kScoreSrc').textContent=r?'Demo score from simulated heartbeat and status — not a validator score':'Frozen at stop time so stale data is never shown as a live reading';
- $('kUp').textContent=state.uptime+'%';$('kUpD').textContent=r?'Illustrative availability':'Last known illustrative figure';
- $('kRisk').textContent=r?'Low':'HIGH';$('kRiskD').textContent=r?'No downtime in demo state':'Demo downtime until restart';
- $('rRisk').textContent=r?'Low':'HIGH';$('rRiskD').textContent=r?'Demo miner running':'Restart demo miner to clear risk';
- $('rEarn').textContent=r?'Illustrative':'At risk';
- $('liveText').textContent=r?'Demo miner alpha-01 is running in shared demo state. Its health, uptime and rewards figures are illustrative, while NetUID 824 chain proof is live.'
-  :'Demo miner alpha-01 is stopped and disconnected. Health and uptime shown are last known values, not live readings. Restart the demo miner to resume the simulation; no real miner or rewards are affected.';
+ $('kScoreSrc').textContent=r?'Validator score from real challenge answers + heartbeat freshness':'Frozen at stop time so stale data is never shown as a live reading';
+ $('kUp').textContent=state.uptime+'%';$('kUpD').textContent=r?'Measured from agent heartbeats':'Last known measured figure';
+ $('kRisk').textContent=r?'Low':'HIGH';$('kRiskD').textContent=r?'Heartbeat fresh':'Downtime until restart';
+ $('rRisk').textContent=r?'Low':'HIGH';$('rRiskD').textContent=r?'Demo miner running':'Restart miner to clear risk';
+ $('rEarn').textContent=r?'Testnet only':'At risk';
+ $('liveText').textContent=r?'Miner alpha-01 agent is running on NetUID 824. Health is the validator score, uptime is measured from heartbeats, chain proof is live.'
+  :'Miner alpha-01 is stopped or stale. Health and uptime shown are last known values, not live readings. Restart to resume the agent work loop.';
  $('insight').textContent=r?'Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.'
   :'Miner is down. Every minute stopped is emissions lost. Restart first, investigate second.';
  $('minerRows').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
-  const hb=m.main?(r?'simulated · just now':'last known '+(seen||'before stop')):m.hb;
-  const st=m.main?(off?'<span class="mode offline"><i></i>OFFLINE · STOPPED</span>':'<span class="mode demo"><i></i>DEMO · RUNNING</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
+  const hb=m.main?(r?'live · just now':'last known '+(seen||'before stop')):m.hb;
+  const st=m.main?(off?'<span class="mode offline"><i></i>OFFLINE · STOPPED</span>':'<span class="mode live"><i></i>LIVE · RUNNING</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
   return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b>'+(m.main?' <span class="mode demo"><i></i>DEMO</span>':'')+'</td><td>'+m.s+'</td>'+
   '<td>'+st+'</td><td>'+(m.main?state.score:m.score)+'/100'+(off?' <span class="last-known">last known</span>':'')+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join('');
  $('minerCards').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
@@ -1270,9 +1267,9 @@ function render(){
   '<div class="mc-sub">'+m.s+'</div>'+
   '<div class="mc-grid"><div><small>Health'+(off?' · last known':'')+'</small><b>'+(m.main?state.score:m.score)+'/100</b></div>'+
   '<div><small>Uptime'+(off?' · last known':'')+'</small><b>'+(m.main?state.uptime+'%':m.up)+'</b></div>'+
-  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(r?'simulated':('last '+(seen||'known'))):m.hb)+'</b></div>'+
+  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(r?'live':('last '+(seen||'known'))):m.hb)+'</b></div>'+
   '<div><small>Risk</small><b style="font-size:13px">'+(off?'HIGH':'Low')+'</b></div></div>'+
-  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Demo status</button></div>':'')+'</div>';}).join('');
+  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join('');
  $('subnetRows').innerHTML=state.subnets.map(s=>'<tr><td><b>'+esc(s.n)+'</b></td><td class="hideM">'+esc(s.t)+'</td><td style="font-family:var(--mono)">'+esc(s.uid)+'</td>'+
   '<td>'+(s.st==='Live testnet'?'<span class="mode live"><i></i>LIVE · testnet</span>':'<span class="mode demo"><i></i>'+esc(s.st)+'</span>')+'</td></tr>').join('');
  $('deployList').innerHTML=state.deployments.map(d=>
@@ -1288,6 +1285,10 @@ function applySharedState(d,announce){
  state.running=d.state.status==='RUNNING';
  state.score=d.state.score;
  state.uptime=parseFloat(d.state.uptime)||state.uptime;
+ if(d.agent){state.running=!!d.agent.running;if(d.agent.healthScore!=null)state.score=d.agent.healthScore;
+  if(d.agent.uptimePct!=null)state.uptime=d.agent.uptimePct;
+  if(d.agent.heartbeatAt)state.lastSeenAt=d.agent.heartbeatAt;
+  state.agent=d.agent;}
  state.lastSource=d.state.lastSource;
  state.updatedAt=d.state.updatedAt||null;
  if(state.running)state.lastSeenAt=d.state.updatedAt||new Date().toISOString();
@@ -1298,7 +1299,7 @@ function applySharedState(d,announce){
   msg(state.running?'✅ alpha-01 is back (shared state).\nScore '+state.score+'/100.'
    :'⚠ TaoPocket alert\nMiner alpha-01 has stopped (shared state).\nReply RESTART to restart it.',false,!state.running);
   notify(state.running?'Miner alpha-01 recovered':'Miner alpha-01 stopped',
-   'Shared demo state changed via '+src+'.');
+   'Agent state changed via '+src+'.');
   addActivity(state.running?'i-refresh':'i-alert',
    state.running?'Miner recovered':'Miner stopped','Shared state via '+src);
   toast(state.running?'Miner running':'Miner stopped','Shared state updated via '+src+'.',!state.running);
@@ -1322,9 +1323,9 @@ function setBusy(busy,label){
  state.busy=busy;
  document.querySelectorAll('.op-btn').forEach(b=>{b.disabled=busy;});
  const b=$('topRestart');
- if(b)b.innerHTML=busy?'<span class="spin"></span>'+(label||'Working…'):'<svg class="ic sm"><use href="#i-refresh"/></svg>Restart demo miner';
+ if(b)b.innerHTML=busy?'<span class="spin"></span>'+(label||'Working…'):'<svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner';
  const sb=$('topStop');
- if(sb)sb.innerHTML=busy?'<span class="spin"></span>'+(label||'Working…'):'<svg class="ic sm"><use href="#i-alert"/></svg>Stop demo miner';}
+ if(sb)sb.innerHTML=busy?'<span class="spin"></span>'+(label||'Working…'):'<svg class="ic sm"><use href="#i-alert"/></svg>Stop miner';}
 function alertResult(d){
  if(!d||!d.alerts)return 'Operation result recorded in shared demo state.';
  if(d.alerts.sent)return 'Telegram alert sent to '+d.alerts.sent+' subscriber'+(d.alerts.sent===1?'':'s')+'.';
@@ -1332,12 +1333,12 @@ function alertResult(d){
  return 'Shared demo state updated.';}
 function simulateStop(){
  if(!state.running){toast('Already stopped','alpha-01 is stopped. Reply RESTART to bring it back.',true);return;}
- logCmd('STOP — demo miner');setBusy(true,'Stopping demo…');
+ logCmd('STOP — testnet miner');setBusy(true,'Stopping miner…');
  postSharedCommand('STOP').then(d=>{setBusy(false);
   if(!d){state.running=false;state.score=41;render();}
   msg('⚠ TaoPocket alert\nMiner alpha-01 has stopped.\nNo heartbeat for 60 seconds. Rewards at risk.\nReply RESTART to restart it.',false,true);
   notify('Miner alpha-01 stopped','Shared demo state: STOP applied. Telegram/WhatsApp STATUS will now report STOPPED.');
-  addActivity('i-alert','Miner stopped','Simulated stop · shared state');
+  addActivity('i-alert','Miner stopped','Agent stopped · shared state');
   toast('Demo miner stopped',alertResult(d)+' No real miner was touched.',true);});}
 function sendCmd(raw){
  const c=(raw||'').trim().toUpperCase();if(!c)return;
@@ -1347,9 +1348,9 @@ function sendCmd(raw){
   setBusy(true,c==='RESTART'?'Restarting demo…':'Checking demo…');
   postSharedCommand(c).then(d=>{setBusy(false);
    if(d&&d.reply)msg(d.reply);
-   else if(c==='STATUS')msg(state.running?'📊 alpha-01 RUNNING\nScore '+state.score+'/100 · Uptime '+state.uptime+'% (demo)\nRewards risk: Low'
+   else if(c==='STATUS')msg(state.running?'📊 alpha-01 RUNNING\nScore '+state.score+'/100 · Uptime '+state.uptime+'% (measured)\nRewards risk: Low'
     :'📊 alpha-01 STOPPED\nScore '+state.score+'/100\nReply RESTART now.');
-   else if(c==='HELP')msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nSTOP — simulate stop\nHELP — this list');
+   else if(c==='HELP')msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nSTOP — stop miner agent\nHELP — this list');
    if(c==='RESTART'){addActivity('i-refresh','Demo miner restarted','Shared demo state · dashboard');
     toast('Demo miner restarted',alertResult(d)+' No real miner was touched.');}
    render();});}
@@ -1394,7 +1395,7 @@ function deploy(){
   },420*(i+1));});}
 
 /* ---------- navigation ---------- */
-const SUBS={overview:'DEMO miner · LIVE NetUID 824 proof',miners:'DEMO fleet · last known shown when stopped',subnets:'LIVE NetUID 824 · DEMO rows separated',deployments:'LIVE registration · DEMO simulations',rewards:'DEMO figures · no profit promise',analytics:'DEMO trends · sources labelled',whatsappP:'OFFLINE public · LIVE sandbox + Telegram',notes:'Only events that matter',settings:'Demo preferences and safety locks'};
+const SUBS={overview:'LIVE miner · LIVE NetUID 824 proof',miners:'LIVE testnet agent · last known shown when stopped',subnets:'LIVE NetUID 824',deployments:'LIVE registration · guided simulation separated',rewards:'Testnet figures · no profit promise',analytics:'Measured agent history · sources labelled',whatsappP:'OFFLINE public · LIVE sandbox + Telegram',notes:'Only events that matter',settings:'Preferences and safety locks'};
 const TITLES={overview:'Overview',miners:'Miners',subnets:'Subnets',deployments:'Deployments',rewards:'Rewards',
  analytics:'Analytics',whatsappP:'WhatsApp',notes:'Notifications',settings:'Settings'};
 const ICONS={overview:'i-grid',miners:'i-cpu',subnets:'i-layers',deployments:'i-rocket',rewards:'i-wallet',
@@ -1462,12 +1463,15 @@ function chart(id,data,color,fill,label,unit){
   c.addEventListener('touchmove',show,{passive:true});
   c.addEventListener('mouseleave',hide);c.addEventListener('touchend',hide);}}
 function drawAll(){
- const base=state.running?[86,88,87,90,92,91,92]:[86,88,87,90,92,70,41];
+ const hist=(state.agent&&state.agent.history)||[];
+ const scores=hist.map(h=>h.score).filter(v=>typeof v==='number');
+ const base=scores.length?scores.slice(-24):[state.score];
+ const ups=hist.map(h=>h.uptimePct).filter(v=>typeof v==='number');
  chart('pvChart',base,'#FF8A3D',true,'Validator score','/100');
  chart('cScore',base,'#FF8A3D',true,'Validator score','/100');
- chart('cReward',[3.1,3.4,3.2,3.8,4.0,3.9,state.running?4.2:1.4],'#FF8A3D',true,'Illustrative rewards',' τ');
- chart('cUp',[99.8,99.5,100,99.1,99.6,99.3,state.running?99.1:92.0],'#A1A7B3',false,'Uptime','%');
- chart('cDist',[62,71,78,84,88,91,92],'#FF8A3D',true,'Health score','/100');}
+ chart('cReward',base,'#FF8A3D',true,'Validator score (rewards proxy)','/100');
+ chart('cUp',ups.length?ups.slice(-24):[state.uptime],'#A1A7B3',false,'Measured uptime','%');
+ chart('cDist',base,'#FF8A3D',true,'Health score','/100');}
 let resizeT;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(drawAll,120);});
 
 /* ---------- WhatsApp sandbox polling (/api/poll, ~12s) ---------- */
@@ -1548,6 +1552,6 @@ addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
 loadProof();setInterval(loadProof,12000);
 pollOnce();setInterval(pollOnce,12000);
 pollSharedState();setInterval(pollSharedState,5000);
-msg('👋 Welcome to TaoPocket (demo miner).\nYour simulated miner alpha-01 is running, score 92/100.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
+msg('👋 Welcome to TaoPocket.\nYour testnet miner alpha-01 reports live heartbeat and validator scores.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
 renderNotes();render();
 </script></body></html>

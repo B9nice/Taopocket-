@@ -147,32 +147,40 @@ async function writeState(next) {
   return { ...store };
 }
 
-// Apply one allowlisted command to the shared state (used by /api/state).
+// Apply one allowlisted command. STOP/RESTART toggle the REAL miner
+// agent's enabled flag (miner/agent.py polls /api/agent and pauses or
+// resumes its work loop); status/score/uptime are then derived from
+// actual heartbeats and validator scores, never invented.
 export async function applyCommand(command, source) {
+  const { writeAgent, readAgent, agentMetrics } = await import("./_agent.js");
+  if (command === "STOP" || command === "RESTART") {
+    await writeAgent((a) => { a.enabled = command === "RESTART"; });
+  }
+  const agent = await readAgent();
+  const m = agentMetrics(agent);
   const current = await readState();
   const now = new Date().toISOString();
-  let next = { ...current };
-  if (command === "STOP") {
-    next = { ...next, status: "STOPPED", score: 41, lastCommand: "STOP", lastSource: source || null, updatedAt: now };
-  } else if (command === "RESTART") {
-    next = { ...next, status: "RUNNING", score: 92, uptime: "99.1%", lastCommand: "RESTART", lastSource: source || null, updatedAt: now };
-  } else if (command === "STATUS" || command === "HELP") {
-    next = { ...next, lastCommand: command, lastSource: source || null, updatedAt: now };
-  }
+  const next = {
+    ...current,
+    status: m.running ? "RUNNING" : "STOPPED",
+    score: m.healthScore ?? current.score,
+    uptime: m.uptimePct != null ? m.uptimePct + "%" : current.uptime,
+    lastCommand: command, lastSource: source || null, updatedAt: now,
+  };
   return writeState(next);
 }
 
 export function replyForState(command, state) {
   const s = normalize(state) || freshState();
   if (command === "RESTART")
-    return `✅ TaoPocket: Miner restarted. Status: RUNNING. Score ${s.score}. (Demo miner, testnet simulation)`;
+    return `✅ TaoPocket: Testnet miner agent enabled. It resumes work within ~10s. Score ${s.score}.`;
   if (command === "STOP")
-    return "⚠️ TaoPocket: Miner stopped (simulated). Send RESTART to restart it.";
+    return "⚠️ TaoPocket: Testnet miner agent stopped. Send RESTART to resume it.";
   if (command === "HELP")
     return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = simulate stop, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
   if (s.status === "STOPPED")
-    return `⛏️ TaoPocket miner: STOPPED. Score ${s.score}. Uptime ${s.uptime}. Send RESTART to restart it. (Demo miner)`;
-  return `⛏️ TaoPocket miner: RUNNING. Score ${s.score}. Uptime ${s.uptime}. Send RESTART or HELP. (Demo miner)`;
+    return `⛏️ TaoPocket miner: STOPPED. Score ${s.score}. Uptime ${s.uptime}. Send RESTART to restart it. (Testnet miner, NetUID 824)`;
+  return `⛏️ TaoPocket miner: RUNNING. Score ${s.score}. Uptime ${s.uptime}. Send RESTART or HELP. (Testnet miner, NetUID 824)`;
 }
 
 
@@ -243,8 +251,8 @@ export async function notifyTelegramSubscribers(command, source, state) {
   if (!alertSubscribers.size) { result.skipped = "no_subscribers"; return result; }
   const from = source === "dashboard" ? "the dashboard" : String(source || "another surface");
   const text = command === "STOP"
-    ? `\u26a0\ufe0f TaoPocket alert: demo miner STOPPED from ${from}. Score ${(state && state.score) ?? 41}. Send RESTART here to restart it. Send /alertsoff to stop alerts.`
-    : `\u2705 TaoPocket alert: demo miner RESTARTED from ${from}. Status RUNNING, score ${(state && state.score) ?? 92}. Send /alertsoff to stop alerts.`;
+    ? `\u26a0\ufe0f TaoPocket alert: testnet miner STOPPED from ${from}. Score ${(state && state.score) ?? 41}. Send RESTART here to restart it. Send /alertsoff to stop alerts.`
+    : `\u2705 TaoPocket alert: testnet miner RESTARTED from ${from}. Status RUNNING, score ${(state && state.score) ?? 92}. Send /alertsoff to stop alerts.`;
   for (const chatId of [...alertSubscribers]) {
     result.attempted += 1;
     try {

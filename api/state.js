@@ -30,10 +30,13 @@ export default async function handler(req, res) {
 
   if (req.method === "GET") {
     const state = await readState();
+    const { readAgent, agentMetrics } = await import("./_agent.js");
+    const metrics = agentMetrics(await readAgent());
     return res.status(200).json({
       ok: true,
       route: "state",
-      demo: true,
+      demo: false,
+      agent: metrics,
       backend: stateBackend(),
       alertSubscribers: await alertSubscriberCount(),
       state,
@@ -56,7 +59,7 @@ export default async function handler(req, res) {
   // instance that applies dashboard commands and fires the alerts.
   if (body.alertAction === "subscribe" || body.alertAction === "unsubscribe") {
     const sub = await setAlertSubscription(body.chatId, body.alertAction === "subscribe");
-    return res.status(sub.ok ? 200 : 400).json({ route: "state", demo: true, ...sub });
+    return res.status(sub.ok ? 200 : 400).json({ route: "state", demo: false, ...sub });
   }
 
   const command = String(body.command || "").trim().toUpperCase();
