@@ -10,7 +10,7 @@ Built for the **2026 Bittensor Global Hackathon — Track 2: Tools and Infrastru
 - **Design identity:** Navy `#13203A` · Sky `#CFE2F3` · Tangerine `#FF8A3D`
 - **License:** MIT
 
-> **Honest status (30 December 2026):** the miner and subnet deployer are a clearly labelled simulation. WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). A Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is built and configured in Vercel so judges can test the same commands without registering a phone number; it goes live after Telegram webhook registration. WhatsApp remains the main product. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
+> **Honest status (30 December 2026):** the miner and subnet deployer are a clearly labelled simulation. WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). A Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is live (webhook registered server-side on 30 December 2026) so judges can test the same commands without registering a phone number. WhatsApp remains the main product. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
 
 ## The problem
 
@@ -38,7 +38,7 @@ Natural variants such as “send status please” are also understood.
 Three delivery routes are implemented:
 
 - **Twilio sandbox polling fallback (working now):** keep the TaoPocket page open; it checks `/api/poll` about every 12 seconds, finds fresh commands sent to the sandbox number, and replies on real WhatsApp. Try it: keep the live page open, WhatsApp **+1 737 250 8034**, send `join twilio-trial` if asked, then send `STATUS`. Limit: replies work while the page is open, and the Twilio trial account forces replies through a pre-approved template, so the wording on the phone is template-limited.
-- **Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), configured, pending webhook registration):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP` and natural variants, replies with demo-miner status/restart/stop/help text plus tap buttons, checks the optional `X-Telegram-Bot-Api-Secret-Token` header, and deduplicates `update_id`s in a warm instance. Anyone can open the bot link and test — no phone-number registration. This is a fallback proof surface only; WhatsApp is the main product. Bot link: https://t.me/Taopocketbot.
+- **Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), live):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP` and natural variants, replies with demo-miner status/restart/stop/help text plus tap buttons, checks the optional `X-Telegram-Bot-Api-Secret-Token` header, and deduplicates `update_id`s in a warm instance. Anyone can open the bot link and test — no phone-number registration. This is a fallback proof surface only; WhatsApp is the main product. Bot link: https://t.me/Taopocketbot.
 - **Meta WhatsApp Cloud API webhook (built, pending Meta review):** `/api/meta-whatsapp` verifies Meta's webhook handshake, checks the `X-Hub-Signature-256` signature when an app secret is configured, deduplicates message IDs, and sends proper free-form replies inside Meta's 24-hour customer-service window. Meta verified the webhook on 30 December 2026. The remaining steps are registering a public spare number after Meta's portfolio review, adding the access token / phone-number ID / app secret to Vercel, publishing the app, and a phone `STATUS` test. This route needs no open webpage and no judge phone-number registration: anyone can message the public TaoPocket number first.
 
 ### 2. One-click subnet deployer (testnet simulation)
@@ -66,6 +66,7 @@ Twilio sandbox          ──►  /api/poll (12s)  ───┘        │
 - `api/poll.js` — Twilio polling route. Lists recent sandbox messages, answers fresh commands (10-minute window), guards against duplicates using Twilio outbound history, and falls back to the trial content template when Twilio rejects free-form sends (error 21654).
 - `api/meta-whatsapp.js` — Meta Cloud API webhook: verification handshake, signature check, command parsing, free-form reply via the Graph API.
 - `api/telegram.js` — Telegram Bot API webhook for the public judge fallback: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP`, secret-header check, duplicate `update_id` guard, inline command buttons.
+- `api/telegram-setup.js` — idempotent server-side webhook registration: `POST` calls Telegram `setWebhook` (hard-coded TaoPocket URL only) using env secrets and returns sanitized `getWebhookInfo`; `GET` is read-only webhook info.
 - `api/whatsapp.js` — small TwiML webhook endpoint kept for a future Twilio webhook configuration.
 
 Production design: a small open-source agent on the miner server sends a heartbeat; if it stops, TaoPocket alerts the owner on WhatsApp; `RESTART` runs one allowlisted restart action on the server — never arbitrary commands, never wallet keys.
@@ -118,7 +119,13 @@ Telegram webhook URL for the live deployment:
 https://taopocket-be-nice-hackathon-and-project.vercel.app/api/telegram
 ```
 
-After adding the token/secret to Vercel Production and redeploying, register the webhook with Telegram's `setWebhook` method using that URL and the same `secret_token` value (see submission checklist for the exact pattern without secrets).
+After adding the token/secret to Vercel Production and redeploying, register the webhook server-side — no token-in-a-URL step needed:
+
+```bash
+curl -X POST https://taopocket-be-nice-hackathon-and-project.vercel.app/api/telegram-setup
+```
+
+`api/telegram-setup.js` calls Telegram `setWebhook` with the hard-coded TaoPocket webhook URL, `allowed_updates: ["message", "callback_query"]`, and the `TELEGRAM_WEBHOOK_SECRET` env value as `secret_token`, then returns a sanitized `getWebhookInfo` summary. It never returns or accepts the token/secret, and because the URL is hard-coded it can only (re)point the bot at TaoPocket's own route — repeated calls are idempotent. `GET /api/telegram-setup` returns the sanitized webhook info read-only.
 
 ## Safety
 
@@ -131,7 +138,7 @@ After adding the token/secret to Vercel Production and redeploying, register the
 
 ## Roadmap
 
-1. Register Telegram webhook (setWebhook) and phone-test `/start` + `STATUS` on t.me/Taopocketbot; complete Meta number registration after portfolio review; publish the app; phone-test WhatsApp `STATUS` end to end.
+1. Phone-test Telegram `/start` + `STATUS` on t.me/Taopocketbot (webhook registered 30 December 2026); complete Meta number registration after portfolio review; publish the app; phone-test WhatsApp `STATUS` end to end.
 2. Open-source miner-server agent: heartbeat, stop detection, safe restart allowlist, signed commands.
 3. Database-backed duplicate claim and command audit log, replacing page polling.
 4. Bittensor testnet SDK integration for real subnet registration and hyperparameters.
