@@ -52,7 +52,7 @@ Pick a template (Text / Image / Prediction / Data), name the subnet, and seven g
 
 ### 3. Miner management dashboard
 
-Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, WhatsApp controls with command log, Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Every figure is labelled sample or simulation.
+Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, WhatsApp controls with command log, Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Operating modes are consistent across the product: **LIVE** means real chain data or a working channel, **DEMO** means simulated miner data/operations, and **OFFLINE** means not connected yet. Health, uptime and rewards figures explain their demo source; when the demo miner is stopped they are shown as last known values, never as live readings.
 
 ## How it works
 
