@@ -247,8 +247,8 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 </div></div></section>
 
 <section id="deploy" style="background:var(--navy)"><div class="wrap">
-<span class="tag">One-click subnet deployer · testnet simulation</span><h2>Simulate launching a test subnet</h2>
-<p class="sub">Pick a template, name it, deploy. Seven guided checks run in order — the same discipline a real launch needs, without the command-line stress.</p>
+<span class="tag">One-click subnet deployer · guided simulation · real testnet NetUID 824</span><h2>TaoPocket is live on Bittensor testnet</h2>
+<p class="sub"><strong>Real registered subnet: NetUID 824</strong> — registered and started on Bittensor testnet at block 8,775,234 (extrinsic 8775234-0006). Owner coldkey 5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB. The guided deployer below is still a simulation of the launch flow; miner/validator mechanism remains demo. No mainnet or real TAO.</p>
 <div class="deploy">
 <div class="tpls" id="tpls"></div>
 <input type="text" id="subnetName" placeholder="Subnet name — e.g. ProofNet" maxlength="32">
@@ -260,7 +260,7 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 <section id="security"><div class="wrap"><div class="split">
 <div><span class="tag">Security & infrastructure</span><h2>Built to be trusted with infrastructure</h2>
 <ul class="tick"><li>Small open-source agent on the miner server — heartbeat + safe restart allowlist</li><li>WhatsApp-first: Meta Cloud API webhook verified, public number under Meta review; Telegram public fallback for judges; Twilio sandbox as backup</li><li>Bittensor testnet SDK for registration and hyperparameters</li><li>Owner authentication before any production command</li><li>Mainnet locked until cost is shown and confirmed by the owner</li></ul></div>
-<div class="box"><h3>Honest by default</h3><p style="color:var(--mut)">Every number on this page is labelled sample or simulation. TaoPocket never displays fabricated live miner statistics, rewards or deployment results as genuine data, and never promises mining profit.</p>
+<div class="box"><h3>Honest by default</h3><p style="color:var(--mut)">NetUID 824 is a real Bittensor testnet registration (block 8,775,234, extrinsic 8775234-0006). Other dashboard numbers are labelled sample or simulation. TaoPocket never displays fabricated live miner statistics or rewards as genuine data, and never promises mining profit.</p>
 <p style="color:var(--mut);margin-top:12px">Production path: server agent → WhatsApp API → testnet SDK → audited owner commands.</p></div>
 </div></div></section>
 
@@ -352,7 +352,7 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 const $=id=>document.getElementById(id);
 const state={running:true,score:92,uptime:99.1,lastSource:null,log:[],tpl:'Text',
  miners:[{n:'alpha-01',s:'SN1 · Text',score:92,up:'99.1%',main:true},{n:'alpha-02',s:'SN1 · Text',score:88,up:'98.7%'},{n:'beta-01',s:'SN9 · Data',score:91,up:'99.5%'}],
- subnets:[{n:'ProofNet (demo)',t:'Text',uid:'—',st:'Sample'}],
+ subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'},{n:'ProofNet (demo)',t:'Text',uid:'—',st:'Sample'}],
  deployments:[{n:'ProofNet (demo)',when:'Sample entry',st:'Simulated'}],
  notes:[{t:'Welcome to TaoPocket',d:'Simulation mode — explore freely, nothing here touches real TAO.',read:false},
         {t:'Miner alpha-01 healthy',d:'Health score 94/100, heartbeat normal.',read:false}]};
@@ -388,7 +388,7 @@ function render(){
   :'Miner is down. Every minute stopped is emissions lost. Restart first, investigate second.';
  $('minerRows').innerHTML=state.miners.map((m,i)=>{const off=m.main&&!r;
   return '<tr><td><b>'+m.n+'</b></td><td class="hideM">'+m.s+'</td><td><span class="pill '+(off?'bad':'ok')+'">'+(off?'STOPPED':'RUNNING')+'</span></td><td>'+(m.main?state.score:m.score)+'</td><td class="hideM">'+m.up+'</td><td>'+(m.main?'<button class="btn" style="padding:7px 14px" onclick="sendCmd(\'RESTART\')">Restart</button>':'<span class="pill sky">SAMPLE</span>')+'</td></tr>';}).join('');
- $('subnetRows').innerHTML=state.subnets.map(s=>'<tr><td><b>'+s.n+'</b></td><td>'+s.t+'</td><td>'+s.uid+'</td><td><span class="pill '+(s.st==='Live (simulated)'?'ok':'sky')+'">'+s.st+'</span></td></tr>').join('');
+ $('subnetRows').innerHTML=state.subnets.map(s=>'<tr><td><b>'+s.n+'</b></td><td>'+s.t+'</td><td>'+s.uid+'</td><td><span class="pill '+((s.st==='Live (simulated)'||s.st==='Live testnet')?'ok':'sky')+'">'+s.st+'</span></td></tr>').join('');
  $('deployList').innerHTML=state.deployments.map(d=>'<div class="note-item"><div><b>'+d.n+'</b><br><small>'+d.when+'</small></div><span class="pill sky">'+d.st+'</span></div>').join('');
  drawAll();
 }

@@ -10,7 +10,7 @@ Built for the **2026 Bittensor Global Hackathon — Track 2: Tools and Infrastru
 - **Design identity:** Navy `#13203A` · Sky `#CFE2F3` · Tangerine `#FF8A3D`
 - **License:** MIT
 
-> **Honest status (30 December 2026):** the miner and subnet deployer are a clearly labelled simulation. WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). A Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is live (webhook registered server-side on 30 December 2026) so judges can test the same commands without registering a phone number. WhatsApp remains the main product. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
+> **Honest status (30 December 2026):** the miner and guided subnet-deployer flow are a clearly labelled simulation, while TaoPocket itself is now a real registered Bittensor testnet subnet (NetUID 824). WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). A Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is live (webhook registered server-side on 30 December 2026) so judges can test the same commands without registering a phone number. WhatsApp remains the main product. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
 
 ## The problem
 
@@ -41,9 +41,11 @@ Three delivery routes are implemented:
 - **Telegram public judge fallback ([t.me/Taopocketbot](https://t.me/Taopocketbot), live):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP` and natural variants, replies with demo-miner status/restart/stop/help text plus tap buttons, checks the optional `X-Telegram-Bot-Api-Secret-Token` header, and deduplicates `update_id`s in a warm instance. Anyone can open the bot link and test — no phone-number registration. This is a fallback proof surface only; WhatsApp is the main product. Bot link: https://t.me/Taopocketbot.
 - **Meta WhatsApp Cloud API webhook (built, pending Meta review):** `/api/meta-whatsapp` verifies Meta's webhook handshake, checks the `X-Hub-Signature-256` signature when an app secret is configured, deduplicates message IDs, and sends proper free-form replies inside Meta's 24-hour customer-service window. Meta verified the webhook on 30 December 2026. The remaining steps are registering a public spare number after Meta's portfolio review, adding the access token / phone-number ID / app secret to Vercel, publishing the app, and a phone `STATUS` test. This route needs no open webpage and no judge phone-number registration: anyone can message the public TaoPocket number first.
 
-### 2. One-click subnet deployer (testnet simulation)
+### 2. One-click subnet deployer (guided simulation) + real testnet subnet
 
-Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a demo NetUID is issued. The deployed subnet then appears in Dashboard → Subnets and Deployments. This is a simulation of the launch flow — no real subnet is registered and no TAO is spent.
+**Real Bittensor testnet subnet:** TaoPocket is registered and started on testnet as **NetUID 824** (block 8,775,234, extrinsic `8775234-0006`, tx `0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999`). Owner coldkey `5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB`; owner hotkey `5DF3xxfs7sVaporL4Z6jZNmXMWocC27jzXpCYG1paDReZJbZ`. Registration cost 1 test TAO + τ0.001731779 fee; start-call and subnet identity were then set on-chain. The installed Bittensor SDK reports no public explorer indexes testnet, so verification is by NetUID/extrinsic/owner on chain, not an invented explorer URL. The guided deployer flow and miner/validator mechanism remain demo/simulation until wired to register/configure from the UI; no mainnet or real TAO was used.
+
+Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a demo NetUID is issued in the UI. That UI flow is still a simulation of the launch process; TaoPocket NetUID 824 above was registered/started/identified on testnet with btcli. Miner/validator mechanism remains demo.
 
 ### 3. Miner management dashboard
 
@@ -135,7 +137,7 @@ curl -X POST https://taopocket-be-nice-hackathon-and-project.vercel.app/api/tele
 
 - Allowlisted commands only (`STATUS`, `RESTART`, `STOP`, `HELP`) — no shell, no arbitrary execution.
 - TaoPocket never asks for wallet keys or seed phrases.
-- No real TAO, no mainnet. Mainnet is shown locked; the 1,000 TAO subnet lock is never touched.
+- Testnet only for NetUID 824 (1 test TAO registration cost). No real TAO, no mainnet. Mainnet is shown locked; the 1,000 TAO subnet lock is never touched.
 - Simulation data is labelled as simulation everywhere; no fabricated live statistics and no profit promises. No tool can guarantee mining profit.
 - Secrets live only in hosting environment variables, never in code or chat.
 - Production requires owner authentication and a database-backed command audit log before any real miner is controlled.
@@ -145,7 +147,7 @@ curl -X POST https://taopocket-be-nice-hackathon-and-project.vercel.app/api/tele
 1. Phone-test Telegram `/start` + `STATUS` on t.me/Taopocketbot (webhook registered 30 December 2026); complete Meta number registration after portfolio review; publish the app; phone-test WhatsApp `STATUS` end to end.
 2. Open-source miner-server agent: heartbeat, stop detection, safe restart allowlist, signed commands.
 3. Database/KV-backed shared state, duplicate claim and command audit log, replacing warm-instance state and page polling.
-4. Bittensor testnet SDK integration for real subnet registration and hyperparameters.
+4. Wire the guided deployer UI to Bittensor testnet SDK registration/hyperparameters; TaoPocket NetUID 824 is already registered, started, and identity-set on testnet.
 5. Owner authentication, per-owner miner linking, and alert rules (score drop, earnings drop).
 6. Mainnet only behind explicit cost display and owner confirmation.
 
