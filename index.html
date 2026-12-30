@@ -765,6 +765,39 @@ td b{color:#fff;font-weight:600}
 .last-known{color:var(--warn)!important}
 .modal .mode-line{display:flex;gap:8px;align-items:center;margin:0 0 12px;color:var(--mut);font-size:12.5px}
 button[disabled]{cursor:wait}
+/* mobile overflow guard (2026-12-30 screenshots) */
+html,body{overflow-x:clip;max-width:100%}
+#site,#app,.shell,main.dash,.panel,.box,.kpis,.grid2,.chart-wrap{max-width:100%;min-width:0}
+img,canvas,video{max-width:100%}
+.kpi,.proof-cell,.pcard,.miner-card,.conn>div,.activity-item>div,.note-item>div{min-width:0;overflow-wrap:break-word}
+@media(max-width:860px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ main.dash{width:100%;max-width:100%}
+ .kpis,.proof-grid,.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid2,.cards,.steps-row,.split,.hero-grid{grid-template-columns:minmax(0,1fr)}
+ .box{overflow-x:auto}
+ table{max-width:100%}
+ .mnav button{flex:1 1 0;min-width:0}
+ .mode-legend span{min-width:0}
+ .status-chip{max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:640px){
+ .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
+ .topbar .tblock{order:1;flex:1 1 100%;min-width:0}
+ .topbar .mode{order:2;flex:0 1 auto;max-width:100%}
+ .topbar .sp{display:none}
+ .topbar .btn{order:3;flex:1 1 calc(50% - 4px);min-width:0;min-height:38px;padding:6px;white-space:normal;line-height:1.2;font-size:12.5px;text-align:center}
+ .topbar .btn svg{flex:none}
+ .mode-legend{gap:7px 12px}
+ .kpi{padding:13px 14px}
+ .chart-meta span{min-width:0}
+ .quick{flex-wrap:wrap}.quick button{min-width:0}
+ .conn .btn{margin-left:0}
+}
+@media(max-width:400px){
+ .topbar .mode{font-size:10px;padding:3px 8px}
+ .kpi b{font-size:19px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
