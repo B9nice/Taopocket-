@@ -247,12 +247,18 @@ th{color:rgba(207,226,243,.92)} td{color:#fff}
 </div></div></section>
 
 <section id="deploy" style="background:var(--navy)"><div class="wrap">
-<span class="tag">One-click subnet deployer · guided simulation · real testnet NetUID 824</span><h2>TaoPocket is live on Bittensor testnet</h2>
-<p class="sub"><strong>Real registered subnet: NetUID 824</strong> — registered and started on Bittensor testnet at block 8,775,234 (extrinsic 8775234-0006). Owner coldkey 5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB. The guided deployer below is still a simulation of the launch flow; miner/validator mechanism remains demo. No mainnet or real TAO.</p>
+<span class="tag">Real testnet proof · NetUID 824</span><h2>TaoPocket is already live on Bittensor testnet</h2>
+<div class="deploy" style="border-color:var(--tang);margin-top:24px">
+<div class="tag">✅ Real registered subnet</div>
+<h3 style="font-size:clamp(26px,5vw,40px);margin:12px 0 6px">NetUID 824 · Active</h3>
+<p style="color:var(--mut);word-break:break-word">Registered and started at block <strong style="color:var(--sky)">8,775,234</strong> · Extrinsic 8775234-0006<br>Owner coldkey: 5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB<br>No mainnet or real TAO. Miner/validator mechanism remains demo.</p>
+</div>
 <div class="deploy">
+<h3>Try the deployer flow — guided simulation</h3>
+<p style="color:var(--mut);margin:8px 0 4px">This button does <strong style="color:var(--sky)">not</strong> create another real subnet. It only shows the steps TaoPocket would guide you through.</p>
 <div class="tpls" id="tpls"></div>
 <input type="text" id="subnetName" placeholder="Subnet name — e.g. ProofNet" maxlength="32">
-<button class="btn" id="deployBtn" onclick="deploy()">Simulate testnet deploy →</button>
+<button class="btn" id="deployBtn" onclick="deploy()">Simulate another deploy →</button>
 <div id="steps" style="margin-top:18px"></div>
 <div class="result" id="deployResult"></div>
 </div></div></section>
@@ -357,7 +363,7 @@ const state={running:true,score:92,uptime:99.1,lastSource:null,log:[],tpl:'Text'
  notes:[{t:'Welcome to TaoPocket',d:'Simulation mode — explore freely, nothing here touches real TAO.',read:false},
         {t:'Miner alpha-01 healthy',d:'Health score 94/100, heartbeat normal.',read:false}]};
 const TPLS=[['Text','Chat & language tasks'],['Image','Image generation'],['Prediction','Forecasting tasks'],['Data','Scraping & datasets']];
-const STEPS=['Checking testnet connection','Verifying owner wallet (no keys asked)','Checking registration cost','Creating subnet on testnet','Applying safe default rules','Registering validator + starter miners','Starting subnet'];
+const STEPS=['Simulation: check testnet connection','Simulation: verify owner wallet (no keys asked)','Simulation: check registration cost','Simulation: create subnet on testnet','Simulation: apply safe default rules','Simulation: register validator + starter miners','Simulation: start subnet'];
 
 function msg(text,me,alert){document.querySelectorAll('.chat').forEach(c=>{const d=document.createElement('div');
  d.className='msg'+(me?' me':'')+(alert?' alert':'');d.textContent=text;c.appendChild(d);c.scrollTop=c.scrollHeight;});}
@@ -449,10 +455,10 @@ function deploy(){const name=($('subnetName').value.trim()||'MySubnet').replace(
  STEPS.forEach((s,i)=>setTimeout(()=>{const el=$('st'+i);el.classList.add('done');el.querySelector('.st').textContent='✓';
   if(i===STEPS.length-1){const uid='demo-'+Math.floor(100+Math.random()*900);
    state.subnets.unshift({n:name,t:state.tpl,uid,st:'Live (simulated)'});
-   state.deployments.unshift({n:name+' · '+state.tpl+' · NetUID '+uid,when:'Just now · testnet simulation',st:'Simulated'});
+   state.deployments.unshift({n:name+' · '+state.tpl+' · Demo ID '+uid,when:'Just now · guided simulation',st:'Simulated'});
    const r=$('deployResult');r.style.display='block';
-   r.innerHTML='✅ <b>'+name+'</b> is live on testnet (simulated).<br>Template: '+state.tpl+' · NetUID: <b>'+uid+'</b><br><a href="#" onclick="openApp(\'subnets\');return false" style="color:var(--tang);font-weight:700">View in Dashboard → Subnets</a>';
-   notify('Subnet deployed (simulated)',name+' · NetUID '+uid);$('deployBtn').disabled=false;render();}
+   r.innerHTML='🧪 <b>'+name+'</b> simulation complete — no real subnet was created.<br>Template: '+state.tpl+' · Demo ID: <b>'+uid+'</b><br>Real TaoPocket subnet remains <b>NetUID 824</b>.<br><a href="#" onclick="openApp(\'subnets\');return false" style="color:var(--tang);font-weight:700">View in Dashboard → Subnets</a>';
+   notify('Deploy simulation complete',name+' · Demo ID '+uid);$('deployBtn').disabled=false;render();}
  },450*(i+1)));}
 
 /* navigation */
