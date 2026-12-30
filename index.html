@@ -809,6 +809,42 @@ img,canvas,video{max-width:100%}
  .topbar .mode{font-size:10px;padding:3px 8px}
  .kpi b{font-size:19px}
 }
+
+/* ===== mining analytics (real data only) ===== */
+.an-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.range-group{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.range-group button{padding:6px 12px;font-size:12px;font-weight:600;color:var(--mut);border-right:1px solid var(--line)}
+.range-group button:last-child{border-right:0}
+.range-group button.on{background:rgba(255,138,61,.14);color:var(--tang-2)}
+.an-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.an-stat{padding:11px 13px;border-right:1px solid var(--line);min-width:0}
+.an-stat:last-child{border-right:0}
+.an-stat small{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-stat b{display:block;font-size:16px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-stat span{font-size:11px;color:var(--faint)}
+.chart-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.legend button i{width:14px;height:3px;border-radius:2px;background:currentColor}
+.legend button.off{opacity:.38}
+.chart-wrap.analytics{padding:10px 8px 2px;background:var(--bg-2)}
+canvas.chart.tall{height:220px}
+canvas.chart.mid{height:170px}
+.chart-tip{white-space:pre-line;line-height:1.45;max-width:230px;transform:translate(-50%,-115%)}
+.tempo-bar{height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin-top:8px}
+.tempo-bar i{display:block;height:100%;background:var(--tang);border-radius:99px;transition:width .6s}
+.mg-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.mg-table th{text-align:right;color:var(--faint);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.mg-table th:first-child,.mg-table td:first-child{text-align:left}
+.mg-table td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.mg-table td b{color:var(--ink)}
+.mg-scroll{overflow-x:auto;max-width:100%}
+.role-tag{font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:99px;border:1px solid}
+.role-tag.miner{color:var(--tang-2);border-color:rgba(255,138,61,.45)}
+.role-tag.val{color:#7FB3E8;border-color:rgba(127,179,232,.45)}
+.role-tag.owner{color:var(--mut);border-color:var(--line-2)}
+@media(max-width:900px){.an-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.an-stat:nth-child(3){border-right:0}.an-stat:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media(max-width:640px){canvas.chart.tall{height:190px}.an-stat b{font-size:14px}.range-group button{padding:6px 9px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
@@ -1088,8 +1124,8 @@ img,canvas,video{max-width:100%}
 <div class="kpi"><div class="k-head"><small>Rewards at risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Low</b><span id="kRiskD">Heartbeat fresh</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
 </div>
 <div class="grid2">
-<div class="box"><h3>Validator performance</h3><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b>Recent rounds</b><span>Validator UID 2 scores from challenge rounds · tap points</span></div>
-<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cScore" aria-label="Live validator score chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Miner performance</h3><div class="legend" id="lgScore"></div></div><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b id="cScoreRange">All recorded rounds</b><span>Validator UID 2 score + measured uptime · hover / tap for values</span></div>
+<div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cScore" aria-label="Live validator score and uptime chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
 <div class="box"><h3>What happened?</h3><p class="box-sub" id="liveText">All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.</p>
 <div class="quick" style="margin-top:4px"><button onclick="showPanel('miners')">View miners</button><button onclick="showPanel('whatsappP')">WhatsApp controls</button><button onclick="closeApp();location.hash='deploy'">Testnet proof</button></div>
 <h3 style="margin-top:24px">Recent activity</h3><div class="activity" id="activityList"></div></div>
@@ -1124,16 +1160,34 @@ img,canvas,video{max-width:100%}
 <div class="kpi"><div class="k-head"><small>Active miner</small><svg class="ic k-ic"><use href="#i-cpu"/></svg></div><b>alpha-01 · UID 1</b><span>scored by Validator UID 2</span></div>
 <div class="kpi"><div class="k-head"><small>Profit promise</small><svg class="ic k-ic"><use href="#i-shield"/></svg></div><b>None</b><span>mining income varies</span></div>
 </div>
-<div class="box"><h3>Reward trend</h3><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b>Recent rounds</b><span>Validator score history as rewards-risk proxy · testnet only, no earnings promise</span></div>
-<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cReward" aria-label="Live validator score trend chart"></canvas><div class="chart-tip" id="cRewardTip"></div></div></div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Chain emission by neuron</h3><span class="mode live"><i></i>LIVE · RPC</span></div><div class="chart-meta"><span>SubtensorModule <b>Emission</b> vector, NetUID 824 · test TAO allocation on chain, no cash value, not a payout promise</span></div>
+<div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cReward" aria-label="Chain emission by neuron chart"></canvas><div class="chart-tip" id="cRewardTip"></div></div>
+<p class="source-note" id="emissionNote">Reading metagraph from Bittensor testnet RPC…</p></div>
 </section>
 
-<section class="panel" id="p-analytics"><div class="grid2">
-<div class="box"><h3>Uptime by day</h3><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b>Since first heartbeat</b><span>Measured from Miner UID 1 heartbeats</span></div>
-<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cUp" aria-label="Measured miner uptime chart"></canvas><div class="chart-tip" id="cUpTip"></div></div></div>
-<div class="box"><h3>Health score trend</h3><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b>Recent rounds</b><span>Validator UID 2 score history</span></div>
-<div class="chart-wrap" style="margin:0"><canvas class="chart" id="cDist" aria-label="Live health score trend chart"></canvas><div class="chart-tip" id="cDistTip"></div></div></div>
+<section class="panel" id="p-analytics">
+<div class="an-toolbar"><span class="mode live"><i></i>LIVE</span><b style="font-size:13px">NetUID 824 · Miner UID 1</b>
+<div class="range-group" role="group" aria-label="Time range" id="rangeGroup">
+<button data-range="900">15m</button><button data-range="3600">1h</button><button data-range="21600">6h</button><button data-range="0" class="on">All</button></div>
+<span style="color:var(--faint);font-size:11.5px" id="sampleNote">Recorded validator rounds only — no synthetic points</span></div>
+<div class="an-stats" id="anStats"></div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Score &amp; uptime</h3><div class="legend" id="lgMain"></div></div>
+<div class="chart-meta"><span>Validator UID 2 challenge score (left, /100) · heartbeat-measured uptime (right, %)</span></div>
+<div class="chart-wrap analytics" style="margin:0"><canvas class="chart tall" id="cMain" aria-label="Validator score and uptime over time"></canvas><div class="chart-tip" id="cMainTip"></div></div></div>
+<div class="grid2">
+<div class="box"><div class="chart-head"><h3 style="margin:0">Task latency</h3><div class="legend" id="lgLat"></div></div>
+<div class="chart-meta"><span>Miner answer time per challenge · ● correct · ● wrong · gaps = not recorded yet</span></div>
+<div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cLat" aria-label="Miner task latency chart"></canvas><div class="chart-tip" id="cLatTip"></div></div></div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Heartbeat age</h3><div class="legend" id="lgHb"></div></div>
+<div class="chart-meta"><span>Seconds since last heartbeat at each scoring round · stale line at 90s</span></div>
+<div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cHb" aria-label="Heartbeat age chart"></canvas><div class="chart-tip" id="cHbTip"></div></div></div>
 </div>
+<div class="box"><div class="chart-head"><h3 style="margin:0">Metagraph · NetUID 824</h3><span class="mode live"><i></i>LIVE · testnet RPC</span></div>
+<div class="chart-meta"><span id="mgMeta">Reading SubtensorModule storage…</span></div>
+<div class="tempo-bar" aria-hidden="true"><i id="tempoFill" style="width:0%"></i></div>
+<div class="mg-scroll"><table class="mg-table"><thead><tr><th>UID</th><th>Role</th><th>Hotkey</th><th>Active</th><th>Emission τ</th><th>Incentive</th><th>Consensus</th><th>Dividends</th><th>Val. trust</th><th>Weights →</th><th>Last update</th></tr></thead>
+<tbody id="mgRows"><tr><td colspan="11" style="text-align:left">Loading chain data…</td></tr></tbody></table></div>
+<p class="source-note">Emission is the on-chain testnet allocation vector (test TAO, no cash value). Incentive / consensus / dividends update at each tempo step; zeros mean the chain has not distributed for this subnet yet — shown as-is, never filled in.</p></div>
 <div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk to rewards is silent downtime — exactly what chat alerts prevent.</p></div>
 </section>
 
@@ -1428,59 +1482,234 @@ function openApp(panel){$('site').style.display='none';$('app').style.display='b
 function closeApp(){$('app').style.display='none';$('site').style.display='block';
  $('moreSheet').classList.remove('open');drawAll();}
 
-/* ---------- charts (hand-drawn, tooltips, no dependencies) ---------- */
-const chartSeries={};
-function chart(id,data,color,fill,label,unit){
- const c=$(id);if(!c)return;
- chartSeries[id]={data,label,unit:unit||''};
+/* ---------- mining analytics charts (real data, no dependencies) ---------- */
+const chartState={rangeS:0,hidden:{},proof:null};
+const fmtTime=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const fmtTimeS=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function histPoints(){
+ const hist=(state.agent&&state.agent.history)||[];
+ let pts=hist.filter(h=>h.at).map(h=>({t:Date.parse(h.at),score:h.score,uptime:h.uptimePct,
+   latency:(typeof h.latencyMs==='number'?h.latencyMs:null),
+   correct:(typeof h.correct==='boolean'?h.correct:null),
+   hbAge:(typeof h.heartbeatAgeS==='number'?h.heartbeatAgeS:null)}));
+ if(chartState.rangeS>0&&pts.length){
+  const cut=Date.now()-chartState.rangeS*1000;
+  const f=pts.filter(p=>p.t>=cut);
+  if(f.length>=2)pts=f;}
+ return pts;}
+/* series: [{key,label,color,unit,axis:'l'|'r',fmt}] points:[{t,...}] */
+function lineChart(id,points,series,opts){
+ opts=opts||{};const c=$(id);if(!c)return;
+ const vis=series.filter(sr=>!chartState.hidden[id+':'+sr.key]);
+ c._cfg={points,series,opts};
  const dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
  if(!w||!h)return;
  c.width=w*dpr;c.height=h*dpr;
  const x=c.getContext('2d');x.scale(dpr,dpr);
- const min=Math.min(...data)*.92,max=Math.max(...data)*1.04;
- const px=i=>16+i*(w-32)/(data.length-1),py=v=>h-18-(v-min)/(max-min)*(h-38);
- x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;
- x.fillStyle='rgba(150,157,170,.9)';x.font='10px '+getComputedStyle(document.body).fontFamily;
- for(let i=0;i<4;i++){const gy=14+i*(h-32)/3;
-  x.beginPath();x.moveTo(12,gy);x.lineTo(w-12,gy);x.stroke();
-  const gv=max-(max-min)*i/3;x.fillText(gv.toFixed(gv>50?0:1),12,gy-3);}
- const grad=x.createLinearGradient(0,0,0,h);
- grad.addColorStop(0,color+'2E');grad.addColorStop(1,color+'00');
- if(fill){x.beginPath();data.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));
-  x.lineTo(px(data.length-1),h-12);x.lineTo(px(0),h-12);x.closePath();x.fillStyle=grad;x.fill();}
- x.beginPath();data.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));
- x.strokeStyle=color;x.lineWidth=1.8;x.lineJoin='round';x.lineCap='round';x.stroke();
- data.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),i===data.length-1?4.4:2.6,0,7);
-  x.fillStyle=i===data.length-1?color:'#111318';x.fill();
-  x.strokeStyle=color;x.lineWidth=1.6;x.stroke();});
- x.fillStyle='rgba(150,157,170,.85)';x.font='9.5px '+getComputedStyle(document.body).fontFamily;
- data.forEach((v,i)=>{const lab=i===data.length-1?'Latest':'';x.fillText(lab,px(i)-8,h-4);});
- c._px=px;c._py=py;
+ const padL=38,padR=series.some(sr=>sr.axis==='r')?38:12,padT=12,padB=22;
+ const iw=w-padL-padR,ih=h-padT-padB;
+ const font='10px '+getComputedStyle(document.body).fontFamily;
+ const mono='10px '+getComputedStyle(document.documentElement).getPropertyValue('--mono');
+ if(points.length<2){
+  x.fillStyle='rgba(150,157,170,.9)';x.font=font;
+  x.fillText(points.length?'Collecting rounds — chart draws after 2+ recorded points':'No recorded rounds yet',padL,padT+16);
+  return;}
+ const t0=points[0].t,t1=points[points.length-1].t||t0+1;
+ const px=t=>padL+iw*(t1===t0?0.5:(t-t0)/(t1-t0));
+ const scales={};
+ ['l','r'].forEach(ax=>{
+  const vals=[];
+  vis.filter(sr=>(sr.axis||'l')===ax).forEach(sr=>points.forEach(p=>{if(typeof p[sr.key]==='number')vals.push(p[sr.key]);}));
+  if(opts[ax+'Min']!=null)vals.push(opts[ax+'Min']);
+  if(opts[ax+'Max']!=null)vals.push(opts[ax+'Max']);
+  if(!vals.length){scales[ax]={min:0,max:1};return;}
+  let mn=Math.min(...vals),mx=Math.max(...vals);
+  if(mn===mx){mn-=Math.max(1,Math.abs(mn)*0.05);mx+=Math.max(1,Math.abs(mx)*0.05);}
+  const pad=(mx-mn)*0.08;scales[ax]={min:mn-pad,max:mx+pad};});
+ const py=(ax,v)=>padT+ih*(1-(v-scales[ax].min)/(scales[ax].max-scales[ax].min));
+ /* grid + y axes */
+ x.font=mono;
+ for(let i=0;i<=4;i++){
+  const gy=padT+ih*i/4;
+  x.strokeStyle=i===4?'rgba(255,255,255,.16)':'rgba(255,255,255,.06)';x.lineWidth=1;
+  x.beginPath();x.moveTo(padL,gy);x.lineTo(w-padR,gy);x.stroke();
+  const lv=scales.l.max-(scales.l.max-scales.l.min)*i/4;
+  x.fillStyle='rgba(150,157,170,.95)';x.textAlign='right';
+  x.fillText(fmtAxis(lv,opts.lUnit),padL-6,gy+3);
+  if(series.some(sr=>sr.axis==='r')){
+   const rv=scales.r.max-(scales.r.max-scales.r.min)*i/4;
+   x.textAlign='left';x.fillText(fmtAxis(rv,opts.rUnit),w-padR+6,gy+3);}}
+ /* x axis time ticks */
+ x.textAlign='center';x.fillStyle='rgba(150,157,170,.9)';x.font=font;
+ const ticks=Math.min(5,Math.max(2,Math.floor(iw/90)));
+ for(let i=0;i<ticks;i++){
+  const t=t0+(t1-t0)*i/(ticks-1);
+  x.fillText(fmtTime(t),px(t),h-7);
+  x.strokeStyle='rgba(255,255,255,.05)';x.beginPath();x.moveTo(px(t),padT);x.lineTo(px(t),padT+ih);x.stroke();}
+ /* threshold line */
+ if(opts.threshold!=null){
+  const ty=py('l',opts.threshold);
+  x.strokeStyle='rgba(224,101,95,.65)';x.setLineDash([4,4]);
+  x.beginPath();x.moveTo(padL,ty);x.lineTo(w-padR,ty);x.stroke();x.setLineDash([]);
+  x.fillStyle='rgba(224,101,95,.95)';x.textAlign='left';x.fillText(opts.thresholdLabel||'',padL+4,ty-4);}
+ /* series */
+ vis.forEach(sr=>{
+  const ax=sr.axis||'l';
+  if(sr.fill){
+   const grad=x.createLinearGradient(0,padT,0,padT+ih);
+   grad.addColorStop(0,sr.color+'30');grad.addColorStop(1,sr.color+'00');
+   x.beginPath();let started=false,lastX=0;
+   points.forEach(p=>{if(typeof p[sr.key]!=='number')return;
+    const X=px(p.t),Y=py(ax,p[sr.key]);
+    started?x.lineTo(X,Y):x.moveTo(X,Y);started=true;lastX=X;});
+   if(started){x.lineTo(lastX,padT+ih);x.lineTo(px(points.find(p=>typeof p[sr.key]==='number').t),padT+ih);
+    x.closePath();x.fillStyle=grad;x.fill();}}
+  x.beginPath();let pen=false;
+  points.forEach(p=>{
+   if(typeof p[sr.key]!=='number'){pen=false;return;}
+   const X=px(p.t),Y=py(ax,p[sr.key]);
+   pen?x.lineTo(X,Y):x.moveTo(X,Y);pen=true;});
+  x.strokeStyle=sr.color;x.lineWidth=1.9;x.lineJoin='round';x.lineCap='round';x.stroke();
+  /* points: correctness-coloured when requested */
+  const step=Math.max(1,Math.floor(points.length/60));
+  points.forEach((p,i)=>{
+   if(typeof p[sr.key]!=='number'||i%step)return;
+   x.beginPath();x.arc(px(p.t),py(ax,p[sr.key]),sr.dots?3:2.2,0,7);
+   x.fillStyle=sr.dots?(p.correct===false?'#E0655F':p.correct===true?'#3FB68B':sr.color):'#0D0F13';
+   x.fill();x.strokeStyle=sr.color;x.lineWidth=1.4;x.stroke();});
+  /* last value callout */
+  const last=[...points].reverse().find(p=>typeof p[sr.key]==='number');
+  if(last){
+   x.beginPath();x.arc(px(last.t),py(ax,last[sr.key]),4,0,7);
+   x.fillStyle=sr.color;x.fill();x.strokeStyle='#0D0F13';x.lineWidth=1.6;x.stroke();}});
+ c._px=px;c._py=py;c._pad={padL,padR,padT,padB,iw,ih};
  if(!c._tipBound){c._tipBound=true;
   const show=e=>{
-   const s=chartSeries[id];if(!s||!c._px)return;
+   const cfg=c._cfg;if(!cfg||!c._px)return;
    const rect=c.getBoundingClientRect();
    const cx=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
-   let best=0,bd=1e9;
-   s.data.forEach((v,i)=>{const d=Math.abs(c._px(i)-cx);if(d<bd){bd=d;best=i;}});
+   let best=null,bd=1e18;
+   cfg.points.forEach(p=>{const d=Math.abs(c._px(p.t)-cx);if(d<bd){bd=d;best=p;}});
+   if(!best)return;
+   const lines=[fmtTimeS(best.t)];
+   cfg.series.forEach(sr=>{
+    if(chartState.hidden[id+':'+sr.key])return;
+    const v=best[sr.key];
+    lines.push(sr.label+': '+(typeof v==='number'?(sr.fmt?sr.fmt(v):v)+(sr.unit||''):'not recorded'));});
+   if(best.correct!=null)lines.push('Answer: '+(best.correct?'correct':'wrong'));
    const tip=$(id+'Tip');if(!tip)return;
-   tip.textContent=s.label+' · '+(best===s.data.length-1?'Latest':'Round '+(best+1))+': '+s.data[best]+s.unit+' · live testnet';
-   tip.style.left=c._px(best)+'px';tip.style.top=c._py(s.data[best])+'px';
-   tip.classList.add('show');};
-  const hide=()=>{const tip=$(id+'Tip');if(tip)tip.classList.remove('show');};
+   tip.textContent=lines.join('\n');
+   tip.style.left=Math.min(Math.max(c._px(best.t),70),rect.width-70)+'px';
+   const first=cfg.series.find(sr=>typeof best[sr.key]==='number');
+   tip.style.top=(first?c._py(first.axis||'l',best[first.key]):40)+'px';
+   tip.classList.add('show');
+   /* crosshair redraw */
+   lineChart(id,cfg.points,cfg.series,cfg.opts);
+   const x2=c.getContext('2d');const dpr2=devicePixelRatio||1;
+   x2.save();x2.scale(dpr2,dpr2);
+   x2.strokeStyle='rgba(255,255,255,.28)';x2.setLineDash([3,3]);
+   x2.beginPath();x2.moveTo(c._px(best.t),c._pad.padT);x2.lineTo(c._px(best.t),c._pad.padT+c._pad.ih);x2.stroke();
+   x2.restore();};
+  const hide=()=>{const tip=$(id+'Tip');if(tip)tip.classList.remove('show');
+   if(c._cfg)lineChart(id,c._cfg.points,c._cfg.series,c._cfg.opts);};
   c.addEventListener('mousemove',show);c.addEventListener('touchstart',show,{passive:true});
   c.addEventListener('touchmove',show,{passive:true});
   c.addEventListener('mouseleave',hide);c.addEventListener('touchend',hide);}}
+function fmtAxis(v,unit){
+ const a=Math.abs(v);
+ const s=a>=1000?(v/1000).toFixed(1)+'k':a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+ return s+(unit||'');}
+function legend(elId,chartId,series){
+ const el=$(elId);if(!el)return;
+ el.innerHTML=series.map(sr=>'<button data-k="'+sr.key+'" class="'+(chartState.hidden[chartId+':'+sr.key]?'off':'')+'" style="color:'+sr.color+'" aria-pressed="'+(!chartState.hidden[chartId+':'+sr.key])+'"><i></i><span style="color:var(--mut)">'+sr.label+'</span></button>').join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const k=chartId+':'+b.dataset.k;chartState.hidden[k]=!chartState.hidden[k];drawAll();});}
+function barChart(id,items,unit){
+ const c=$(id);if(!c)return;c._cfg=null;
+ const dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ if(!w||!h)return;c.width=w*dpr;c.height=h*dpr;
+ const x=c.getContext('2d');x.scale(dpr,dpr);
+ const padL=44,padR=12,padT=14,padB=26,iw=w-padL-padR,ih=h-padT-padB;
+ const font='10px '+getComputedStyle(document.body).fontFamily;
+ if(!items.length){x.fillStyle='rgba(150,157,170,.9)';x.font=font;
+  x.fillText('Waiting for metagraph from testnet RPC…',padL,padT+16);return;}
+ const mx=Math.max(...items.map(i=>i.value),0.000001)*1.15;
+ x.font=font;
+ for(let i=0;i<=4;i++){
+  const gy=padT+ih*i/4,v=mx*(1-i/4);
+  x.strokeStyle=i===4?'rgba(255,255,255,.16)':'rgba(255,255,255,.06)';
+  x.beginPath();x.moveTo(padL,gy);x.lineTo(w-padR,gy);x.stroke();
+  x.fillStyle='rgba(150,157,170,.95)';x.textAlign='right';
+  x.fillText(fmtAxis(v,unit),padL-6,gy+3);}
+ const bw=Math.min(72,iw/items.length*0.52);
+ items.forEach((it,i)=>{
+  const cx=padL+iw*(i+0.5)/items.length;
+  const bh=ih*it.value/mx;
+  x.fillStyle=it.color;
+  x.beginPath();
+  const bx=cx-bw/2,by=padT+ih-bh;
+  if(x.roundRect)x.roundRect(bx,Math.min(by,padT+ih-2),bw,Math.max(bh,2),[4,4,0,0]);else x.rect(bx,by,bw,Math.max(bh,2));
+  x.fill();
+  x.fillStyle='#F4F4F5';x.textAlign='center';x.font='600 11px '+getComputedStyle(document.body).fontFamily;
+  x.fillText(fmtAxis(it.value,unit),cx,Math.max(by-6,12));
+  x.fillStyle='rgba(150,157,170,.95)';x.font=font;
+  x.fillText(it.label,cx,h-8);});}
+const SCORE_SERIES=[
+ {key:'score',label:'Validator score',color:'#FF8A3D',unit:'/100',axis:'l',fill:true},
+ {key:'uptime',label:'Uptime',color:'#7FB3E8',unit:'%',axis:'r',fmt:v=>v.toFixed(1)}];
+const LAT_SERIES=[{key:'latency',label:'Latency',color:'#3FB68B',unit:' ms',axis:'l',fill:true,dots:true}];
+const HB_SERIES=[{key:'hbAge',label:'Heartbeat age',color:'#E8A04C',unit:'s',axis:'l',fill:true}];
+function renderAnStats(pts){
+ const el=$('anStats');if(!el)return;
+ const a=state.agent||{};
+ const scores=pts.map(p=>p.score).filter(v=>typeof v==='number');
+ const lats=pts.map(p=>p.latency).filter(v=>typeof v==='number');
+ const corr=pts.filter(p=>p.correct!=null);
+ const avg=arr=>arr.length?arr.reduce((x,y)=>x+y,0)/arr.length:null;
+ const cells=[
+  ['Score now',a.validatorScore!=null?a.validatorScore+'/100':'—','Validator UID 2'],
+  ['Avg score',avg(scores)!=null?avg(scores).toFixed(1):'—',scores.length+' rounds'],
+  ['Uptime',a.uptimePct!=null?a.uptimePct.toFixed(1)+'%':'—','heartbeat-measured'],
+  ['Avg latency',avg(lats)!=null?Math.round(avg(lats))+' ms':'—',lats.length?lats.length+' answers':'recording…'],
+  ['Correct',corr.length?Math.round(corr.filter(p=>p.correct).length/corr.length*100)+'%':'—',corr.length?corr.length+' answers':'recording…'],
+  ['Heartbeats',a.beats!=null?fmtN(a.beats):'—',a.heartbeatAgeS!=null?'last '+a.heartbeatAgeS+'s ago':'—']];
+ el.innerHTML=cells.map(c=>'<div class="an-stat"><small>'+c[0]+'</small><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');
+ const sn=$('sampleNote');
+ if(sn&&pts.length)sn.textContent=pts.length+' recorded rounds · '+fmtTime(pts[0].t)+' → '+fmtTime(pts[pts.length-1].t)+' · no synthetic points';}
+function renderMetagraph(d){
+ chartState.proof=d;
+ const mg=d&&d.metagraph;if(!mg)return;
+ const meta=$('mgMeta');
+ if(meta)meta.innerHTML='Block <b>'+fmtN(d.currentBlock)+'</b> · tempo <b>'+fmtN(mg.tempo)+' blocks</b> · step progress <b>'+fmtN(mg.blocksSinceLastStep)+' / '+fmtN(mg.tempo)+'</b> · neurons <b>'+mg.neurons.length+'</b> · source: SubtensorModule storage via testnet RPC';
+ const tf=$('tempoFill');
+ if(tf&&mg.tempo)tf.style.width=Math.min(100,mg.blocksSinceLastStep/mg.tempo*100)+'%';
+ const role=uid=>uid===1?'<span class="role-tag miner">MINER</span>':uid===2?'<span class="role-tag val">VALIDATOR</span>':'<span class="role-tag owner">OWNER</span>';
+ const rows=$('mgRows');
+ if(rows)rows.innerHTML=mg.neurons.map(n=>'<tr><td><b>'+n.uid+'</b></td><td style="text-align:left">'+role(n.uid)+'</td><td title="'+(n.hotkey||'')+'">'+shortA(n.hotkey)+'</td><td>'+(n.active?'● active':'○ inactive')+'</td><td><b>'+(n.emissionTestTao!=null?'τ'+n.emissionTestTao.toFixed(4):'—')+'</b></td><td>'+(n.incentive!=null?n.incentive.toFixed(4):'—')+'</td><td>'+(n.consensus!=null?n.consensus.toFixed(4):'—')+'</td><td>'+(n.dividends!=null?n.dividends.toFixed(4):'—')+'</td><td>'+(n.validatorTrust!=null?n.validatorTrust.toFixed(4):'—')+'</td><td>'+(n.weights&&n.weights.length?n.weights.map(w=>'UID '+w.uid+' · '+(w.weight*100).toFixed(0)+'%').join(', '):'—')+'</td><td>'+fmtN(n.lastUpdateBlock)+'</td></tr>').join('');
+ barChart('cReward',mg.neurons.map(n=>({label:'UID '+n.uid+(n.uid===1?' miner':n.uid===2?' validator':' owner'),
+  value:n.emissionTestTao||0,color:n.uid===1?'#FF8A3D':n.uid===2?'#7FB3E8':'#6E7582'})),'τ');
+ const en=$('emissionNote');
+ if(en){const miner=mg.neurons.find(n=>n.uid===1);
+  en.textContent='Miner UID 1 emission on chain now: τ'+(miner?miner.emissionTestTao.toFixed(4):'—')+' test TAO. Distribution updates at tempo steps ('+fmtN(mg.blocksSinceLastStep)+'/'+fmtN(mg.tempo)+' blocks). Test TAO has no cash value.';}}
 function drawAll(){
- const hist=(state.agent&&state.agent.history)||[];
- const scores=hist.map(h=>h.score).filter(v=>typeof v==='number');
- const base=scores.length?scores.slice(-24):[state.score];
- const ups=hist.map(h=>h.uptimePct).filter(v=>typeof v==='number');
- chart('pvChart',base,'#FF8A3D',true,'Validator score','/100');
- chart('cScore',base,'#FF8A3D',true,'Validator score','/100');
- chart('cReward',base,'#FF8A3D',true,'Validator score (rewards proxy)','/100');
- chart('cUp',ups.length?ups.slice(-24):[state.uptime],'#A1A7B3',false,'Measured uptime','%');
- chart('cDist',base,'#FF8A3D',true,'Health score','/100');}
+ const pts=histPoints();
+ legend('lgScore','cScore',SCORE_SERIES);
+ legend('lgMain','cMain',SCORE_SERIES);
+ legend('lgLat','cLat',LAT_SERIES);
+ legend('lgHb','cHb',HB_SERIES);
+ lineChart('pvChart',pts,[SCORE_SERIES[0]],{lMin:0,lMax:100});
+ lineChart('cScore',pts,SCORE_SERIES,{lMin:0,lMax:100,rMin:0,rMax:100});
+ lineChart('cMain',pts,SCORE_SERIES,{lMin:0,lMax:100,rMin:0,rMax:100});
+ lineChart('cLat',pts,LAT_SERIES,{lMin:0,lUnit:'ms'});
+ lineChart('cHb',pts,HB_SERIES,{lMin:0,lUnit:'s',threshold:90,thresholdLabel:'stale 90s'});
+ renderAnStats(pts);
+ if(chartState.proof)renderMetagraph(chartState.proof);}
+document.querySelectorAll('#rangeGroup button').forEach(b=>b.onclick=()=>{
+ chartState.rangeS=Number(b.dataset.range);
+ document.querySelectorAll('#rangeGroup button').forEach(x=>x.classList.toggle('on',x===b));
+ const r=$('cScoreRange');
+ if(r)r.textContent=chartState.rangeS===0?'All recorded rounds':'Last '+(chartState.rangeS===900?'15 min':chartState.rangeS===3600?'1 hour':'6 hours');
+ drawAll();});
 let resizeT;addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(drawAll,120);});
 
 /* ---------- WhatsApp sandbox polling (/api/poll, ~12s) ---------- */
@@ -1539,6 +1768,7 @@ async function loadProof(){
    if(d.identity.website){$('proofSite').href=d.identity.website;try{$('proofSite').textContent=new URL(d.identity.website).hostname;}catch(_){}}
    if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;}
   $('proofChecked').textContent='Last checked: '+new Date(d.checkedAt).toLocaleTimeString();
+  renderMetagraph(d);
   err.style.display='none';
  }catch(e){
   badge.classList.add('err');bt.textContent='OFFLINE · chain check failed';

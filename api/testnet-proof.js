@@ -17,6 +17,23 @@ const KEYS = {
   // System::Account for the owner coldkey (Blake2_128Concat of pubkey)
   ownerAccount: '0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9dd1414d8387e9cf79935cb9458edb279102ec92d89a142ede81c1c91f2da7826e911a457c4a5bf38e7ff072b5544db54',
 };
+// Metagraph vectors: storage map NetUID -> Vec<...> (Identity hasher,
+// u16 LE suffix 3803 = 824). Weights/Keys are double maps (NetUID, UID).
+const MG = {
+  emission: '0x658faa385070e074c85bf6b568cf055593916af563e2313a574d6cd48caec1a53803',
+  incentive: '0x658faa385070e074c85bf6b568cf055589c69c2c416b8105d37501394f4de8493803',
+  consensus: '0x658faa385070e074c85bf6b568cf0555925bd7637d049b4f2508e14eb43b51a13803',
+  dividends: '0x658faa385070e074c85bf6b568cf055586752d66f11480ecef37769cdd736b9b3803',
+  validatorTrust: '0x658faa385070e074c85bf6b568cf0555372b10ce520c756285796e436e44318e3803',
+  active: '0x658faa385070e074c85bf6b568cf05550f41321f75df7ea5127be2db4983c8b23803',
+  lastUpdate: '0x658faa385070e074c85bf6b568cf0555696e262a16e52255a69d8acd793541463803',
+  tempo: '0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33173803',
+  blocksSinceLastStep: '0x658faa385070e074c85bf6b568cf055563f934e48e59bf9413de427605faa0243803',
+};
+const MG_UID = {
+  weights: '0x658faa385070e074c85bf6b568cf0555a1e7036061f484bc3048a64b64e35ec43803',
+  keys: '0x658faa385070e074c85bf6b568cf05559f99a2ce711f3a31b2fc05604c93f1793803',
+};
 const REGISTRATION = {
   extrinsic: '8775234-0006',
   txHash: '0xa3c4e43067a7b1675fd036b0a721b3a20e7d3802c94d86fa7b11905751126999',
@@ -71,6 +88,24 @@ function decodeIdentity(bytes) {
   return out;
 }
 
+// SCALE Vec<T> with compact length prefix.
+function vecItems(bytes, size, read) {
+  if (!bytes || !bytes.length) return [];
+  const mode = bytes[0] & 3;
+  let len, o;
+  if (mode === 0) { len = bytes[0] >> 2; o = 1; }
+  else if (mode === 1) { len = (bytes[0] | (bytes[1] << 8)) >> 2; o = 2; }
+  else return [];
+  const out = [];
+  for (let i = 0; i < len && o + size <= bytes.length; i++, o += size) out.push(read(bytes, o));
+  return out;
+}
+const vecU16 = (b) => vecItems(b, 2, (x, o) => u16le(x, o));
+const vecU64 = (b) => vecItems(b, 8, (x, o) => u64le(x, o));
+const vecBool = (b) => vecItems(b, 1, (x, o) => x[o] !== 0);
+// Weights value: Vec<(u16 uid, u16 weight)>
+const vecWeights = (b) => vecItems(b, 4, (x, o) => ({ uid: u16le(x, o), weight: u16le(x, o + 2) }));
+
 async function rpcBatch(calls) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 9000);
@@ -100,14 +135,47 @@ export default async function handler(req, res) {
   }
   try {
     const storageKeys = Object.values(KEYS);
-    const [header, health, finalizedHead, ...storage] = await rpcBatch([
+    const [header, health, finalizedHead, ...rest] = await rpcBatch([
       ['chain_getHeader', []],
       ['system_health', []],
       ['chain_getFinalizedHead', []],
       ...storageKeys.map((k) => ['state_getStorage', [k]]),
+      ...Object.values(MG).map((k) => ['state_getStorage', [k]]),
+      ...[0, 1, 2].flatMap((uid) => [
+        ['state_getStorage', [MG_UID.weights + uid.toString(16).padStart(2, '0') + '00']],
+        ['state_getStorage', [MG_UID.keys + uid.toString(16).padStart(2, '0') + '00']],
+      ]),
     ]);
+    const storage = rest.slice(0, storageKeys.length);
+    const mgRaw = rest.slice(storageKeys.length, storageKeys.length + Object.keys(MG).length);
+    const uidRaw = rest.slice(storageKeys.length + Object.keys(MG).length);
     const raw = {};
     Object.keys(KEYS).forEach((k, i) => { raw[k] = hexBytes(storage[i]); });
+    const mg = {};
+    Object.keys(MG).forEach((k, i) => { mg[k] = hexBytes(mgRaw[i]); });
+    const emission = vecU64(mg.emission), incentive = vecU16(mg.incentive),
+      consensus = vecU16(mg.consensus), dividends = vecU16(mg.dividends),
+      vTrust = vecU16(mg.validatorTrust), activeVec = vecBool(mg.active),
+      lastUpdate = vecU64(mg.lastUpdate);
+    const neuronTotal = Math.max(emission.length, activeVec.length, lastUpdate.length);
+    const neurons = Array.from({ length: neuronTotal }, (_, uid) => ({
+      uid,
+      hotkey: uidRaw[uid * 2 + 1] ? ss58(hexBytes(uidRaw[uid * 2 + 1])) : null,
+      active: activeVec[uid] ?? null,
+      emissionTestTao: emission[uid] != null ? emission[uid] / 1e9 : null,
+      incentive: incentive[uid] != null ? incentive[uid] / 65535 : null,
+      consensus: consensus[uid] != null ? consensus[uid] / 65535 : null,
+      dividends: dividends[uid] != null ? dividends[uid] / 65535 : null,
+      validatorTrust: vTrust[uid] != null ? vTrust[uid] / 65535 : null,
+      lastUpdateBlock: lastUpdate[uid] ?? null,
+      weights: vecWeights(hexBytes(uidRaw[uid * 2])).map((w) => ({ uid: w.uid, weight: w.weight / 65535 })),
+    }));
+    const metagraph = {
+      tempo: mg.tempo ? u16le(mg.tempo) : null,
+      blocksSinceLastStep: mg.blocksSinceLastStep ? u64le(mg.blocksSinceLastStep) : null,
+      neurons,
+      source: 'SubtensorModule storage via Bittensor testnet RPC',
+    };
     const currentBlock = parseInt(header.number, 16);
     const registeredBlock = raw.registeredAt ? u64le(raw.registeredAt) : null;
     const stateByte = raw.subnetState ? raw.subnetState[0] : null;
@@ -136,6 +204,7 @@ export default async function handler(req, res) {
       peers: health ? health.peers : null,
       isSyncing: health ? health.isSyncing : null,
       registration: REGISTRATION,
+      metagraph,
       checkedAt: new Date().toISOString(),
       note: 'Read live from Bittensor testnet RPC. Test TAO has no cash value. Miner UID 1 and Validator UID 2 agents run on this testnet subnet.',
     };
@@ -149,6 +218,7 @@ export default async function handler(req, res) {
       ok: false, live: false, network: 'Bittensor testnet', netuid: NETUID,
       error: 'Could not reach Bittensor testnet RPC just now. Registration proof: NetUID 824, block 8775234, extrinsic 8775234-0006.',
       registration: REGISTRATION,
+      metagraph,
       checkedAt: new Date().toISOString(),
     });
   }

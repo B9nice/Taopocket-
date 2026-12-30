@@ -24,7 +24,7 @@ function fresh() {
     challenge: null, // {id, prompt, issuedAt, deadlineMs}
     lastTask: null, // {id, correct, latencyMs, at}
     validator: null, // {score, at, detail, weightsTx}
-    history: [], // {at, score, uptimePct}
+    history: [], // {at, score, uptimePct, latencyMs, correct, heartbeatAgeS, beats}
     updatedAt: null,
   };
 }
@@ -123,6 +123,6 @@ export function agentMetrics(a, now = Date.now()) {
     minerHotkey: a.minerHotkey, minerUid: a.minerUid,
     validatorHotkey: a.validatorHotkey, validatorUid: a.validatorUid,
     rewardsRisk,
-    history: (a.history || []).slice(-48),
+    history: (a.history || []).slice(-240),
   };
 }

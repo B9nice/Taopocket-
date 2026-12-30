@@ -79,7 +79,12 @@ export default async function handler(req, res) {
         weightsTx: body.weightsTx ? String(body.weightsTx).slice(0, 200) : (s.validator?.weightsTx || null),
       };
       const m = agentMetrics(s);
-      s.history = [...(s.history || []), { at: now, score, uptimePct: m.uptimePct }].slice(-100);
+      s.history = [...(s.history || []), {
+        at: now, score, uptimePct: m.uptimePct,
+        latencyMs: s.lastTask?.latencyMs ?? null,
+        correct: s.lastTask?.correct ?? null,
+        heartbeatAgeS: m.heartbeatAgeS, beats: s.beats,
+      }].slice(-500);
     }
   });
   return res.status(200).json({ ok: true, enabled: Boolean(a.enabled), metrics: agentMetrics(a) });
