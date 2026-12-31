@@ -217,8 +217,10 @@ export default async function handler(req, res) {
       peers: health ? health.peers : null,
       isSyncing: health ? health.isSyncing : null,
       registration: REGISTRATION,
-      metagraph,
+      source: RPC,
       checkedAt: new Date().toISOString(),
+      source: RPC,
+      verification: {status: stateByte===1?'verified-started':'verified', checkedAt:new Date().toISOString(), source:RPC},
       note: 'Read live from Bittensor testnet RPC. Test TAO has no cash value. Miner UID 1 and Validator UID 2 agents run on this testnet subnet.',
     };
     cache = { at: Date.now(), body };
@@ -231,7 +233,7 @@ export default async function handler(req, res) {
       ok: false, live: false, network: 'Bittensor testnet', netuid: NETUID,
       error: 'Could not reach Bittensor testnet RPC just now. Registration proof: NetUID 824, block 8775234, extrinsic 8775234-0006.',
       registration: REGISTRATION,
-      metagraph,
+      source: RPC,
       checkedAt: new Date().toISOString(),
     });
   }

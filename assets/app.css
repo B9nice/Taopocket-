@@ -523,3 +523,5 @@ body .landing-tabs{top:56px}
 @media(max-width:430px){body nav.site .btn{display:none}}
 @media(max-width:1024px){body .grid2{grid-template-columns:1fr}}
 body .chart-tip{max-width:min(230px,calc(100vw - 64px))}
+
+.product-live{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 8px}.product-live>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.product-live small,.product-live span{display:block;color:var(--faint);font-size:11px}.product-live b{display:block;font-size:20px;margin:5px 0}@media(max-width:640px){.product-live{grid-template-columns:1fr 1fr}}

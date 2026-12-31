@@ -69,7 +69,9 @@ function minerAction(m){
   ?'<button class="btn danger sm op-btn" onclick="confirmAction(\'STOP\')">Stop miner</button>'
   :'<button class="btn primary sm op-btn" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
 function scoreLabel(){return state.score!=null?state.score+'/100':state.lastScore!=null?state.lastScore+'/100 last known':'—/100';}
-function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeStatus==='collecting'?'Collecting':'—';}
+function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeStatus==='collecting'?'Collecting '+(state.agent?Math.min(state.agent.uptimeSampleIntervals||0,10):0)+'/10':'—';}
+function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function render(){
  const r=state.running, lc=state.known?state.lifecycle:'CHECKING';
  document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(r?'live':'offline');e.innerHTML='<i></i>'+(!state.known?'CHECKING':r?'LIVE · TESTNET':lc);});
@@ -119,6 +121,7 @@ function render(){
  $('deployList').innerHTML=state.deployments.map(d=>
   '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
   '<span class="mode '+(d.real?'live':'demo')+'" style="margin-left:auto"><i></i>'+esc(d.st)+'</span></div>').join('');
+ const pl=$('productLive');if(pl)pl.innerHTML='<div><small>Miner UID 1</small><b>'+lc+'</b><span>'+(state.fresh?'fresh heartbeat':seen?'last heartbeat '+seen:'checking')+'</span></div><div><small>Health</small><b>'+scoreLabel()+'</b><span>Validator UID 2</span></div><div><small>Uptime</small><b>'+uptimeLabel()+'</b><span>heartbeat-measured</span></div><div><small>NetUID 824</small><b>'+(chartState.proof?esc(chartState.proof.subnetState):'Verifying')+'</b><span>'+(chartState.proof?'block '+fmtN(chartState.proof.currentBlock):'testnet RPC')+'</span></div>';
  drawAll();
 }
 
@@ -151,6 +154,13 @@ function applySharedState(d,announce){const tc=$('tgSubCount');if(tc&&typeof d.a
   addActivity(state.running?'i-refresh':'i-alert','Miner '+state.lifecycle,'Live agent state via '+src);
   toast('Testnet miner '+state.lifecycle,'Live agent state updated via '+src+'.',!state.running);
  }
+ if(!state._activitySeeded){state._activitySeeded=true;const ev=[];
+  if(a.lastCommandAt)ev.push({icon:'i-refresh',title:'Miner '+a.lastCommand,detail:'via '+(a.lastSource||'shared state')+' · lifecycle '+state.lifecycle,t:new Date(a.lastCommandAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  (a.history||[]).slice(-4).reverse().forEach(h=>ev.push({icon:h.correct===false?'i-alert':'i-check',title:'Validator round '+(h.score!=null?h.score+'/100':''),detail:(h.correct===false?'Wrong answer':'Correct answer')+(typeof h.latencyMs==='number'?' · '+h.latencyMs+' ms':''),t:new Date(h.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));
+  if(a.heartbeatAt)ev.unshift({icon:'i-activity',title:'Heartbeat '+(a.heartbeatFresh?'fresh':'last recorded'),detail:'Miner UID 1 · '+(a.heartbeatAgeS!=null?a.heartbeatAgeS+'s ago':''),t:new Date(a.heartbeatAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  state.activity=ev.slice(0,5);
+  $('activityList').innerHTML=state.activity.length?state.activity.map(x=>'<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+x.icon+'"/></svg></div><div><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div><time>'+x.t+'</time></div>').join(''):'<div class="empty"><b>No activity yet</b>Validator rounds will appear here.</div>';}
+ cacheSet('taopocket-last-state',{at:new Date().toISOString(),agent:a,state:d.state,alertSubscribers:d.alertSubscribers});
  render();}
 async function postSharedCommand(command){
  try{
@@ -166,7 +176,7 @@ async function pollSharedState(){
   const r=await fetch('/api/state',{cache:'no-store',credentials:'same-origin'});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.ok)applySharedState(d,true);
-  else if(!state.known){state.lifecycle='UNKNOWN';render();}
+  else if(!state.known){state.lifecycle='UNKNOWN';render();const k=$('kSince');if(k)k.innerHTML='State API unavailable. <button class="btn secondary sm" onclick="pollSharedState()">Retry</button>';}
  }catch(e){if(!state.known){state.lifecycle='UNKNOWN';render();}}}
 function setBusy(busy,label){
  state.busy=busy;
@@ -479,7 +489,7 @@ function renderAnStats(pts){
   ['Heartbeats',a.beats!=null?fmtN(a.beats):'—',a.heartbeatAgeS!=null?'last '+a.heartbeatAgeS+'s ago':'—']];
  el.innerHTML=cells.map(c=>'<div class="an-stat"><small>'+c[0]+'</small><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');
  const sn=$('sampleNote');
- if(sn&&pts.length)sn.textContent=pts.length+' recorded rounds · '+fmtTime(pts[0].t)+' → '+fmtTime(pts[pts.length-1].t)+' · no synthetic points';}
+ if(sn)sn.textContent=pts.length?(pts.length+' recorded rounds · '+fmtTime(pts[0].t)+' → '+fmtTime(pts[pts.length-1].t)+' · no synthetic points'):'No recorded rounds in this range — choose All or wait for validator rounds';}
 function renderMetagraph(d){
  chartState.proof=d;
  const mg=d&&d.metagraph;if(!mg)return;
@@ -580,10 +590,11 @@ async function loadProofInner(){
    if(d.identity.website){$('proofSite').href=d.identity.website;try{$('proofSite').textContent=new URL(d.identity.website).hostname;}catch(_){}}
    if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;}
   $('proofChecked').textContent='Last updated: '+new Date(d.checkedAt).toLocaleTimeString();const su=$('subnetUpdated');if(su)su.textContent='Chain data last updated: '+new Date(d.checkedAt).toLocaleTimeString();
-  renderMetagraph(d);
+  renderMetagraph(d);cacheSet('taopocket-last-proof',d);
+  $('proofChecked').textContent='Last verified: '+new Date(d.checkedAt).toLocaleTimeString()+' · Source: '+(d.source||'Bittensor testnet RPC');
   err.style.display='none';
  }catch(e){
-  badge.classList.add('err');bt.textContent='OFFLINE · chain check failed';
+  badge.classList.add('err');bt.textContent=chartState.proof?'LAST VERIFIED · '+chartState.proof.subnetState:'OFFLINE · chain check failed';
   const cm=$('chainMode');if(cm){cm.className='mode offline';cm.innerHTML='<i></i>OFFLINE · chain check';}
   ['proofState','proofBlock','proofBalance'].forEach(id=>$(id).classList.remove('skeleton'));
   $('proofState').textContent='Unverified now';
@@ -623,8 +634,9 @@ function showLanding(tab){
 window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(t==='welcome')showSplash();else if(LANDING_TABS.includes(t))showLanding(t);});
 /* ---------- init ---------- */
 if(LANDING_TABS.includes(location.hash.replace('#','')))showLanding(location.hash.replace('#',''));else showSplash();
-addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');
-addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
+render();
+const _cachedState=cacheGet('taopocket-last-state');if(_cachedState&&_cachedState.agent)applySharedState(_cachedState,false);
+const _cachedProof=cacheGet('taopocket-last-proof');if(_cachedProof&&_cachedProof.metagraph){chartState.proof=_cachedProof;renderMetagraph(_cachedProof);const bt=$('proofBadgeText');if(bt)bt.textContent='LAST VERIFIED · '+_cachedProof.subnetState;const pc=$('proofChecked');if(pc)pc.textContent='Last verified: '+new Date(_cachedProof.checkedAt).toLocaleTimeString()+' · refreshing…';const ps=$('proofState');if(ps){ps.textContent=_cachedProof.subnetState;ps.classList.remove('skeleton');}const pb=$('proofBlock');if(pb){pb.textContent=fmtN(_cachedProof.currentBlock);pb.classList.remove('skeleton');}}
 loadProof();setInterval(loadProof,20000);
 pollOnce();setInterval(pollOnce,20000);
 pollSharedState();setInterval(pollSharedState,10000);

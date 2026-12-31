@@ -531,7 +531,6 @@ canvas.chart.mid{height:170px}
 <button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
 <div class="menu-group"><p>Platform</p>
-<button class="menu-btn" onclick="closeMenu();openApp()"><span class="mi"><svg class="ic"><use href="#i-grid"/></svg></span><span class="mt">Dashboard</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('miners')"><span class="mi"><svg class="ic"><use href="#i-cpu"/></svg></span><span class="mt">Miner monitoring<small>UID 1 · NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('subnets')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">Subnets</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('deployments')"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deployments</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
@@ -544,7 +543,7 @@ canvas.chart.mid{height:170px}
 <button class="menu-btn" data-ltab="security" onclick="showLanding('security')"><span class="mi"><svg class="ic"><use href="#i-shield"/></svg></span><span class="mt">Security</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
 <div class="menu-group"><p>Community</p>
 <a class="menu-btn" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-code"/></svg></span><span class="mt">GitHub<small>Open-source repository</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
-<a class="menu-btn" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram bot</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a></div>
+</div>
 <div class="judge-card"><div><b>Judge View</b><small id="judgeDesc">Hide simulation &amp; sandbox — show only what works now</small></div><button class="judge-switch judge-toggle" aria-pressed="false" aria-label="Toggle Judge View" onclick="toggleJudge()"><span class="js-label">Judge View</span><span class="js-track"><span class="js-thumb"></span></span></button></div>
 </div></nav>
 <div class="judge-banner" role="status">Judge View on — simulation &amp; sandbox hidden. Only live, working parts shown. Tap Dev View in the menu to see everything.</div>
@@ -619,7 +618,7 @@ canvas.chart.mid{height:170px}
 <p>Open <b>@Taopocketbot</b> once and tap <b>Start</b> — alerts turn on automatically. When the miner is stopped or restarted from this dashboard, the bot pings you on Telegram. Reply STATUS, STOP or RESTART in chat to control it without opening this website. Send /alertsoff anytime to stop pings.</p></div>
 <a class="btn primary tg-cta" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-bell"/></svg>Turn on alerts</a>
 </div>
-<div class="honesty"><svg class="ic lg"><use href="#i-eye"/></svg><div><b>Honest by default.</b> TaoPocket's subnet <b>NetUID 824</b> is real and verifiable live on Bittensor testnet below. Miner <b>UID 1</b> heartbeats and answers challenges from Validator <b>UID 2</b>; dashboard health and uptime are measured from that live agent activity. WhatsApp's public number is still in Meta review — Telegram is the live public fallback for judges today, and the guided deployer flow remains a labelled simulation.</div></div>
+<div class="product-live" id="productLive" aria-live="polite"><div><small>Miner UID 1</small><b>Checking</b><span>live heartbeat</span></div></div><p class="note">Live product preview — same API as dashboard, refreshed automatically. <button class="btn secondary sm" onclick="openApp()">Open live dashboard</button></p><div class="honesty"><svg class="ic lg"><use href="#i-eye"/></svg><div><b>Honest by default.</b> TaoPocket's subnet <b>NetUID 824</b> is real and verifiable live on Bittensor testnet below. Miner <b>UID 1</b> heartbeats and answers challenges from Validator <b>UID 2</b>; dashboard health and uptime are measured from that live agent activity. WhatsApp's public number is still in Meta review — Telegram is the live public fallback for judges today, and the guided deployer flow remains a labelled simulation.</div></div>
 </div></section>
 
 <section class="block" id="features" data-landing="features" hidden><div class="wrap">
@@ -801,7 +800,7 @@ canvas.chart.mid{height:170px}
 <section class="panel on" id="p-overview">
 <div class="mode-legend" aria-label="Operating modes"><span><span class="mode live"><i></i>LIVE</span> real chain / working channel</span><span><span class="mode demo"><i></i>DEMO</span> guided deployer simulation only</span><span><span class="mode offline"><i></i>OFFLINE</span> not connected yet</span></div>
 <div class="kpis">
-<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Checking…</span></b><span id="kSince">Checking heartbeat…</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 5s</span></div>
+<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Checking…</span></b><span id="kSince">Checking heartbeat…</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 10s</span></div>
 <div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">—</b><span class="up" id="kScoreD">Checking validator score…</span><span class="src" id="kScoreSrc">Validator UID 2 score from real challenge answers + heartbeat freshness</span></div>
 <div class="kpi"><div class="k-head"><small>Uptime · measured</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp">—</b><span id="kUpD">Measured from agent heartbeats</span><span class="src">Source: Miner UID 1 heartbeat history since first seen</span></div>
 <div class="kpi"><div class="k-head"><small>Validator score</small><svg class="ic k-ic"><use href="#i-check"/></svg></div><b id="kVal">—</b><span id="kValD">Validator UID 2</span><span class="src">Real challenge scoring · stale shown as last known</span></div>
@@ -917,4 +916,4 @@ canvas.chart.mid{height:170px}
 <div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode live"><i></i>LIVE · testnet operation</span><span>Real miner agent, test TAO only</span></div><p id="modalText"></p>
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
-<script src="assets/app.js?v=redesign2"></script></body></html>
+<script src="assets/app.js?v=polish1"></script></body></html>
