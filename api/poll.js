@@ -137,14 +137,15 @@ export default async function handler(req, res) {
           // reply with emoji made Twilio fall back to the template's
           // sample values ("Appt Tue Oct 29, 3:00 PM") on 2026-12-30.
           const cmd = commandOf(m.body);
+          const scoreVar = shared.state.score != null ? `health ${shared.state.score}` : "health unavailable";
           const vars =
             cmd === "RESTART"
-              ? { 1: "TaoPocket miner restarted", 2: `RUNNING score ${shared.state.score}` }
+              ? { 1: shared.state.running ? "TaoPocket miner running" : "TaoPocket restart saved", 2: `${shared.state.lifecycle} ${scoreVar}` }
               : cmd === "STOP"
-                ? { 1: "TaoPocket miner stopped", 2: "reply RESTART" }
+                ? { 1: "TaoPocket stop saved", 2: `${shared.state.lifecycle} reply RESTART` }
                 : cmd === "HELP"
                   ? { 1: "TaoPocket STATUS RESTART", 2: "STOP HELP" }
-                  : { 1: `TaoPocket miner ${shared.state.status}`, 2: `score ${shared.state.score} uptime ${shared.state.uptime}` };
+                  : { 1: `TaoPocket miner ${shared.state.lifecycle}`, 2: `${scoreVar} uptime ${shared.state.uptime || "collecting"}` };
           await twilio("/Messages.json", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
