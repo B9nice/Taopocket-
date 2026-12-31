@@ -299,11 +299,11 @@ function deploy(){
   },420*(i+1));});}
 
 /* ---------- navigation ---------- */
-const SUBS={overview:'LIVE miner · LIVE NetUID 824 proof',miners:'LIVE testnet agent · last known shown when stopped',subnets:'LIVE NetUID 824',deployments:'LIVE registration · guided simulation separated',rewards:'Testnet figures · no profit promise',analytics:'Measured agent history · sources labelled',whatsappP:'OFFLINE public · LIVE sandbox + Telegram',notes:'Only events that matter',settings:'Preferences and safety locks'};
+const SUBS={overview:'LIVE miner · LIVE NetUID 824 proof',miners:'LIVE testnet agent · last known shown when stopped',subnets:'LIVE NetUID 824',deployments:'LIVE registration · guided simulation separated',rewards:'Testnet figures · no profit promise',analytics:'Measured agent history · sources labelled',whatsappP:'Telegram LIVE now · WhatsApp coming soon',notes:'Only events that matter',settings:'Preferences and safety locks'};
 const TITLES={overview:'Overview',miners:'Miners',subnets:'Subnets',deployments:'Deployments',rewards:'Rewards',
- analytics:'Analytics',whatsappP:'WhatsApp',notes:'Notifications',settings:'Settings'};
+ analytics:'Analytics',whatsappP:'Chat control',notes:'Notifications',settings:'Settings'};
 const ICONS={overview:'i-grid',miners:'i-cpu',subnets:'i-layers',deployments:'i-rocket',rewards:'i-wallet',
- analytics:'i-chart',whatsappP:'i-message',notes:'i-bell',settings:'i-settings'};
+ analytics:'i-chart',whatsappP:'i-send',notes:'i-bell',settings:'i-settings'};
 function showPanel(p){
  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
  $('p-'+p).classList.add('on');$('panelTitle').textContent=TITLES[p];$('panelSub').textContent=SUBS[p]||'';
@@ -676,7 +676,7 @@ const _cachedProof=cacheGet('taopocket-last-proof');if(_cachedProof&&_cachedProo
 loadProof();setInterval(loadProof,20000);
 pollOnce();setInterval(pollOnce,20000);
 pollSharedState();setInterval(pollSharedState,10000);
-msg('👋 Welcome to TaoPocket.\nMiner alpha-01 (UID 1) reports live heartbeats and Validator UID 2 scores on NetUID 824.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
+msg('👋 Welcome to TaoPocket.\nMiner alpha-01 (UID 1) reports live heartbeats and Validator UID 2 scores on NetUID 824.\nTelegram is live now — use @Taopocketbot. WhatsApp was the original idea and is coming after Meta review (sandbox preview meanwhile).');
 renderNotes();render();
 
 /* redesign: persisted prefs + notes, app panel deep link */
@@ -699,7 +699,7 @@ try{if(localStorage.getItem('taopocket-theme')==='light')document.body.classList
 function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').innerHTML=html;$('infoModal').classList.add('open');}
 function closeInfo(){$('infoModal').classList.remove('open');}
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')closeInfo();});
-function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🚀 <b style="color:#fff">DEPLOYER:</b> Live cost/balance checks for your public coldkey, then you sign the real testnet registration in btcli. TaoPocket holds no keys. A labelled rehearsal is still available.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
+function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">COMING SOON:</b> WhatsApp public number — the original idea, waiting on Meta review. Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🚀 <b style="color:#fff">DEPLOYER:</b> Live cost/balance checks for your public coldkey, then you sign the real testnet registration in btcli. TaoPocket holds no keys. A labelled rehearsal is still available.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
 async function watchBlock(){const b=$('watchBtn');const before=chartState.proof?chartState.proof.currentBlock:null;
  if(b){b.disabled=true;b.textContent='Watching chain…';}
  toast('Watching NetUID 824','Refreshing live RPC — no transaction is sent.');
