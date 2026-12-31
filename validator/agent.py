@@ -8,24 +8,41 @@ Weight setting on chain is done with btcli (see README) and the tx is
 recorded via WEIGHTS_TX env when available.
 Env: AGENT_SECRET, TAOPOCKET_API, VALIDATOR_HOTKEY, VALIDATOR_UID.
 """
-import hashlib, hmac, json, os, random, time, urllib.request
+import gzip, hashlib, hmac, json, os, random, time, urllib.request
 
-API = os.environ.get("TAOPOCKET_API", "https://taopocket.vercel.app/api/agent")
+API = os.environ.get("TAOPOCKET_API", "https://taopocket.vercel.app/api/agent?lite=1")
 SECRET = os.environ["AGENT_SECRET"].encode()
 HOTKEY = os.environ.get("VALIDATOR_HOTKEY", "")
 UID = os.environ.get("VALIDATOR_UID", "")
 
+def _request(req):
+    last = None
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    data = gzip.decompress(data)
+                return json.loads(data)
+        except Exception as e:
+            last = e
+            time.sleep(1.5 * (attempt + 1))
+    raise last
+
 def get():
-    with urllib.request.urlopen(API, timeout=10) as r:
-        return json.loads(r.read())
+    req = urllib.request.Request(API, headers={
+        "Accept-Encoding": "gzip", "Connection": "close",
+        "User-Agent": "taopocket-agent/1.2"})
+    return _request(req)
 
 def post(payload):
     raw = json.dumps(payload,separators=(',',':')).encode()
     sig = hmac.new(SECRET, raw, hashlib.sha256).hexdigest()
     req = urllib.request.Request(API, data=raw, method="POST",
-        headers={"Content-Type": "application/json", "X-Agent-Signature": sig})
-    with urllib.request.urlopen(req, timeout=10) as r:
-        return json.loads(r.read())
+        headers={"Content-Type": "application/json", "X-Agent-Signature": sig,
+                 "Accept-Encoding": "gzip", "Connection": "close",
+                 "User-Agent": "taopocket-agent/1.2"})
+    return _request(req)
 
 def main():
     print("validator agent starting", flush=True)

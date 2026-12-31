@@ -21,6 +21,8 @@ const sha = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  const lite = new URL(req.url, "https://taopocket.vercel.app").searchParams.get("lite") === "1";
+  const metrics = (a) => { const m = agentMetrics(a); if (lite) delete m.history; return m; };
   if (req.method === "GET") {
     const a = await readAgent();
     return res.status(200).json({
@@ -29,7 +31,7 @@ export default async function handler(req, res) {
       challenge: a.challenge
         ? { id: a.challenge.id, prompt: a.challenge.prompt, issuedAt: a.challenge.issuedAt }
         : null,
-      metrics: agentMetrics(a),
+      metrics: metrics(a),
     });
   }
   if (req.method !== "POST") {
@@ -87,5 +89,5 @@ export default async function handler(req, res) {
       }].slice(-500);
     }
   });
-  return res.status(200).json({ ok: true, enabled: Boolean(a.enabled), metrics: agentMetrics(a) });
+  return res.status(200).json({ ok: true, enabled: Boolean(a.enabled), metrics: metrics(a) });
 }
