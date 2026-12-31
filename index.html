@@ -14,7 +14,7 @@
 <meta name="twitter:description" content="Monitor Bittensor miners from your phone, get WhatsApp alerts, restart with one reply, and verify TaoPocket's live testnet subnet NetUID 824.">
 <meta name="twitter:image" content="https://taopocket.vercel.app/assets/taopocket-logo.svg">
 <link rel="icon" type="image/svg+xml" href="assets/taopocket-logo.svg"><link rel="apple-touch-icon" href="assets/taopocket-logo.jpg">
-<meta name="theme-color" content="#0A1424">
+<meta name="theme-color" content="#0A1424"><meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 <style>
@@ -924,7 +924,7 @@ canvas.chart.mid{height:170px}
 <button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
 <button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
-</div><div class="mobile-links" id="mobileLinks"><a href="#product" onclick="closeMenu()">Product</a><a href="#features" onclick="closeMenu()">Features</a><a href="#how" onclick="closeMenu()">How it works</a><a href="#security" onclick="closeMenu()">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub</a><button class="judge-toggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button></div></nav>
+</div><div class="mobile-links" id="mobileLinks"><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub</a><button class="judge-toggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button></div></nav>
 
 <header class="hero" id="top"><div class="wrap"><div class="hero-grid">
 <div>
@@ -1122,7 +1122,6 @@ canvas.chart.mid{height:170px}
 <h2 style="margin-top:18px">Your miner, in your pocket.</h2>
 <p>Open the dashboard, stop the testnet miner, and bring it back with one reply — then verify NetUID 824 on chain.</p>
 <div class="cta" style="justify-content:center;margin:0">
-<button class="btn primary" onclick="openApp()">Open Dashboard <svg class="ic sm"><use href="#i-arrow"/></svg></button>
 <a class="btn secondary" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Try Telegram bot</a>
 </div>
 </div></section>
@@ -1255,8 +1254,6 @@ canvas.chart.mid{height:170px}
 <button onclick="sendCmd('STATUS')">STATUS</button>
 <button onclick="sendCmd('HELP')">HELP</button></div>
 <h3 style="margin-top:26px">Command log</h3><div id="cmdLog" aria-live="polite" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
-<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode offline agent-mode" style="margin-left:auto"><i></i>CHECKING</span></div>
-<div class="chat" id="chat2"></div></div>
 </div></section>
 
 <section class="panel" id="p-notes"><div class="box"><h3>Notifications</h3><p class="box-sub">Only events that matter: miner stopped, score dropping, deployment finished.</p><div id="noteList"></div></div></section>
@@ -1407,8 +1404,7 @@ function applySharedState(d,announce){
   state.agent=d.agent;}
  state.lastSource=d.state.lastSource;
  state.updatedAt=d.state.updatedAt||null;
- if(state.running)state.lastSeenAt=d.state.updatedAt||new Date().toISOString();
- else if(!state.lastSeenAt&&d.state.updatedAt)state.lastSeenAt=d.state.updatedAt;
+ if(d.agent&&d.agent.heartbeatAt)state.lastSeenAt=d.agent.heartbeatAt;
  if(announce&&was!==state.running){
   const src=d.state.lastSource||'shared state';
   logCmd((state.running?'RESTART':'STOP')+' — via '+src);
@@ -1420,6 +1416,10 @@ function applySharedState(d,announce){
    state.running?'Miner recovered':'Miner stopped','Live agent state via '+src);
   toast(state.running?'Testnet miner running':'Testnet miner stopped','Live agent state updated via '+src+'.',!state.running);
  }
+ if(d.agent&&d.agent.heartbeatAt){const t=new Date(d.agent.heartbeatAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const title=state.running?'Miner heartbeat live':'Miner heartbeat stale';
+  if(!state.activity[0]||state.activity[0].title!==title||state.activity[0].t!==t)
+   addActivity(state.running?'i-refresh':'i-alert',title,'Miner UID 1 · score '+state.score+'/100 · NetUID 824');}
  render();}
 async function postSharedCommand(command){
  try{
