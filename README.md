@@ -189,3 +189,16 @@ MIT — see [LICENSE](LICENSE).
 
 ## Real testnet mining flow (Mine tab)
 Create coldkey+hotkey in the browser (sr25519, mnemonic shown once, never sent to the server; only public addresses are stored on-device), claim test TAO from the Taoswap testnet faucet, register the hotkey on NetUID 824 with your own wallet (btcli), then run a miner agent. `/api/wallet?coldkey=…&hotkey=…` reads live balance, registration UID, burn and emission allocation from testnet RPC. Registration alone does not mine; an agent must run and be scored. Test TAO has no cash value.
+
+## Miner-agent installer for new UIDs (live)
+
+Any registered hotkey on NetUID 824 can now mine for real: pair in the
+Mine tab (registration verified on chain, one-time token, hash-only
+storage), install the open-source agent on your own server
+(`install-agent.sh` + `agent/taopocket-miner.py`, Python stdlib, no
+wallet keys), heartbeat + answer validator challenges, get scored
+~every 60s, and link Telegram alerts with `/link CODE` (`/myminer`
+for status, offline/recovery pings). API: `/api/miners`. Full guide:
+[MINER-AGENT.md](MINER-AGENT.md). Honest limit: score is TaoPocket's
+validator score; on-chain emission depends on tempo steps + validator
+weights (set in batches by Validator UID 2); test TAO has no cash value.

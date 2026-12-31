@@ -656,8 +656,8 @@ canvas.chart.mid{height:170px}
 <p class="note">Import your phrases into btcli first (<code>btcli wallet regen-coldkey</code> / <code>regen-hotkey</code>). Check <code>btcli subnet register --help</code> if your version differs.</p>
 </div></div>
 <div class="mine-step"><div class="mine-num">4</div><div class="mine-body">
-<h3>Run a miner agent — then watch it earn allocation</h3>
-<p><b>Honest limit:</b> registration alone does not mine. A miner agent must stay online answering validator challenges, and a validator must score it, before emission allocation grows. A phone browser tab cannot do that reliably — the agent runs on a server/computer. TaoPocket's live Miner UID 1 + Validator UID 2 show the working loop today.</p>
+<h3>Watch your balance + allocation on chain</h3>
+<p>Registration alone does not mine — step 5 installs the agent that does. TaoPocket's live Miner UID 1 + Validator UID 2 run the same loop today.</p>
 <div class="mine-dash" aria-live="polite">
 <div><small>Coldkey balance</small><b id="mBal">—</b><span>test TAO · live chain</span></div>
 <div><small>Registration burn</small><b id="mBurn">—</b><span>test TAO · live</span></div>
@@ -666,7 +666,26 @@ canvas.chart.mid{height:170px}
 </div>
 <p class="note" id="mChecked">Create or paste a wallet, then check balance. Public addresses only are saved on this device.</p>
 <button class="btn secondary sm" onclick="checkWallet(true)">Refresh from chain</button>
-<a class="btn secondary sm" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Get Telegram alerts</a>
+</div></div>
+<div class="mine-step"><div class="mine-num">5</div><div class="mine-body">
+<h3>Pair + install the miner agent (this is what mines)</h3>
+<p>After registration, pair your hotkey to get a one-time agent token, then run the open-source agent on any server/computer. It heartbeats every 20s, answers validator challenges, and your UID gets scored. <b>No wallet keys on the server</b> — public hotkey + token only.</p>
+<button class="btn primary" id="pairBtn" onclick="pairMiner()">Pair my miner</button>
+<div id="pairOut" hidden>
+<p class="warn-note">⚠️ Token shown once. Treat it like a password for this miner only — it cannot move funds. Re-pair anytime to rotate it.</p>
+<pre class="cmd" id="installCmd"></pre>
+<button class="copy-btn" onclick="copyText(document.getElementById('installCmd').textContent,this)">Copy install command</button>
+<p class="note" id="linkCodeNote"></p>
+</div>
+<div class="mine-dash" aria-live="polite">
+<div><small>Agent status</small><b id="aStatus">Not paired</b><span id="aHb">heartbeat</span></div>
+<div><small>Validator score</small><b id="aScore">—</b><span id="aScoreD">scored every ~60s</span></div>
+<div><small>Heartbeats</small><b id="aBeats">—</b><span>from your agent</span></div>
+<div><small>Telegram alerts</small><b id="aAlerts">—</b><span>offline + recovery pings</span></div>
+</div>
+<button class="btn secondary sm" onclick="checkMinerAgent(true)">Check my agent</button>
+<a class="btn secondary sm" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Open @Taopocketbot</a>
+<p class="note">Honest limit: the score above is TaoPocket's validator score. On-chain emission allocation (step 4) updates at chain tempo steps and depends on validator weights — test TAO has no cash value.</p>
 </div></div>
 </div></div></section>
 

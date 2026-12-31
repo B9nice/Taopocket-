@@ -6,6 +6,7 @@
 // the throttle window are read-only no-ops, and no command/control
 // state can be changed through this endpoint.
 import { ensureAgentTick } from "./_serverless-agent.js";
+import { sweepMiners } from "./_miners.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -15,8 +16,9 @@ export default async function handler(req, res) {
   }
   try {
     const { ticked, metrics } = await ensureAgentTick({ source: "external-scheduler" });
+    const sweep = await sweepMiners().catch(() => ({ miners: [] }));
     const { history, ...lite } = metrics;
-    return res.status(200).json({ ok: true, route: "tick", ticked, agent: lite });
+    return res.status(200).json({ ok: true, route: "tick", ticked, agent: lite, pairedMiners: sweep.miners.length });
   } catch (e) {
     console.error("tick endpoint failed:", e?.code || "", e?.message || e);
     return res.status(Number(e?.status) || 503).json({

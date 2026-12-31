@@ -46,11 +46,10 @@ async function rpc(method,params){
  const r=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(9000)});
  const d=await r.json(); if(d.error)throw new Error(d.error.message||'RPC error'); return d.result;
 }
-export default async function handler(req,res){
- res.setHeader('Cache-Control','no-store');
- const cold=req.query.coldkey||'', hot=req.query.hotkey||'';
+export async function lookupWallet(cold,hot){
+ cold=String(cold||'');hot=String(hot||'');
  const coldPub=ss58Decode(cold), hotPub=hot?ss58Decode(hot):null;
- if(!coldPub||(hot&&!hotPub))return res.status(400).json({ok:false,error:'Invalid SS58 address (Bittensor prefix 42 expected).'});
+ if(!coldPub||(hot&&!hotPub)){const e=new Error('Invalid SS58 address (Bittensor prefix 42 expected).');e.status=400;throw e;}
  try{
   const [coldAcct,hotAcct,emissionRaw,burnRaw,keys,block]=await Promise.all([
    rpc('state_getStorage',[accountKey(coldPub)]),
@@ -69,12 +68,18 @@ export default async function handler(req,res){
   }
   const burn=burnRaw?u64le(hexBytes(burnRaw)):null;
   const coldBalance=bal(coldAcct);
-  return res.json({ok:true,network:'Bittensor testnet',netuid:NETUID,coldkey:cold,hotkey:hot||null,
+  return {ok:true,network:'Bittensor testnet',netuid:NETUID,coldkey:cold,hotkey:hot||null,
    coldBalanceTestTao:coldBalance,hotBalanceTestTao:hotPub?bal(hotAcct):null,
    registered:uid!=null,uid,emissionTestTao:emission,registrationBurnTestTao:burn,
    canAffordRegistration:burn!=null?coldBalance>burn+0.01:null,
    currentBlock:block?parseInt(block.number,16):null,checkedAt:new Date().toISOString(),
-   note:'Test TAO has no cash value. Emission is chain allocation, not a cash balance. Registration alone does not mine — a miner agent must run and be scored.'});
- }catch(e){return res.status(502).json({ok:false,error:'Testnet RPC unavailable: '+e.message});}
+   note:'Test TAO has no cash value. Emission is chain allocation, not a cash balance. Registration alone does not mine — a miner agent must run and be scored.'};
+ }catch(e){const err=new Error('Testnet RPC unavailable: '+e.message);err.status=502;throw err;}
 }
 export {blake2b,ss58Decode,accountKey};
+
+export default async function handler(req,res){
+ res.setHeader('Cache-Control','no-store');
+ try{return res.json(await lookupWallet(req.query.coldkey||'',req.query.hotkey||''));}
+ catch(e){return res.status(e.status||502).json({ok:false,error:e.message});}
+}

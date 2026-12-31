@@ -635,7 +635,7 @@ function showLanding(tab){
  closeMenu();
  try{history.replaceState(null,'','#'+tab);}catch(e){}
  window.scrollTo({top:0,behavior:'instant'});
- if(tab==='deploy')loadProof();if(tab==='mine')checkWallet(false);
+ if(tab==='deploy')loadProof();if(tab==='mine'){checkWallet(false);checkMinerAgent(false);}
 }
 window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(t==='welcome')showSplash();else if(LANDING_TABS.includes(t))showLanding(t);});
 /* ---------- init ---------- */
@@ -670,7 +670,7 @@ function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').inn
 function closeInfo(){$('infoModal').classList.remove('open');}
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')closeInfo();});
 function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🎓 <b style="color:#fff">DEMO:</b> Guided deployer rehearsal — live cost/balance checks, but it registers nothing and spends no test TAO.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
-function openAddMiner(){openInfo('Add another miner','<p>In production, you would install the TaoPocket agent on any miner server and connect it here. That public one-command installer is <b style="color:#fff">not published yet</b>, so we do not show a fake install command.</p><p style="margin-top:10px">Today: alpha-01 (UID 1) on NetUID 824 is the live miner. Follow progress in the <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" style="color:var(--tang-2)">GitHub repo</a>.</p>');}
+function openAddMiner(){closeApp();location.hash='mine';showLanding('mine');toast('Add your miner','Mine tab: create wallet, claim, register, pair, install the agent.');}
 async function watchBlock(){const b=$('watchBtn');const before=chartState.proof?chartState.proof.currentBlock:null;
  if(b){b.disabled=true;b.textContent='Watching chain…';}
  toast('Watching NetUID 824','Refreshing live RPC — no transaction is sent.');
@@ -753,3 +753,33 @@ async function checkWallet(manual){
 }
 if(miningWallet&&miningWallet.coldkey){showWalletAddresses();}
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1600);}}catch(e){toast('Copy failed','Long-press the text to copy it manually.');}}
+
+async function pairMiner(){
+ if(!miningWallet||!miningWallet.hotkey){toast('No hotkey yet','Create a wallet or paste public addresses first (step 1).');return;}
+ const b=$('pairBtn');b.disabled=true;b.textContent='Verifying registration on chain…';
+ try{
+  const r=await fetchTimeout('/api/miners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pair',hotkey:miningWallet.hotkey,coldkey:miningWallet.coldkey})},15000);
+  const d=await r.json();if(!d.ok)throw new Error(d.error||'pairing failed');
+  $('pairOut').hidden=false;
+  $('installCmd').textContent='curl -fsSL https://taopocket.vercel.app/install-agent.sh -o install-agent.sh && TAOPOCKET_HOTKEY='+miningWallet.hotkey+' TAOPOCKET_TOKEN='+d.token+' sh install-agent.sh && ~/taopocket-agent/run.sh';
+  $('linkCodeNote').innerHTML='Telegram alerts for UID '+d.miner.uid+': open <b>@Taopocketbot</b> and send <b>/link '+d.linkCode+'</b> within 30 minutes.';
+  b.textContent='Paired ✓ UID '+d.miner.uid;toast('Miner paired','UID '+d.miner.uid+' verified on chain. Run the install command on your server.');
+  checkMinerAgent(false);
+ }catch(e){toast('Pairing failed',e.message);}
+ b.disabled=false;if(b.textContent.indexOf('Paired')!==0)b.textContent='Pair my miner';
+}
+async function checkMinerAgent(manual){
+ if(!miningWallet||!miningWallet.hotkey)return;
+ try{
+  const r=await fetchTimeout('/api/miners?hotkey='+encodeURIComponent(miningWallet.hotkey),12000);
+  const d=await r.json();
+  if(!d.ok){$('aStatus').textContent='Not paired';if(manual)toast('Not paired yet','Register (step 3), then Pair my miner (step 5).');return;}
+  const m=d.miner;
+  $('aStatus').textContent=m.status==='RUNNING'?'🟢 RUNNING':m.status==='OFFLINE'?'🔴 OFFLINE':'⏳ Waiting for agent';
+  $('aHb').textContent=m.heartbeatAgeS!=null?'heartbeat '+m.heartbeatAgeS+'s ago':'no heartbeat yet — start the agent';
+  $('aScore').textContent=m.score!=null?m.score+'/100':(m.lastKnownScore!=null?'last '+m.lastKnownScore+'/100':'—');
+  $('aScoreD').textContent=m.scoreDetail||'scored every ~60s';
+  $('aBeats').textContent=m.beats;$('aAlerts').textContent=m.alertChats?m.alertChats+' chat linked':'not linked';
+  if(manual)toast('Agent '+m.status,'UID '+m.uid+(m.score!=null?' · score '+m.score+'/100':''));
+ }catch(e){if(manual)toast('Agent check failed',e.message);}
+}
