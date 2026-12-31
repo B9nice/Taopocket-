@@ -845,6 +845,7 @@ img,canvas,video{max-width:100%}
  .flow-step{align-items:flex-start}.flow-step>span{min-width:0;line-height:1.45}
 }
 #toasts{max-width:min(92vw,420px)}
+.topbar{background:#0A0B0E!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 24px rgba(0,0,0,.45)}
 /* ===== mining analytics (real data only) ===== */
 .an-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .range-group{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
@@ -1318,15 +1319,15 @@ $('modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeMo
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('moreSheet').classList.remove('open');}});
 
 /* ---------- chat / log / activity ---------- */
-function msg(text,me,alert){document.querySelectorAll('.chat').forEach(c=>{const d=document.createElement('div');
+function msg(text,me,alert){if(state._lastMsg===text+(me?'|me':''))return;state._lastMsg=text+(me?'|me':'');document.querySelectorAll('.chat').forEach(c=>{const d=document.createElement('div');
  d.className='msg'+(me?' me':'')+(alert?' alert':'');d.textContent=text;c.appendChild(d);c.scrollTop=c.scrollHeight;});}
-function logCmd(c){state.log.unshift({t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}),c});
+function logCmd(c){if(state.log[0]&&state.log[0].c===c)return;state.log.unshift({t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}),c});
  $('cmdLog').innerHTML=state.log.slice(0,8).map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-family:var(--mono);font-size:12px;color:var(--sky-faint)">'+x.t+'</span> — '+esc(x.c)+'</div>').join('');}
 function addActivity(icon,title,detail){
  state.activity.unshift({icon,title,detail,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
  $('activityList').innerHTML=state.activity.slice(0,5).map(a=>
   '<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+a.icon+'"/></svg></div><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div><time>'+a.t+'</time></div>').join('');}
-function notify(t,d){state.notes.unshift({t,d,read:false});renderNotes();}
+function notify(t,d){if(state.notes[0]&&state.notes[0].t===t)return;state.notes.unshift({t,d,read:false});renderNotes();}
 function renderNotes(){const un=state.notes.filter(n=>!n.read).length;
  [$('noteBdg')].forEach(b=>{if(b){b.textContent=un;b.style.display=un?'':'none';}});
  document.querySelectorAll('.more-sheet .bdg').forEach(b=>{b.textContent=un;b.style.display=un?'':'none';});
@@ -1555,6 +1556,10 @@ function histPoints(){
    latency:(typeof h.latencyMs==='number'?h.latencyMs:null),
    correct:(typeof h.correct==='boolean'?h.correct:null),
    hbAge:(typeof h.heartbeatAgeS==='number'?h.heartbeatAgeS:null)}));
+ const a=state.agent;
+ if(pts.length<2&&a&&a.validatorAt&&typeof a.validatorScore==='number')
+  pts=[...pts,{t:Date.parse(a.validatorAt),score:a.validatorScore,uptime:a.uptimePct,
+   latency:a.lastTask?.latencyMs??null,correct:a.lastTask?.correct??null,hbAge:a.heartbeatAgeS}];
  if(chartState.rangeS>0&&pts.length){
   const cut=Date.now()-chartState.rangeS*1000;
   const f=pts.filter(p=>p.t>=cut);
@@ -1748,7 +1753,7 @@ function renderMetagraph(d){
  if(tf&&mg.tempo)tf.style.width=Math.min(100,mg.blocksSinceLastStep/mg.tempo*100)+'%';
  const role=uid=>uid===1?'<span class="role-tag miner">MINER</span>':uid===2?'<span class="role-tag val">VALIDATOR</span>':'<span class="role-tag owner">OWNER</span>';
  const rows=$('mgRows');
- if(rows)rows.innerHTML=mg.neurons.map(n=>'<tr><td><b>'+n.uid+'</b></td><td style="text-align:left">'+role(n.uid)+'</td><td title="'+(n.hotkey||'')+'">'+shortA(n.hotkey)+'</td><td>'+(n.active?'● active':'○ inactive')+'</td><td><b>'+(n.emissionTestTao!=null?'τ'+n.emissionTestTao.toFixed(4):'—')+'</b></td><td>'+(n.incentive!=null?n.incentive.toFixed(4):'—')+'</td><td>'+(n.consensus!=null?n.consensus.toFixed(4):'—')+'</td><td>'+(n.dividends!=null?n.dividends.toFixed(4):'—')+'</td><td>'+(n.validatorTrust!=null?n.validatorTrust.toFixed(4):'—')+'</td><td>'+(n.weights&&n.weights.length?n.weights.map(w=>'UID '+w.uid+' · '+(w.weight*100).toFixed(0)+'%').join(', '):'—')+'</td><td>'+fmtN(n.lastUpdateBlock)+'</td></tr>').join('');
+ if(rows)rows.innerHTML=mg.neurons.map(n=>'<tr><td data-label="UID"><b>'+n.uid+'</b></td><td data-label="Role" style="text-align:left">'+role(n.uid)+'</td><td data-label="Hotkey" title="'+(n.hotkey||'')+'">'+shortA(n.hotkey)+'</td><td data-label="Active">'+(n.active?'● active':'○ inactive')+'</td><td data-label="Emission (test TAO)"><b>'+(n.emissionTestTao!=null?'τ'+n.emissionTestTao.toFixed(4):'—')+'</b></td><td data-label="Incentive">'+(n.incentive!=null?n.incentive.toFixed(4):'—')+'</td><td data-label="Consensus">'+(n.consensus!=null?n.consensus.toFixed(4):'—')+'</td><td data-label="Dividends">'+(n.dividends!=null?n.dividends.toFixed(4):'—')+'</td><td data-label="Validator trust">'+(n.validatorTrust!=null?n.validatorTrust.toFixed(4):'—')+'</td><td data-label="Weights">'+(n.weights&&n.weights.length?n.weights.map(w=>'UID '+w.uid+' · '+(w.weight*100).toFixed(0)+'%').join(', '):'—')+'</td><td data-label="Last update block">'+fmtN(n.lastUpdateBlock)+'</td></tr>').join('');
  const totalEm=mg.neurons.reduce((a,n)=>a+(n.emissionTestTao||0),0);
  const share=uid=>totalEm>0?((mg.neurons.find(n=>n.uid===uid)?.emissionTestTao||0)/totalEm*100):0;
  const segs=[['Owner',share(0),'#A1A7B3'],['Miner',share(1),'#FF8A3D'],['Validator',share(2),'#7FB3E8']];

@@ -157,7 +157,13 @@ export async function applyCommand(command, source) {
     await writeAgent((a) => { a.enabled = command === "RESTART"; });
   }
   const agent = await readAgent();
-  const m = agentMetrics(agent);
+  let m = agentMetrics(agent);
+  if (!m.heartbeatAt) {
+    try {
+      const r = await fetch("https://taopocket.vercel.app/api/agent?lite=1", { cache: "no-store" });
+      if (r.ok) { const d = await r.json(); if (d.metrics?.heartbeatAt) m = d.metrics; }
+    } catch {}
+  }
   const current = await readState();
   const now = new Date().toISOString();
   const next = {
