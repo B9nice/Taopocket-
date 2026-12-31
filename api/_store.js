@@ -160,11 +160,27 @@ return {1, ARGV[2]}`;
 let blobP = null;
 const blobSdk = () => (blobP ||= import("@vercel/blob"));
 async function blobGetJson(pathname) {
-  const { get } = await blobSdk();
-  const r = await get(pathname, { access: "private", useCache: false });
-  if (!r || r.statusCode !== 200 || !r.stream) return null;
-  const text = await new Response(r.stream).text();
-  return { value: text ? JSON.parse(text) : null, etag: r.blob?.etag || null };
+  const { get, head } = await blobSdk();
+  try {
+    const r = await get(pathname, { access: "private", useCache: false });
+    if (!r || r.statusCode !== 200 || !r.stream) return null;
+    const text = await new Response(r.stream).text();
+    return { value: text ? JSON.parse(text) : null, etag: r.blob?.etag || null };
+  } catch (e) {
+    // A not-yet-created private blob can surface as a 403 fetch error
+    // rather than null (observed on the preview namespace). Confirm
+    // absence with head() before treating it as an empty document;
+    // any other failure is a real storage error, never empty state.
+    try {
+      await head(pathname);
+    } catch (headErr) {
+      if (headErr?.name === "BlobNotFoundError" || /not found|404/i.test(String(headErr?.message || headErr))) {
+        return null;
+      }
+      throw new StoreError("storage_read_failed", `State read failed: ${headErr?.message || headErr}`);
+    }
+    throw new StoreError("storage_read_failed", `State read failed: ${e?.message || e}`);
+  }
 }
 
 // ---- warm-instance dev fallback ----

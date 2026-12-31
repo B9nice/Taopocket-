@@ -11,15 +11,20 @@
 // which is the accepted hackathon-demo trade-off, stated honestly.
 //
 // Signing key: TAOPOCKET_CONTROL_SECRET if set, otherwise derived
-// from AGENT_SECRET with HKDF domain separation (the agent secret
-// itself is never used directly or exposed).
+// from AGENT_SECRET (or the Blob token in preview, where the agent
+// secret is production-scoped) with HKDF domain separation. The
+// underlying secret itself is never used directly or exposed.
 import crypto from "node:crypto";
 
 const COOKIE = "taopocket_control";
 const TTL_S = 2 * 60 * 60;
 
 function signingKey() {
-  const raw = String(process.env.TAOPOCKET_CONTROL_SECRET || process.env.AGENT_SECRET || "").trim();
+  const raw = String(
+    process.env.TAOPOCKET_CONTROL_SECRET ||
+    process.env.AGENT_SECRET ||
+    process.env.BLOB_READ_WRITE_TOKEN || ""
+  ).trim();
   if (!raw) return null;
   return Buffer.from(
     crypto.hkdfSync("sha256", raw, "taopocket-control-v1", "demo-session-signing", 32)
