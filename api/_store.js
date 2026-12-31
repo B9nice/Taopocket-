@@ -174,7 +174,7 @@ async function blobGetJson(pathname) {
     try {
       await head(pathname);
     } catch (headErr) {
-      if (headErr?.name === "BlobNotFoundError" || /not found|404/i.test(String(headErr?.message || headErr))) {
+      if (headErr?.name === "BlobNotFoundError" || /not found|does not exist|no such|404/i.test(String(headErr?.message || headErr))) {
         return null;
       }
       throw new StoreError("storage_read_failed", `State read failed: ${headErr?.message || headErr}`);
