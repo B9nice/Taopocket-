@@ -583,7 +583,7 @@ document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',asy
  setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);}));
 $('proofRefresh').addEventListener('click',()=>{loadProof();toast('Refreshing proof','Reading Bittensor testnet chain…');});
 
-function toggleJudge(){const on=document.body.classList.toggle('judge');document.querySelectorAll('.judge-toggle').forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'Dev View':'Judge View';});toast(on?'Judge View on':'Dev View on',on?'Simulated features hidden — only what works now.':'Everything shown with technical labels.');}
+function toggleJudge(){const on=document.body.classList.toggle('judge');document.querySelectorAll('.judge-toggle').forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'Dev View':'Judge View';});const d=$('judgeDesc');if(d)d.textContent=on?'Simulation & sandbox hidden — tap Dev View to show all':'Hide simulation & sandbox — show only what works now';if(on)closeMenu();window.scrollTo({top:0,behavior:'smooth'});toast(on?'Judge View on':'Dev View on',on?'Simulation & sandbox hidden — only what works now.':'Everything shown, simulation labelled.');}
 function toggleMenu(b){const m=$('mobileLinks');const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open);}
 function closeMenu(){$('mobileLinks').classList.remove('open');const b=document.querySelector('.hamb');if(b)b.setAttribute('aria-expanded','false');}
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}

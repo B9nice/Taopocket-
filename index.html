@@ -401,7 +401,14 @@ img,canvas,video{max-width:100%}
 /* screen-record fixes: compact mobile header, labelled cards */
 @media(max-width:860px){
  nav.site .wrap{gap:8px;padding:0 12px}
- nav.site .judge-toggle{display:none}
+ nav.site .wrap>.judge-toggle{display:none}
+ .mobile-links .judge-toggle{display:inline-flex}
+ .mobile-links .menu-btn{display:block;width:100%;text-align:left;padding:10px 4px;color:var(--sky);font-weight:600;font-size:15px;background:none;border:0}
+ .mobile-links .menu-sep{border-top:1px solid var(--line);margin:8px 0 4px}
+ .mobile-links .judge-row{display:flex;align-items:center;gap:10px;padding:6px 4px}
+ .mobile-links .judge-row small{color:var(--faint);font-size:12px;line-height:1.4}
+ .judge-banner{display:none}
+ body.judge .judge-banner{display:block;background:rgba(255,138,61,.12);border-bottom:1px solid rgba(255,138,61,.4);color:var(--tang-2);font-size:13px;font-weight:600;text-align:center;padding:9px 14px}
  nav.site .logo{font-size:16px;gap:7px;flex:none}
  nav.site .logo img{width:30px;height:30px}
  .hamb{margin-left:auto;padding:7px 10px;font-size:13px;flex:none}
@@ -491,7 +498,15 @@ canvas.chart.mid{height:170px}
 <button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
 <button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
-</div><div class="mobile-links" id="mobileLinks"><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub</a><button class="judge-toggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button></div></nav>
+</div><div class="mobile-links" id="mobileLinks">
+<button class="menu-btn" onclick="closeMenu();openApp()">Open Dashboard</button>
+<a href="#deploy" onclick="closeMenu()">Live chain proof · NetUID 824</a>
+<a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" onclick="closeMenu()">Telegram bot · LIVE</a>
+<a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" onclick="closeMenu()">GitHub</a>
+<div class="menu-sep"></div>
+<div class="judge-row"><button class="judge-toggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button><small id="judgeDesc">Hide simulation &amp; sandbox — show only what works now</small></div>
+</div></nav>
+<div class="judge-banner" role="status">Judge View on — simulation &amp; sandbox hidden. Only live, working parts shown. Tap Dev View in the menu to see everything.</div>
 
 <header class="hero" id="top"><div class="wrap"><div class="hero-grid">
 <div>
@@ -573,7 +588,7 @@ canvas.chart.mid{height:170px}
 <span class="tag">How it works</span>
 <h2 class="title">It stops. You know. You fix it.</h2>
 <p class="sub">Three steps between a silent failure and a recovered miner.</p>
-<div class="honesty" style="margin-top:16px"><div><b>Demo video coming.</b> No fake recording here — judges can test the live flow now via Telegram <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> (STATUS / RESTART) and the dashboard above.</div></div>
+<div class="honesty demo-only" style="margin-top:16px"><div><b>Demo video coming.</b> No fake recording here — judges can test the live flow now via Telegram <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> (STATUS / RESTART) and the dashboard above.</div></div>
 </div>
 <div class="steps-row">
 <div class="step-card"><span class="num">STEP 01</span><h3>Watch</h3><p>A small agent on the miner server sends a heartbeat. TaoPocket tracks health score, uptime and validator trend in one dashboard.</p></div>
@@ -597,9 +612,9 @@ canvas.chart.mid{height:170px}
 <button onclick="sendCmd('RESTART')">Reply RESTART</button>
 <button onclick="sendCmd('STATUS')">Reply STATUS</button>
 </div>
-<p class="note" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
+<p class="note demo-only" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
 </div>
-<div class="phone" aria-label="WhatsApp chat preview">
+<div class="phone demo-only" aria-label="WhatsApp chat preview">
 <div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode offline agent-mode" style="margin-left:auto"><i></i>CHECKING</span></div>
 <div class="chat" id="chat"></div>
 <div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" aria-label="Chat command" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()" aria-label="Send command"><svg class="ic"><use href="#i-send"/></svg></button></div>
