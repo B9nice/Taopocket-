@@ -49,6 +49,10 @@ export default async function handler(req, res) {
   const now = new Date().toISOString();
   const a = await writeAgent((s) => {
     if (body.type === "heartbeat") {
+      if (s.heartbeatAt && s.enabled) {
+        const gapS = (Date.parse(now) - Date.parse(s.heartbeatAt)) / 1000;
+        if (gapS > 45) s.missedBeats = (s.missedBeats || 0) + Math.max(0, Math.round(gapS / 30) - 1);
+      }
       s.heartbeatAt = now;
       s.seq = Number(body.seq) || s.seq + 1;
       s.beats = (s.beats || 0) + 1;

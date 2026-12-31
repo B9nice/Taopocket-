@@ -17,6 +17,7 @@ function fresh() {
     heartbeatAt: null,
     seq: 0,
     beats: 0,
+    missedBeats: 0,
     minerHotkey: null,
     minerUid: null,
     validatorHotkey: null,
@@ -91,8 +92,19 @@ export async function writeAgent(mut) {
   for (const k of Object.keys(store)) {
     if (JSON.stringify(store[k]) !== JSON.stringify(before[k])) changed[k] = store[k];
   }
+  const mine = { ...store };
   await readAgent();
   Object.assign(store, changed);
+  // Blob reads can be stale under concurrent miner/validator posts:
+  // never let a stale read wipe beats, history or latest timestamps.
+  store.beats = Math.max(store.beats || 0, mine.beats || 0);
+  store.missedBeats = Math.max(store.missedBeats || 0, mine.missedBeats || 0);
+  if (mine.heartbeatAt && (!store.heartbeatAt || mine.heartbeatAt > store.heartbeatAt)) store.heartbeatAt = mine.heartbeatAt;
+  if (mine.firstSeenAt && (!store.firstSeenAt || mine.firstSeenAt < store.firstSeenAt)) store.firstSeenAt = mine.firstSeenAt;
+  if (mine.validator?.at && (!store.validator?.at || mine.validator.at > store.validator.at)) store.validator = mine.validator;
+  const hist = new Map();
+  for (const h of [...(store.history || []), ...(mine.history || [])]) if (h?.at) hist.set(h.at, h);
+  store.history = [...hist.values()].sort((a, b) => a.at < b.at ? -1 : 1).slice(-500);
   store.updatedAt = new Date().toISOString();
   try {
     if (kvConfig()) await kv(["SET", KV_KEY, JSON.stringify(store)]);
@@ -115,7 +127,9 @@ export function agentMetrics(a, now = Date.now()) {
   const fresh = hbAgeS != null && hbAgeS <= STALE_AFTER_S;
   const running = Boolean(a.enabled && fresh);
   let uptimePct = null;
-  if (a.firstSeenAt && a.beats > 0) {
+  if (a.beats > 0 && typeof a.missedBeats === "number") {
+    uptimePct = Math.round((a.beats / (a.beats + a.missedBeats)) * 1000) / 10;
+  } else if (a.firstSeenAt && a.beats > 0) {
     const elapsedS = Math.max(HEARTBEAT_INTERVAL_S, (now - Date.parse(a.firstSeenAt)) / 1000);
     const expected = Math.floor(elapsedS / HEARTBEAT_INTERVAL_S) + 1;
     uptimePct = Math.min(100, Math.round((a.beats / expected) * 1000) / 10);

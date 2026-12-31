@@ -831,6 +831,20 @@ img,canvas,video{max-width:100%}
  .kpi b{font-size:19px}
 }
 
+/* screen-record fixes: compact mobile header, labelled cards */
+@media(max-width:860px){
+ nav.site .wrap{gap:8px;padding:0 12px}
+ nav.site .judge-toggle{display:none}
+ nav.site .logo{font-size:16px;gap:7px;flex:none}
+ nav.site .logo img{width:30px;height:30px}
+ .hamb{margin-left:auto;padding:7px 10px;font-size:13px;flex:none}
+ nav.site .btn{flex:none;height:34px;padding:0 11px;font-size:13px}
+ .mobile-links .judge-toggle{align-self:flex-start;margin:6px 4px}
+ .mg-table td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+ .mg-table td:not([data-label])::before{content:none}
+ .flow-step{align-items:flex-start}.flow-step>span{min-width:0;line-height:1.45}
+}
+#toasts{max-width:min(92vw,420px)}
 /* ===== mining analytics (real data only) ===== */
 .an-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .range-group{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
@@ -909,7 +923,7 @@ canvas.chart.mid{height:170px}
 <button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
 <button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
-</div><div class="mobile-links" id="mobileLinks"><a href="#product">Product</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub</a></div></nav>
+</div><div class="mobile-links" id="mobileLinks"><a href="#product" onclick="closeMenu()">Product</a><a href="#features" onclick="closeMenu()">Features</a><a href="#how" onclick="closeMenu()">How it works</a><a href="#security" onclick="closeMenu()">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub</a><button class="judge-toggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button></div></nav>
 
 <header class="hero" id="top"><div class="wrap"><div class="hero-grid">
 <div>
@@ -1018,7 +1032,7 @@ canvas.chart.mid{height:170px}
 <p class="note" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
 </div>
 <div class="phone" aria-label="WhatsApp chat preview">
-<div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
+<div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode offline agent-mode" style="margin-left:auto"><i></i>CHECKING</span></div>
 <div class="chat" id="chat"></div>
 <div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" aria-label="Chat command" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()" aria-label="Send command"><svg class="ic"><use href="#i-send"/></svg></button></div>
 </div>
@@ -1143,7 +1157,7 @@ canvas.chart.mid{height:170px}
 </aside>
 
 <main class="dash">
-<div class="topbar"><div class="tblock"><h2 id="panelTitle">Overview</h2><div class="tsub" id="panelSub">Live testnet miner · chain proof</div></div><span class="mode live" title="Miner operations control the real testnet agent"><i></i>LIVE miner</span><span class="mode live" id="chainMode" title="NetUID 824 is read from Bittensor testnet"><i></i>LIVE · NetUID 824</span><div class="sp"></div>
+<div class="topbar"><div class="tblock"><h2 id="panelTitle">Overview</h2><div class="tsub" id="panelSub">Live testnet miner · chain proof</div></div><span class="mode offline" id="minerMode" title="Miner operations control the real testnet agent"><i></i>CHECKING miner</span><span class="mode live" id="chainMode" title="NetUID 824 is read from Bittensor testnet"><i></i>LIVE · NetUID 824</span><div class="sp"></div>
 <button class="btn danger sm op-btn" id="topStop" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
 <button class="btn primary sm op-btn" id="topRestart" onclick="confirmAction('RESTART')"><svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner</button></div>
 
@@ -1240,7 +1254,7 @@ canvas.chart.mid{height:170px}
 <button onclick="sendCmd('STATUS')">STATUS</button>
 <button onclick="sendCmd('HELP')">HELP</button></div>
 <h3 style="margin-top:26px">Command log</h3><div id="cmdLog" aria-live="polite" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
-<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
+<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode offline agent-mode" style="margin-left:auto"><i></i>CHECKING</span></div>
 <div class="chat" id="chat2"></div></div>
 </div></section>
 
@@ -1280,6 +1294,7 @@ const STEPS=['Check testnet connection','Verify owner wallet (no keys asked)','C
 
 /* ---------- toasts / modal ---------- */
 function toast(title,body,warn){
+ document.querySelectorAll('#toasts .toast').forEach(e=>e.remove());
  const t=document.createElement('div');t.className='toast'+(warn?' warn':'');
  t.innerHTML='<svg class="ic"><use href="#'+(warn?'i-alert':'i-check')+'"/></svg><div><b>'+esc(title)+'</b>'+esc(body||'')+'</div>';
  $('toasts').appendChild(t);
@@ -1334,6 +1349,7 @@ function minerAction(m){
 function render(){
  const r=state.running;
  document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(state.known&&r?'live':'offline');e.innerHTML='<i></i>'+(!state.known?'CHECKING':r?'LIVE · TESTNET':'OFFLINE');});
+ const mm=$('minerMode');if(mm){mm.className='mode '+(state.known&&r?'live':'offline');mm.innerHTML='<i></i>'+(!state.known?'CHECKING miner':r?'LIVE miner':'OFFLINE miner');}
  document.querySelectorAll('.agent-mode-text').forEach(e=>e.textContent=!state.known?'checking heartbeat…':r?'live heartbeat · NetUID 824':'agent offline — chain data live, heartbeat paused');
  if(!state.known){$('pvStatus').textContent='Checking…';$('pvSince').textContent='alpha-01 · Miner UID 1 · checking heartbeat';}
  $('pvStatus').textContent=r?'Running':'STOPPED';$('pvDot').className='dot pulse'+(r?'':' off');
@@ -1450,8 +1466,8 @@ function sendCmd(raw){
    else if(c==='STATUS')msg(state.running?'📊 Miner alpha-01 (UID 1) RUNNING on NetUID 824\nValidator UID 2 score '+state.score+'/100 · Uptime '+state.uptime+'% (measured)\nRewards risk: Low'
     :'📊 Miner alpha-01 (UID 1) STOPPED on NetUID 824\nLast known score '+state.score+'/100\nReply RESTART now.');
    else if(c==='HELP')msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nSTOP — stop miner agent\nHELP — this list');
-   if(c==='RESTART'){addActivity('i-refresh','Testnet miner restarted','Miner UID 1 · NetUID 824 · dashboard');
-    toast('Testnet miner restarted',alertResult(d)+' Miner UID 1 work loop resumed; test TAO only.');}
+   if(c==='RESTART'){addActivity('i-refresh','Restart requested','Miner UID 1 · NetUID 824 · dashboard');
+    toast('Restart requested',alertResult(d)+' Waiting for Miner UID 1 heartbeat to confirm it is back.');[3000,8000,15000,25000,40000].forEach(t=>setTimeout(pollSharedState,t));}
    render();});}
  else msg('Unknown command. Try RESTART, STATUS, STOP or HELP.');
  render();}
@@ -1739,7 +1755,7 @@ function renderMetagraph(d){
  const splitHtml='<div class="split-wrap"><div class="split-labels">'+segs.map(g=>'<span style="color:'+g[2]+'">'+g[0]+' '+g[1].toFixed(1)+'%</span>').join('')+'</div><div class="split-bar">'+segs.map(g=>'<i style="width:'+g[1]+'%;background:'+g[2]+'"></i>').join('')+'</div></div>';
  const sr=$('subnetRows');
  if(sr){const pool=mg.pool||{};
-  sr.innerHTML='<tr><td>1</td><td style="text-align:left"><b>TaoPocket</b><br><span style="color:var(--faint)">SN824 · testnet</span></td><td style="text-align:left">'+splitHtml+'</td><td><b>'+(pool.priceTaoPerAlpha!=null?'τ'+pool.priceTaoPerAlpha.toFixed(6):'—')+'</b></td><td>'+(pool.tao!=null?'τ'+pool.tao.toFixed(3):'—')+'</td><td>'+mg.neurons.length+' active</td><td>'+fmtN(mg.tempo)+' blocks<br><span style="color:var(--faint)">'+fmtN(mg.blocksSinceLastStep)+' elapsed</span></td><td><span class="mode live"><i></i>'+esc(d.subnetState||'Started')+'</span></td></tr>';}
+  sr.innerHTML='<tr><td data-label="Rank">1</td><td data-label="Subnet" style="text-align:left"><b>TaoPocket</b><br><span style="color:var(--faint)">SN824 · testnet</span></td><td data-label="Emission split" style="text-align:left">'+splitHtml+'</td><td data-label="Alpha price"><b>'+(pool.priceTaoPerAlpha!=null?'τ'+pool.priceTaoPerAlpha.toFixed(6):'—')+'</b></td><td data-label="Pool TAO">'+(pool.tao!=null?'τ'+pool.tao.toFixed(3):'—')+'</td><td data-label="Neurons">'+mg.neurons.length+' active</td><td data-label="Tempo">'+fmtN(mg.tempo)+' blocks<br><span style="color:var(--faint)">'+fmtN(mg.blocksSinceLastStep)+' elapsed</span></td><td data-label="Status"><span class="mode live"><i></i>'+esc(d.subnetState||'Started')+'</span></td></tr>';}
  barChart('cReward',mg.neurons.map(n=>({label:'UID '+n.uid+(n.uid===1?' miner':n.uid===2?' validator':' owner'),
   value:n.emissionTestTao||0,color:n.uid===1?'#FF8A3D':n.uid===2?'#7FB3E8':'#6E7582'})),'τ');
  const en=$('emissionNote');
@@ -1841,8 +1857,9 @@ document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',asy
  setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);}));
 $('proofRefresh').addEventListener('click',()=>{loadProof();toast('Refreshing proof','Reading Bittensor testnet chain…');});
 
-function toggleJudge(){const on=document.body.classList.toggle('judge');$('judgeToggle').setAttribute('aria-pressed',on);$('judgeToggle').textContent=on?'Dev View':'Judge View';toast(on?'Judge View on':'Dev View on',on?'Simulated features hidden — only what works now.':'Everything shown with technical labels.');}
+function toggleJudge(){const on=document.body.classList.toggle('judge');document.querySelectorAll('.judge-toggle').forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'Dev View':'Judge View';});toast(on?'Judge View on':'Dev View on',on?'Simulated features hidden — only what works now.':'Everything shown with technical labels.');}
 function toggleMenu(b){const m=$('mobileLinks');const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open);}
+function closeMenu(){$('mobileLinks').classList.remove('open');const b=document.querySelector('.hamb');if(b)b.setAttribute('aria-expanded','false');}
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
 /* ---------- init ---------- */
 addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');

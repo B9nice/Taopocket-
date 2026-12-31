@@ -40,6 +40,10 @@ export default async function handler(req, res) {
         if (r.ok) { const d = await r.json(); if (d.metrics?.heartbeatAt) metrics = d.metrics; }
       } catch {}
     }
+    // Shared state must never contradict the live agent heartbeat.
+    const synced = { ...state, status: metrics.running ? "RUNNING" : "STOPPED",
+      score: metrics.healthScore ?? state.score,
+      uptime: metrics.uptimePct != null ? metrics.uptimePct + "%" : state.uptime };
     return res.status(200).json({
       ok: true,
       route: "state",
@@ -47,7 +51,7 @@ export default async function handler(req, res) {
       agent: metrics,
       backend: stateBackend(),
       alertSubscribers: await alertSubscriberCount(),
-      state,
+      state: synced,
     });
   }
 
@@ -84,7 +88,10 @@ export default async function handler(req, res) {
   // Dashboard/WhatsApp STOP or RESTART pings /alerts Telegram subscribers.
   // Telegram-origin commands skip this (sender already got a reply).
   const alerts = await notifyTelegramSubscribers(command, source, state);
+  const { readAgent, agentMetrics } = await import("./_agent.js");
+  const metrics = agentMetrics(await readAgent());
   return res.status(200).json({
+    agent: metrics,
     ok: true,
     route: "state",
     demo: false,
