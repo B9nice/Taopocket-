@@ -17,8 +17,8 @@ export const VALIDATOR_FRESH_S = 240;
 // current agent epoch; before that it is honestly "collecting".
 export const UPTIME_MIN_INTERVALS = 10;
 
-export async function readAgent() {
-  const { doc } = await readCore();
+export async function readAgent({ maxAgeMs = 0 } = {}) {
+  const { doc } = await readCore({ maxAgeMs });
   return doc;
 }
 

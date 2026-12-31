@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TaoPocket testnet miner agent for NetUID 824.
 
-Real process: polls /api/agent every 10s, heartbeats every 30s (HMAC
+Real process: polls /api/agent every 15s, heartbeats every 30s (HMAC
 signed), answers validator challenges (arithmetic + hash proof), and
 pauses its work loop when STOP sets enabled=false via dashboard/Telegram.
 Env: AGENT_SECRET (required), TAOPOCKET_API, MINER_HOTKEY, MINER_UID.
@@ -87,7 +87,7 @@ def main():
                 print(f"answered {ch['id']} in {latency}ms", flush=True)
         except Exception as e:
             print("miner loop error:", e, flush=True)
-        time.sleep(10)
+        time.sleep(15)
 
 if __name__ == "__main__":
     main()

@@ -231,11 +231,18 @@ async function seedLegacy(doc, rawExisted) {
   return doc;
 }
 
-export async function readCore() {
+const readCache = globalThis.__taopocketCoreCache || (globalThis.__taopocketCoreCache = { at: 0, ns: null, doc: null, etag: null });
+
+export async function readCore({ maxAgeMs = 0 } = {}) {
+  const ns = stateNamespace();
+  if (maxAgeMs > 0 && readCache.doc && readCache.ns === ns && Date.now() - readCache.at <= maxAgeMs) {
+    return { doc: clone(readCache.doc), etag: readCache.etag, backend: storeBackend(), consistency: storeConsistency(), namespace: ns, cached: true };
+  }
   const { value, etag } = await readRaw();
   let doc = normalizeCore(value);
   doc = await seedLegacy(doc, Boolean(value));
-  return { doc, etag, backend: storeBackend(), consistency: storeConsistency(), namespace: stateNamespace() };
+  readCache.at = Date.now(); readCache.ns = ns; readCache.doc = clone(doc); readCache.etag = etag;
+  return { doc, etag, backend: storeBackend(), consistency: storeConsistency(), namespace: ns, cached: false };
 }
 
 /**
@@ -308,6 +315,7 @@ export async function mutateCore(mutator, { retries = 8, verify = false } = {}) 
       if (e instanceof StoreError) throw e;
       throw new StoreError("storage_write_failed", `State write failed: ${msg}`);
     }
+    readCache.at = Date.now(); readCache.ns = stateNamespace(); readCache.doc = clone(draft); readCache.etag = null;
     if (verify) {
       const check = await readCore();
       if (check.doc.revision < draft.revision) {

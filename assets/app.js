@@ -27,7 +27,7 @@ function confirmAction(cmd){
  if(!isStop&&state.enabled&&!state.fresh){toast('Enabled but offline','RESTART is already saved, but the agent process is offline. It has not recovered; the watchdog must revive the process.',true);return;}
  $('modalTitle').textContent=isStop?'Stop the testnet miner?':'Restart the testnet miner?';
  $('modalText').textContent=isStop
-  ?'This saves STOP for the real testnet Miner alpha-01 (UID 1) on NetUID 824. The agent acknowledges on its next poll (about 10s) and pauses its work loop; dashboard, Telegram and WhatsApp then report the same state. Test TAO only.'
+  ?'This saves STOP for the real testnet Miner alpha-01 (UID 1) on NetUID 824. The agent acknowledges on its next poll (about 15s) and pauses its work loop; dashboard, Telegram and WhatsApp then report the same state. Test TAO only.'
   :'This saves RESTART for the real testnet Miner alpha-01 (UID 1). It is only reported RUNNING after the agent acknowledges and its heartbeat is fresh — if the process is offline, TaoPocket will say so instead of claiming recovery. Test TAO only.';
  const btn=$('modalConfirm');btn.textContent=isStop?'Stop miner':'Restart miner';
  btn.className='btn '+(isStop?'danger':'primary');
@@ -614,8 +614,8 @@ window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');
 showLanding(LANDING_TABS.includes(location.hash.replace('#',''))?location.hash.replace('#',''):'welcome');
 addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');
 addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
-loadProof();setInterval(loadProof,12000);
-pollOnce();setInterval(pollOnce,12000);
-pollSharedState();setInterval(pollSharedState,5000);
+loadProof();setInterval(loadProof,20000);
+pollOnce();setInterval(pollOnce,20000);
+pollSharedState();setInterval(pollSharedState,10000);
 msg('👋 Welcome to TaoPocket.\nMiner alpha-01 (UID 1) reports live heartbeats and Validator UID 2 scores on NetUID 824.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
 renderNotes();render();

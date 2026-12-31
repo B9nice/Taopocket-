@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === "GET") {
       issueControlSession(req, res);
-      const { doc, metrics, state } = await readAuthoritative();
+      const { doc, metrics, state } = await readAuthoritative({ maxAgeMs: 2000 });
       return res.status(200).json({
         ok: true,
         route: "state",

@@ -50,8 +50,8 @@ export async function readState() {
   return stateFromDoc(doc);
 }
 
-export async function readAuthoritative() {
-  const core = await readCore();
+export async function readAuthoritative({ maxAgeMs = 0 } = {}) {
+  const core = await readCore({ maxAgeMs });
   const metrics = agentMetrics(core.doc);
   return { ...core, metrics, state: stateFromDoc(core.doc, metrics) };
 }
@@ -132,7 +132,8 @@ export async function applyCommand(command, source, opts = {}) {
     alreadyDesired,
     revision: doc.revision,
     verification: {
-      desiredPersisted: true,
+      desiredPersisted: changed,
+      alreadyDesired,
       revision: doc.revision,
       acknowledged: metrics.controlAcknowledged,
       heartbeatFresh: metrics.heartbeatFresh,
@@ -181,7 +182,7 @@ export function replyForState(command, state, metrics, opts = {}) {
   if (command === "STOP") {
     if (opts.alreadyDesired) return `⚠️ TaoPocket: Testnet miner is already disabled (${m.lifecycle}). ${heartbeatText(m)}. Send RESTART to enable it.`;
     return m.controlPending
-      ? `⚠️ TaoPocket: STOP saved. Waiting for the miner agent to acknowledge it (it polls about every 10s). ${heartbeatText(m)}.`
+      ? `⚠️ TaoPocket: STOP saved. Waiting for the miner agent to acknowledge it (it polls about every 15s). ${heartbeatText(m)}.`
       : `⚠️ TaoPocket: Testnet miner stopped and acknowledged. ${heartbeatText(m)}. Send RESTART to enable it.`;
   }
   if (command === "RESTART") {

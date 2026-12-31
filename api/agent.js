@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   const metrics = (a) => { const m = agentMetrics(a); if (lite) delete m.history; return m; };
   try {
     if (req.method === "GET") {
-      const a = await readAgent();
+      const a = await readAgent({ maxAgeMs: 2000 });
       return res.status(200).json({
         ok: true, route: "agent", network: "Bittensor testnet", netuid: 824,
         enabled: Boolean(a.enabled !== false),
