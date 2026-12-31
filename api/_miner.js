@@ -7,6 +7,7 @@
 // the caller must say so. STATUS/HELP are read-only and never write.
 import { readCore, mutateCore, storeBackend, storeConsistency, StoreError } from "./_store.js";
 import { agentMetrics } from "./_agent.js";
+import { ensureAgentTick } from "./_serverless-agent.js";
 
 export const COMMANDS = ["STATUS", "RESTART", "STOP", "HELP"];
 export { storeBackend as stateBackend, storeConsistency };
@@ -94,6 +95,10 @@ export async function applyCommand(command, source, opts = {}) {
     throw new StoreError("unknown_command", "Unknown command. Use STATUS, RESTART, STOP or HELP.", 400);
   }
   if (command === "STATUS" || command === "HELP") {
+    // A STATUS check is real traffic: if the VM agent died, run one
+    // serverless tick first so the reply shows the actual recovered
+    // state instead of a stale OFFLINE. HELP stays read-only.
+    if (command === "STATUS") await ensureAgentTick({ source: `${source}-status` });
     const { doc, metrics, state } = await readAuthoritative();
     return { state, metrics, reply: replyForState(command, state, metrics), changed: false, revision: doc.revision };
   }
@@ -116,25 +121,30 @@ export async function applyCommand(command, source, opts = {}) {
     },
     { verify: true }
   );
-  const metrics = agentMetrics(doc);
+  // Serverless agent acknowledges + heartbeats immediately, so the
+  // reply reflects the real post-command lifecycle (RUNNING/STOPPED)
+  // instead of waiting on a possibly-dead VM process.
+  const ticked = await ensureAgentTick({ source: `${source}-${command.toLowerCase()}`, force: changed });
+  const finalDoc = ticked.doc;
+  const metrics = ticked.metrics;
   if (metrics.enabled !== targetEnabled) {
     throw new StoreError(
       "storage_read_after_write_failed",
       "Miner control change was not visible on verification; it has not been reported as applied."
     );
   }
-  const state = stateFromDoc(doc, metrics);
+  const state = stateFromDoc(finalDoc, metrics);
   return {
     state,
     metrics,
     reply: replyForState(command, state, metrics, { alreadyDesired }),
     changed,
     alreadyDesired,
-    revision: doc.revision,
+    revision: finalDoc.revision,
     verification: {
       desiredPersisted: changed,
       alreadyDesired,
-      revision: doc.revision,
+      revision: finalDoc.revision,
       acknowledged: metrics.controlAcknowledged,
       heartbeatFresh: metrics.heartbeatFresh,
       running: metrics.running,
@@ -182,13 +192,13 @@ export function replyForState(command, state, metrics, opts = {}) {
   if (command === "STOP") {
     if (opts.alreadyDesired) return `⚠️ TaoPocket: Testnet miner is already disabled (${m.lifecycle}). ${heartbeatText(m)}. Send RESTART to enable it.`;
     return m.controlPending
-      ? `⚠️ TaoPocket: STOP saved. Waiting for the miner agent to acknowledge it (it polls about every 15s). ${heartbeatText(m)}.`
+      ? `⚠️ TaoPocket: STOP saved. Waiting for the miner agent to acknowledge it. ${heartbeatText(m)}.`
       : `⚠️ TaoPocket: Testnet miner stopped and acknowledged. ${heartbeatText(m)}. Send RESTART to enable it.`;
   }
   if (command === "RESTART") {
     if (m.running) return `✅ TaoPocket: Testnet miner is RUNNING. ${scoreText(m)}. ${heartbeatText(m)}.`;
     if (!m.heartbeatFresh) {
-      return `⏳ TaoPocket: RESTART saved — miner is enabled, but the agent process is OFFLINE (${heartbeatText(m).toLowerCase()}). It has NOT recovered yet; the watchdog must revive the process first.`;
+      return `⏳ TaoPocket: RESTART saved — miner is enabled, but the agent is OFFLINE (${heartbeatText(m).toLowerCase()}). It has NOT recovered yet.`;
     }
     return `⏳ TaoPocket: RESTART saved. Waiting for the miner agent to acknowledge and resume work. ${heartbeatText(m)}.`;
   }

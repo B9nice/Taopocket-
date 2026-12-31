@@ -91,6 +91,7 @@ export default async function handler(req, res) {
           }
         }
         if (bootId) s.bootId = bootId;
+        s.agentHost = "vm-process";
         s.heartbeatAt = now;
         s.seq = Number.isFinite(seq) ? seq : (s.seq || 0) + 1;
         s.beats = (s.beats || 0) + 1;

@@ -1,7 +1,7 @@
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[<>&"]/g,'');
-const state={running:false,enabled:true,fresh:false,lifecycle:'UNKNOWN',risk:'Unknown',known:false,checkFailed:false,score:null,lastScore:null,uptime:null,uptimeStatus:'unavailable',lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
+const state={running:false,enabled:true,fresh:false,lifecycle:'UNKNOWN',risk:'Unknown',known:false,hasCache:false,cacheAt:null,checkFailed:false,score:null,lastScore:null,uptime:null,uptimeStatus:'unavailable',lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
  miners:[{n:'alpha-01 · UID 1',s:'NetUID 824 · Validator UID 2',score:'—',up:'—',hb:'live agent',main:true}],
  subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'}],
  deployments:[{n:'TaoPocket · NetUID 824',when:'Registered block 8,775,234 · extrinsic 8775234-0006',st:'LIVE · testnet',real:true}],
@@ -21,10 +21,9 @@ function toast(title,body,warn){
 let modalCb=null;
 function confirmAction(cmd){
  const isStop=cmd==='STOP';
- if(!state.known){toast('Checking miner','Wait for the first live heartbeat check, then try again.',true);return;}
- if(isStop&&!state.enabled){toast('Already disabled','Miner alpha-01 (UID 1) is already disabled ('+state.lifecycle+'). Reply RESTART to enable it.',true);return;}
- if(!isStop&&state.running){toast('Already running','Miner alpha-01 (UID 1) is running with a fresh heartbeat.',false);return;}
- if(!isStop&&state.enabled&&!state.fresh){toast('Enabled but offline','RESTART is already saved, but the agent process is offline. It has not recovered; the watchdog must revive the process.',true);return;}
+ if(isStop&&state.known&&!state.enabled){toast('Already disabled','Miner alpha-01 (UID 1) is already disabled ('+state.lifecycle+'). Reply RESTART to enable it.',true);return;}
+ if(!isStop&&state.known&&state.running){toast('Already running','Miner alpha-01 (UID 1) is running with a fresh heartbeat.',false);return;}
+ if(!isStop&&state.known&&state.enabled&&!state.fresh){/* serverless tick on RESTART revives + acknowledges */}
  $('modalTitle').textContent=isStop?'Stop the testnet miner?':'Restart the testnet miner?';
  $('modalText').textContent=isStop
   ?'This saves STOP for the real testnet Miner alpha-01 (UID 1) on NetUID 824. The agent acknowledges on its next poll (about 15s) and pauses its work loop; dashboard, Telegram and WhatsApp then report the same state. Test TAO only.'
@@ -64,7 +63,6 @@ function toggleSetting(el,name){el.classList.toggle('on');
 /* ---------- render ---------- */
 function minerAction(m){
  if(!m.main)return '<span class="mode offline"><i></i>OFFLINE</span>';
- if(!state.known)return '<span class="mode offline"><i></i>CHECKING</span>';
  return state.enabled
   ?'<button class="btn danger sm op-btn" onclick="confirmAction(\'STOP\')">Stop miner</button>'
   :'<button class="btn primary sm op-btn" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
@@ -73,39 +71,39 @@ function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeSt
 function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function render(){
- const r=state.running, lc=state.known?state.lifecycle:(state.checkFailed?'UNKNOWN':'CHECKING');
- document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(r?'live':'offline');e.innerHTML='<i></i>'+(!state.known?'CHECKING':r?'LIVE · TESTNET':lc);});
- const mm=$('minerMode');if(mm){mm.className='mode '+(r?'live':'offline');mm.innerHTML='<i></i>'+(!state.known?'CHECKING miner':r?'LIVE miner':lc+' miner');}
- document.querySelectorAll('.agent-mode-text').forEach(e=>e.textContent=!state.known?'checking heartbeat…':r?'live heartbeat · NetUID 824':lc.toLowerCase()+' · desired '+(state.enabled?'running':'stopped')+' · NetUID 824');
+ const r=state.running, disp=state.known||state.hasCache, lc=disp?state.lifecycle:(state.checkFailed?'API ERROR':'CHECKING');
+ document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(r?'live':'offline');e.innerHTML='<i></i>'+(!disp?'CHECKING':r?'LIVE · TESTNET':lc);});
+ const mm=$('minerMode');if(mm){mm.className='mode '+(r?'live':'offline');mm.innerHTML='<i></i>'+(!disp?'CHECKING miner':r?'LIVE miner':lc+' miner');}
+ document.querySelectorAll('.agent-mode-text').forEach(e=>e.textContent=!disp?'checking heartbeat…':r?'live heartbeat · NetUID 824':state.hasCache&&!state.known?'last known · refreshing… · NetUID 824':lc.toLowerCase()+' · desired '+(state.enabled?'running':'stopped')+' · NetUID 824');
  const seen=state.lastSeenAt?new Date(state.lastSeenAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):null;
- $('pvStatus').textContent=!state.known?'Checking…':r?'Running':lc;
+ $('pvStatus').textContent=!disp?'Checking…':r?'Running':lc;
  $('pvDot').className='dot pulse'+(r?'':' off');
- $('pvSince').textContent=!state.known?'alpha-01 · Miner UID 1 · checking heartbeat':'alpha-01 · Miner UID 1 · '+(state.fresh?'fresh heartbeat':'last heartbeat '+(seen||'not recorded'));
- $('pvRiskD').textContent=!state.known?'checking':r?'fresh heartbeat + validator score':lc.toLowerCase()+' · not a live reading';
+ $('pvSince').textContent=!disp?'alpha-01 · Miner UID 1 · checking heartbeat':'alpha-01 · Miner UID 1 · '+(state.fresh?'fresh heartbeat':'last heartbeat '+(seen||'not recorded'));
+ $('pvRiskD').textContent=!disp?'checking':r?'fresh heartbeat + validator score':lc.toLowerCase()+' · not a live reading';
  $('pvScore').textContent=scoreLabel();$('pvUp').textContent=uptimeLabel();
- $('pvRisk').textContent=state.known?state.risk:'Unknown';
- $('kStatus').textContent=!state.known?'Checking…':r?'Running':lc;$('kDot').className='dot pulse'+(r?'':' off');
- $('kSince').innerHTML=!state.known?'Checking heartbeat…':r?'Live agent heartbeat · acknowledged':'<span class="last-known">'+lc+' · desired '+(state.enabled?'RUNNING':'STOPPED')+' · last heartbeat '+(seen||'not recorded')+'</span>';
+ $('pvRisk').textContent=disp?state.risk:'Unknown';
+ $('kStatus').textContent=!disp?'Checking…':r?'Running':lc;$('kDot').className='dot pulse'+(r?'':' off');
+ $('kSince').innerHTML=!disp?'Checking heartbeat…':r?'Live agent heartbeat · acknowledged':'<span class="last-known">'+lc+' · desired '+(state.enabled?'RUNNING':'STOPPED')+' · last heartbeat '+(seen||'not recorded')+'</span>';
  $('kScore').textContent=state.score!=null?state.score:state.lastScore!=null?state.lastScore:'—';
  $('kScoreD').textContent=state.score!=null?(state.score>=80?'▲ healthy range':'Validator score is live'):state.lastScore!=null?'Last known score · not live':'Score unavailable yet';
  $('kScoreD').className=state.score!=null&&state.score>=80?'up':'down';
  $('kScoreSrc').textContent=state.score!=null?'Validator UID 2 score from real challenge answers + heartbeat freshness':'Shown only as last known when heartbeat or validator score is stale';
  $('kUp').textContent=uptimeLabel();$('kUpD').textContent=state.uptime!=null?'Measured this agent epoch':state.uptimeStatus==='collecting'?'Collecting heartbeat intervals this epoch':'Uptime unavailable — no measured epoch yet';
- $('kRisk').textContent=state.known?state.risk:'Unknown';$('kRiskD').textContent=r?'Heartbeat fresh':lc==='OFFLINE'?'Agent process offline':lc==='STOPPED'?'Disabled by operator':'Waiting for acknowledgement';
+ $('kRisk').textContent=disp?state.risk:'Unknown';$('kRiskD').textContent=r?'Heartbeat fresh':lc==='OFFLINE'?'Agent offline — serverless tick revives on poll/STATUS':lc==='STOPPED'?'Disabled by operator':'Waiting for acknowledgement';
  const kv=$('kVal');if(kv){const vs=state.agent&&state.agent.validatorScore;kv.textContent=vs!=null?vs+'/100':'—';$('kValD').textContent=state.agent&&state.agent.validatorFresh?'Validator UID 2 · fresh':'Validator UID 2 · last known / stale';}
- const kh=$('kHb');if(kh){kh.textContent=seen||'—';$('kHbD').textContent=!state.known?'Checking…':state.fresh?'Fresh heartbeat':'Stale / offline — last recorded';}
- $('rRisk').textContent=state.known?state.risk:'Unknown';$('rRiskD').textContent=r?'Miner UID 1 running':lc==='OFFLINE'?'Agent offline — watchdog must revive it':'Restart miner to clear risk';
+ const kh=$('kHb');if(kh){kh.textContent=seen||'—';$('kHbD').textContent=!disp?'Checking…':state.fresh?'Fresh heartbeat':'Stale / offline — last recorded';}
+ $('rRisk').textContent=disp?state.risk:'Unknown';$('rRiskD').textContent=r?'Miner UID 1 running':lc==='OFFLINE'?'Agent offline — tick revives on poll/STATUS':'Restart miner to clear risk';
  $('rEarn').textContent=r?'Testnet only':'At risk';
- $('liveText').textContent=!state.known?'Checking Miner alpha-01 (UID 1) heartbeat on NetUID 824…':r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the fresh Validator UID 2 score, uptime is measured this agent epoch, and chain proof is live.'
+ $('liveText').textContent=!disp?'Checking Miner alpha-01 (UID 1) heartbeat on NetUID 824…':r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the fresh Validator UID 2 score, uptime is measured this agent epoch, and chain proof is live.'
   :'Miner alpha-01 (UID 1) is '+lc+'. Desired state is '+(state.enabled?'RUNNING':'STOPPED')+'. Any score shown is last known, not a live reading.';
  $('insight').textContent=r?'Heartbeat is fresh and the agent acknowledged the current control state. The biggest risk is silent downtime — exactly what chat alerts prevent.'
-  :lc==='OFFLINE'?'Agent process is offline. RESTART alone cannot revive a dead process; the watchdog/host must restart it, then TaoPocket will verify the heartbeat.'
+  :lc==='OFFLINE'?'Agent is offline (no recent tick). Opening this dashboard, sending STATUS, or the 5-minute scheduler runs a serverless tick that revives and verifies the heartbeat.'
   :'Miner is not running. Check the lifecycle above before acting; TaoPocket will not claim recovery until acknowledgement + fresh heartbeat.';
  const _q=($('minerSearch')?$('minerSearch').value:'').toLowerCase(),_f=$('minerFilter')?$('minerFilter').value:'',_sort=$('minerSort')?$('minerSort').value:'name';
  let _miners=state.miners.filter(m=>(!_q||(m.n+' '+m.s).toLowerCase().includes(_q))&&(!_f||(_f==='running'?state.running:!state.running)));
  if(_sort==='health')_miners=[..._miners].sort((a,b)=>(state.score||0)-(state.score||0));
  $('minerRows').innerHTML=_miners.length?_miners.map(m=>{const off=m.main&&!r;
-  const hb=m.main?(!state.known?'checking':state.fresh?'fresh · '+(seen||'just now'):'last '+(seen||'not recorded')):m.hb;
+  const hb=m.main?(!disp?'checking':state.fresh?'fresh · '+(seen||'just now'):'last '+(seen||'not recorded')):m.hb;
   const st=m.main?('<span class="mode '+(r?'live':'offline')+'"><i></i>'+lc+'</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
   return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b></td><td>1</td><td>824</td>'+
    '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+(m.main?uptimeLabel():m.up)+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join(''):'<tr><td colspan="8">No miners match your search/filter.</td></tr>';
@@ -115,7 +113,7 @@ function render(){
   '<div class="mc-sub">'+m.s+'</div>'+
   '<div class="mc-grid"><div><small>Health'+(state.score==null&&state.lastScore!=null?' · last known':'')+'</small><b>'+(m.main?scoreLabel():m.score+'/100')+'</b></div>'+
   '<div><small>Uptime</small><b>'+(m.main?uptimeLabel():m.up)+'</b></div>'+
-  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(!state.known?'checking':state.fresh?'fresh':('last '+(seen||'not recorded'))):m.hb)+'</b></div>'+
+  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(!disp?'checking':state.fresh?'fresh':('last '+(seen||'not recorded'))):m.hb)+'</b></div>'+
   '<div><small>Risk</small><b style="font-size:13px">'+(m.main?state.risk:'—')+'</b></div></div>'+
   (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join(''):'<div class="empty"><b>No miners match</b>Clear search/filter.</div>';
  $('deployList').innerHTML=state.deployments.map(d=>
@@ -130,7 +128,7 @@ function applySharedState(d,announce,isCache){const tc=$('tgSubCount');if(tc&&ty
  if(!d||!d.state||!d.agent)return;
  const wasKnown=state.known, wasLifecycle=state.lifecycle;
  const a=d.agent;
- state.known=!isCache; if(!isCache)state.checkFailed=false;
+ state.known=!isCache; if(isCache){state.hasCache=true;state.cacheAt=d.at||null;}else state.checkFailed=false;
  state.running=!isCache&&!!a.running;state.enabled=a.enabled!==false;state.fresh=!!a.heartbeatFresh;
  state.lifecycle=a.lifecycle||d.state.lifecycle||'UNKNOWN';
  state.risk=a.rewardsRisk||'Unknown';
@@ -176,8 +174,8 @@ async function pollSharedState(){
   const r=await fetch('/api/state',{cache:'no-store',credentials:'same-origin'});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.ok)applySharedState(d,true);
-  else if(!state.known){state.checkFailed=true;render();const k=$('kSince');if(k)k.innerHTML='State API unavailable — values shown are last known. <button class="btn secondary sm" onclick="pollSharedState()">Retry</button>';}
- }catch(e){if(!state.known){state.checkFailed=true;render();}}}
+  else{state.checkFailed=true;render();const k=$('kSince');if(k)k.innerHTML='API ERROR — state unavailable, values shown are last known'+(state.lastSeenAt?' (heartbeat '+new Date(state.lastSeenAt).toLocaleTimeString()+')':'')+'. <button class="btn secondary sm" onclick="pollSharedState()">Retry</button>';}
+ }catch(e){state.checkFailed=true;render();const k=$('kSince');if(k)k.innerHTML='API ERROR — could not reach miner state, values shown are last known. <button class="btn secondary sm" onclick="pollSharedState()">Retry</button>';}}
 function setBusy(busy,label){
  state.busy=busy;
  document.querySelectorAll('.op-btn').forEach(b=>{b.disabled=busy;});

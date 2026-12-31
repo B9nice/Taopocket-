@@ -19,6 +19,7 @@ import {
   stateBackend, storeConsistency,
 } from "./_miner.js";
 import { authorizeDashboardControl, issueControlSession, controlAuthConfigured } from "./_auth.js";
+import { ensureAgentTick } from "./_serverless-agent.js";
 
 async function readJsonBody(req) {
   if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
@@ -42,6 +43,9 @@ export default async function handler(req, res) {
   try {
     if (req.method === "GET") {
       issueControlSession(req, res);
+      // Dashboard poll is real traffic: revive a dead VM agent with one
+      // serverless tick (throttled; no-op while heartbeat is fresh).
+      await ensureAgentTick({ source: "dashboard-poll" });
       const { doc, metrics, state } = await readAuthoritative({ maxAgeMs: 2000 });
       return res.status(200).json({
         ok: true,

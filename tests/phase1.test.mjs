@@ -89,7 +89,7 @@ test("STOP/RESTART are idempotent, acknowledged lifecycle, read-after-write", as
   });
   const stop = await applyCommand("STOP", "test", { actorKey: "actor-a", rateLimit: true });
   assert.equal(stop.state.enabled, false);
-  assert.equal(stop.state.lifecycle, "STOPPING");
+  assert.equal(stop.state.lifecycle, "STOPPED", "serverless tick acknowledges STOP immediately");
   assert.equal(stop.verification.desiredPersisted, true);
   const again = await applyCommand("STOP", "test", { actorKey: "actor-a", rateLimit: true });
   assert.equal(again.alreadyDesired, true);
@@ -101,8 +101,8 @@ test("STOP/RESTART are idempotent, acknowledged lifecycle, read-after-write", as
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.metrics.lifecycle, "STOPPED");
   const restart = await applyCommand("RESTART", "test", { actorKey: "actor-a", rateLimit: true });
-  assert.equal(restart.state.lifecycle, "STARTING");
-  assert.equal(restart.state.running, false);
+  assert.equal(restart.state.lifecycle, "RUNNING", "serverless tick acknowledges RESTART + heartbeats");
+  assert.equal(restart.state.running, true);
 });
 
 test("dashboard control requires session+origin+header; STATUS is public read-only", async () => {
@@ -184,4 +184,26 @@ test("telegram /start auto-subscribes alerts (deep link included)", async () => 
   assert.equal(telegramAlertActionOf("/alertsoff"), "unsubscribe");
   assert.equal(telegramAlertActionOf("STATUS"), null);
   assert.equal(isTelegramStart("/start alerts"), true);
+});
+
+test("serverless tick revives stale agent, throttles, STATUS agrees", async () => {
+  const { ensureAgentTick } = await import("../api/_serverless-agent.js");
+  await mutateCore((d) => {
+    d.enabled = true; d.commandSeq = 7; d.controlAck = { commandSeq: 7, enabled: true, at: iso(600_000) };
+    d.heartbeatAt = iso(600_000); d.epochStartedAt = iso(3_600_000); d.epochBeats = 100; d.epochMissedBeats = 0;
+    d.validator = { score: 100, at: iso(600_000) }; d.challenge = null; d.controlRate = { global: [], actors: {} };
+  });
+  const first = await ensureAgentTick({ source: "test" });
+  assert.equal(first.ticked, true);
+  assert.equal(first.metrics.lifecycle, "RUNNING");
+  assert.equal(first.metrics.agentHost, "vercel-serverless");
+  assert.equal(first.metrics.healthScore, 100);
+  assert.ok(first.metrics.uptimePct < 100, "10-minute gap counted as missed beats");
+  const rev = first.doc.revision;
+  const second = await ensureAgentTick({ source: "test" });
+  assert.equal(second.ticked, false, "fresh heartbeat must not be raced");
+  assert.equal(second.doc.revision, rev);
+  const status = await applyCommand("STATUS", "telegram");
+  assert.equal(status.state.lifecycle, "RUNNING");
+  assert.match(status.reply, /RUNNING/);
 });
