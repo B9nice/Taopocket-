@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 
-<link rel="stylesheet" href="assets/app.css?v=splash1"></head><body><a class="skip" href="#top">Skip to content</a>
+<link rel="stylesheet" href="assets/app.css?v=redesign1"></head><body><a class="skip" href="#top">Skip to content</a>
 
 
 <style id="v2-design">
@@ -526,16 +526,25 @@ canvas.chart.mid{height:170px}
 <div class="mobile-links" id="mobileLinks" role="dialog" aria-modal="true" aria-label="TaoPocket menu">
 <div class="drawer-head"><a class="logo" href="#welcome" onclick="showSplash();return false" aria-label="TaoPocket welcome"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a><button class="drawer-close" aria-label="Close menu" onclick="closeMenu()"><svg class="ic"><use href="#i-x"/></svg></button></div>
 <button class="drawer-cta" onclick="closeMenu();openApp()"><span>Open Dashboard</span><svg class="ic sm"><use href="#i-arrow"/></svg></button>
-<div class="menu-group"><p>Overview</p>
-<button class="menu-btn" data-ltab="welcome" onclick="showSplash()"><span class="mi"><svg class="ic"><use href="#i-home"/></svg></span><span class="mt">Welcome</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="product" onclick="showLanding('product')"><span class="mi"><svg class="ic"><use href="#i-box"/></svg></span><span class="mt">Product</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
-</div>
+<div class="menu-group"><p>Product</p>
+<button class="menu-btn" onclick="showSplash()"><span class="mi"><svg class="ic"><use href="#i-home"/></svg></span><span class="mt">Overview<small>Welcome</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
 <div class="menu-group"><p>Platform</p>
-<button class="menu-btn" data-ltab="whatsapp" onclick="showLanding('whatsapp')"><span class="mi"><svg class="ic"><use href="#i-message"/></svg></span><span class="mt">WhatsApp Control</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="deploy" onclick="showLanding('deploy')"><span class="mi"><svg class="ic"><use href="#i-activity"/></svg></span><span class="mt">Live Chain Proof<small>NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="security" onclick="showLanding('security')"><span class="mi"><svg class="ic"><use href="#i-shield"/></svg></span><span class="mt">Security</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
-</div>
-<div class="menu-group"><p>Community &amp; Resources</p>
-<a class="menu-btn" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram Bot<small>Alerts + miner control</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
+<button class="menu-btn" onclick="closeMenu();openApp()"><span class="mi"><svg class="ic"><use href="#i-grid"/></svg></span><span class="mt">Dashboard</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" onclick="openAppPanel('miners')"><span class="mi"><svg class="ic"><use href="#i-cpu"/></svg></span><span class="mt">Miner monitoring<small>UID 1 · NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" onclick="openAppPanel('subnets')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">Subnets</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" onclick="openAppPanel('deployments')"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deployments</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" onclick="openAppPanel('analytics')"><span class="mi"><svg class="ic"><use href="#i-chart"/></svg></span><span class="mt">Analytics</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
+<div class="menu-group"><p>Integrations</p>
+<button class="menu-btn" data-ltab="whatsapp" onclick="showLanding('whatsapp')"><span class="mi"><svg class="ic"><use href="#i-message"/></svg></span><span class="mt">WhatsApp<small>Public OFFLINE · sandbox</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<a class="menu-btn" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram<small>LIVE alerts + control</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a></div>
+<div class="menu-group"><p>Trust</p>
+<button class="menu-btn" data-ltab="deploy" onclick="showLanding('deploy')"><span class="mi"><svg class="ic"><use href="#i-activity"/></svg></span><span class="mt">Live chain proof<small>NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" data-ltab="security" onclick="showLanding('security')"><span class="mi"><svg class="ic"><use href="#i-shield"/></svg></span><span class="mt">Security</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
+<div class="menu-group"><p>Community</p>
 <a class="menu-btn" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-code"/></svg></span><span class="mt">GitHub<small>Open-source repository</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
-</div>
+<a class="menu-btn" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram bot</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a></div>
 <div class="judge-card"><div><b>Judge View</b><small id="judgeDesc">Hide simulation &amp; sandbox — show only what works now</small></div><button class="judge-switch judge-toggle" aria-pressed="false" aria-label="Toggle Judge View" onclick="toggleJudge()"><span class="js-label">Judge View</span><span class="js-track"><span class="js-thumb"></span></span></button></div>
 </div></nav>
 <div class="judge-banner" role="status">Judge View on — simulation &amp; sandbox hidden. Only live, working parts shown. Tap Dev View in the menu to see everything.</div>
@@ -779,7 +788,7 @@ canvas.chart.mid{height:170px}
 <button class="snav" data-p="analytics" onclick="showPanel('analytics')"><svg class="ic"><use href="#i-chart"/></svg>Analytics</button>
 <div class="nav-label">Control</div>
 <button class="snav" data-p="whatsappP" onclick="showPanel('whatsappP')"><svg class="ic"><use href="#i-message"/></svg>WhatsApp</button>
-<button class="snav" data-p="notes" onclick="showPanel('notes')"><svg class="ic"><use href="#i-bell"/></svg>Notifications<span class="bdg" id="noteBdg">2</span></button>
+<button class="snav" data-p="notes" onclick="showPanel('notes')"><svg class="ic"><use href="#i-bell"/></svg>Notifications<span class="bdg" id="noteBdg">1</span></button>
 <button class="snav" data-p="settings" onclick="showPanel('settings')"><svg class="ic"><use href="#i-settings"/></svg>Settings</button>
 <div class="foot"><span class="mode offline agent-mode"><i></i>CHECKING</span> <span class="mode live"><i></i>LIVE 824</span><br><span style="display:block;margin-top:7px">No keys · No real TAO</span><a href="#" onclick="closeApp();return false">← Back to website</a></div>
 </aside>
@@ -795,6 +804,8 @@ canvas.chart.mid{height:170px}
 <div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Checking…</span></b><span id="kSince">Checking heartbeat…</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 5s</span></div>
 <div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">—</b><span class="up" id="kScoreD">Checking validator score…</span><span class="src" id="kScoreSrc">Validator UID 2 score from real challenge answers + heartbeat freshness</span></div>
 <div class="kpi"><div class="k-head"><small>Uptime · measured</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp">—</b><span id="kUpD">Measured from agent heartbeats</span><span class="src">Source: Miner UID 1 heartbeat history since first seen</span></div>
+<div class="kpi"><div class="k-head"><small>Validator score</small><svg class="ic k-ic"><use href="#i-check"/></svg></div><b id="kVal">—</b><span id="kValD">Validator UID 2</span><span class="src">Real challenge scoring · stale shown as last known</span></div>
+<div class="kpi"><div class="k-head"><small>Last heartbeat</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kHb" style="font-size:20px">—</b><span id="kHbD">Checking…</span><span class="src">Miner UID 1 agent heartbeat · stale after 90s</span></div>
 <div class="kpi"><div class="k-head"><small>Miner risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Unknown</b><span id="kRiskD">Checking heartbeat</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
 </div>
 <div class="grid2">
@@ -808,7 +819,8 @@ canvas.chart.mid{height:170px}
 <section class="panel" id="p-miners"><div class="box">
 <h3>Miner fleet <span class="mode live"><i></i>LIVE · testnet</span></h3>
 <p class="box-sub">alpha-01 is Miner UID 1, the real testnet miner agent on NetUID 824, scored by Validator UID 2: Stop and Restart here, on Telegram, or via WhatsApp sandbox control its work loop. When stopped or stale, figures are last known values, not live readings.</p>
-<table class="miner-table"><thead><tr><th>Miner</th><th>Subnet</th><th>Status</th><th>Health</th><th>Heartbeat / last known</th><th>Action</th></tr></thead>
+<div class="fleet-tools"><input id="minerSearch" type="search" placeholder="Search miner, UID, subnet…" aria-label="Search miners" oninput="render()"><select id="minerFilter" aria-label="Filter by status" onchange="render()"><option value="">All statuses</option><option value="running">Running</option><option value="offline">Not running</option></select><select id="minerSort" aria-label="Sort miners" onchange="render()"><option value="name">Sort: name</option><option value="health">Sort: health</option></select></div>
+<table class="miner-table"><thead><tr><th>Miner</th><th>UID</th><th>Subnet</th><th>Status</th><th>Health</th><th>Uptime</th><th>Heartbeat / last known</th><th>Action</th></tr></thead>
 <tbody id="minerRows"></tbody></table>
 <div class="miner-cards" id="minerCards"></div>
 </div></section>
@@ -884,12 +896,12 @@ canvas.chart.mid{height:170px}
 <h3 style="margin-top:26px">Command log</h3><div id="cmdLog" aria-live="polite" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
 </div></section>
 
-<section class="panel" id="p-notes"><div class="box"><h3>Notifications</h3><p class="box-sub">Only events that matter: miner stopped, score dropping, deployment finished.</p><div id="noteList"></div></div></section>
+<section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><p class="box-sub">Miner stopped/restarted, heartbeat missing, score dropping, deployment events. Read state is saved on this device. Telegram alerts: tap Start in @Taopocketbot.</p><div id="noteList"></div></div></section>
 
-<section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Session preferences for this dashboard.</p>
-<div class="setrow"><div><b>Chat alerts</b><p>Stopped-miner and score-drop alerts</p></div><div class="sp"></div><button class="tgl on" onclick="toggleSetting(this,'Chat alerts')" aria-label="Toggle chat alerts" aria-pressed="true"></button></div>
-<div class="setrow"><div><b>Auto-restart</b><p>Restart once automatically, then alert you</p></div><div class="sp"></div><button class="tgl" onclick="toggleSetting(this,'Auto-restart')" aria-label="Toggle auto restart" aria-pressed="false"></button></div>
-<div class="setrow"><div><b>Daily summary</b><p>One chat summary every morning</p></div><div class="sp"></div><button class="tgl on" onclick="toggleSetting(this,'Daily summary')" aria-label="Toggle daily summary" aria-pressed="true"></button></div>
+<section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Preferences saved on this device. Telegram alerts are controlled in @Taopocketbot (Start = on, /alertsoff = off). Auto-restart is the watchdog reviving the agent process.</p>
+<div class="setrow"><div><b>Chat alerts</b><p>Stopped-miner and score-drop alerts</p></div><div class="sp"></div><button class="tgl on" data-pref="chatAlerts" onclick="toggleSetting(this,'Chat alerts')" aria-label="Toggle chat alerts" aria-pressed="true"></button></div>
+<div class="setrow"><div><b>Auto-restart</b><p>Restart once automatically, then alert you</p></div><div class="sp"></div><button class="tgl" data-pref="autoRestart" onclick="toggleSetting(this,'Auto-restart')" aria-label="Toggle auto restart" aria-pressed="false"></button></div>
+<div class="setrow"><div><b>Daily summary</b><p>One chat summary every morning</p></div><div class="sp"></div><button class="tgl on" data-pref="dailySummary" onclick="toggleSetting(this,'Daily summary')" aria-label="Toggle daily summary" aria-pressed="true"></button></div>
 <div class="setrow"><div><b>Mainnet</b><p>Locked — requires explicit cost confirmation in production</p></div><div class="sp"></div><span class="pill bad">LOCKED</span></div>
 <div class="setrow"><div><b>Wallet keys</b><p>TaoPocket never asks for seed phrases or private keys</p></div><div class="sp"></div><span class="pill ok">NEVER ASKED</span></div>
 <div class="setrow"><div><b>Testnet subnet</b><p>NetUID 824 · registered block 8,775,234 · identity on chain</p></div><div class="sp"></div><span class="pill ok">STARTED</span></div>
@@ -905,4 +917,4 @@ canvas.chart.mid{height:170px}
 <div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode live"><i></i>LIVE · testnet operation</span><span>Real miner agent, test TAO only</span></div><p id="modalText"></p>
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
-<script src="assets/app.js?v=splash1"></script></body></html>
+<script src="assets/app.js?v=redesign1"></script></body></html>

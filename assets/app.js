@@ -47,7 +47,7 @@ function addActivity(icon,title,detail){
  state.activity.unshift({icon,title,detail,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
  $('activityList').innerHTML=state.activity.slice(0,5).map(a=>
   '<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+a.icon+'"/></svg></div><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div><time>'+a.t+'</time></div>').join('');}
-function notify(t,d){if(state.notes[0]&&state.notes[0].t===t)return;state.notes.unshift({t,d,read:false});renderNotes();}
+function notify(t,d){try{const p=JSON.parse(localStorage.getItem('taopocket-prefs-v1')||'{}');if(p.chatAlerts===false)return;}catch(e){}if(state.notes[0]&&state.notes[0].t===t)return;state.notes.unshift({t,d,read:false,at:new Date().toISOString()});renderNotes();if(typeof persistNotes==='function')persistNotes();}
 function renderNotes(){const un=state.notes.filter(n=>!n.read).length;
  [$('noteBdg')].forEach(b=>{if(b){b.textContent=un;b.style.display=un?'':'none';}});
  document.querySelectorAll('.more-sheet .bdg').forEach(b=>{b.textContent=un;b.style.display=un?'':'none';});
@@ -59,7 +59,7 @@ function renderNotes(){const un=state.notes.filter(n=>!n.read).length;
 function readNote(i){state.notes[i].read=true;renderNotes();}
 function toggleSetting(el,name){el.classList.toggle('on');
  const on=el.classList.contains('on');el.setAttribute('aria-pressed',on);
- toast(name+(on?' on':' off'),'Preference saved for this session.');}
+ toast(name+(on?' on':' off'),'Saved on this device.');}
 
 /* ---------- render ---------- */
 function minerAction(m){
@@ -90,6 +90,8 @@ function render(){
  $('kScoreSrc').textContent=state.score!=null?'Validator UID 2 score from real challenge answers + heartbeat freshness':'Shown only as last known when heartbeat or validator score is stale';
  $('kUp').textContent=uptimeLabel();$('kUpD').textContent=state.uptime!=null?'Measured this agent epoch':state.uptimeStatus==='collecting'?'Collecting heartbeat intervals this epoch':'Uptime unavailable — no measured epoch yet';
  $('kRisk').textContent=state.known?state.risk:'Unknown';$('kRiskD').textContent=r?'Heartbeat fresh':lc==='OFFLINE'?'Agent process offline':lc==='STOPPED'?'Disabled by operator':'Waiting for acknowledgement';
+ const kv=$('kVal');if(kv){const vs=state.agent&&state.agent.validatorScore;kv.textContent=vs!=null?vs+'/100':'—';$('kValD').textContent=state.agent&&state.agent.validatorFresh?'Validator UID 2 · fresh':'Validator UID 2 · last known / stale';}
+ const kh=$('kHb');if(kh){kh.textContent=seen||'—';$('kHbD').textContent=!state.known?'Checking…':state.fresh?'Fresh heartbeat':'Stale / offline — last recorded';}
  $('rRisk').textContent=state.known?state.risk:'Unknown';$('rRiskD').textContent=r?'Miner UID 1 running':lc==='OFFLINE'?'Agent offline — watchdog must revive it':'Restart miner to clear risk';
  $('rEarn').textContent=r?'Testnet only':'At risk';
  $('liveText').textContent=!state.known?'Checking Miner alpha-01 (UID 1) heartbeat on NetUID 824…':r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the fresh Validator UID 2 score, uptime is measured this agent epoch, and chain proof is live.'
@@ -97,12 +99,15 @@ function render(){
  $('insight').textContent=r?'Heartbeat is fresh and the agent acknowledged the current control state. The biggest risk is silent downtime — exactly what chat alerts prevent.'
   :lc==='OFFLINE'?'Agent process is offline. RESTART alone cannot revive a dead process; the watchdog/host must restart it, then TaoPocket will verify the heartbeat.'
   :'Miner is not running. Check the lifecycle above before acting; TaoPocket will not claim recovery until acknowledgement + fresh heartbeat.';
- $('minerRows').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
+ const _q=($('minerSearch')?$('minerSearch').value:'').toLowerCase(),_f=$('minerFilter')?$('minerFilter').value:'',_sort=$('minerSort')?$('minerSort').value:'name';
+ let _miners=state.miners.filter(m=>(!_q||(m.n+' '+m.s).toLowerCase().includes(_q))&&(!_f||(_f==='running'?state.running:!state.running)));
+ if(_sort==='health')_miners=[..._miners].sort((a,b)=>(state.score||0)-(state.score||0));
+ $('minerRows').innerHTML=_miners.length?_miners.map(m=>{const off=m.main&&!r;
   const hb=m.main?(!state.known?'checking':state.fresh?'fresh · '+(seen||'just now'):'last '+(seen||'not recorded')):m.hb;
   const st=m.main?('<span class="mode '+(r?'live':'offline')+'"><i></i>'+lc+'</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
-  return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b>'+(m.main?(r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>'+lc+'</span>'):'')+'</td><td>'+m.s+'</td>'+
-  '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join('');
- $('minerCards').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
+  return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b></td><td>1</td><td>824</td>'+
+   '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+(m.main?uptimeLabel():m.up)+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join(''):'<tr><td colspan="8">No miners match your search/filter.</td></tr>';
+ $('minerCards').innerHTML=_miners.length?_miners.map(m=>{const off=m.main&&!r;
   return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main&&r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>'+(m.main?lc:'OFFLINE')+'</span>')+
   '<span class="pill '+(off?'bad':m.main?'ok':'sky')+'">'+(m.main?lc:'NOT CONNECTED')+'</span></div>'+
   '<div class="mc-sub">'+m.s+'</div>'+
@@ -110,7 +115,7 @@ function render(){
   '<div><small>Uptime</small><b>'+(m.main?uptimeLabel():m.up)+'</b></div>'+
   '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(!state.known?'checking':state.fresh?'fresh':('last '+(seen||'not recorded'))):m.hb)+'</b></div>'+
   '<div><small>Risk</small><b style="font-size:13px">'+(m.main?state.risk:'—')+'</b></div></div>'+
-  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join('');
+  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join(''):'<div class="empty"><b>No miners match</b>Clear search/filter.</div>';
  $('deployList').innerHTML=state.deployments.map(d=>
   '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
   '<span class="mode '+(d.real?'live':'demo')+'" style="margin-left:auto"><i></i>'+esc(d.st)+'</span></div>').join('');
@@ -227,9 +232,9 @@ function deploy(){
  if(deploying)return;
  const raw=$('subnetName').value.trim();
  const hint=$('nameHint');
- if(raw&&!/^[A-Za-z0-9 ]+$/.test(raw)){hint.textContent='Use letters, numbers and spaces only.';hint.className='hint err';$('subnetName').focus();return;}
+ if(raw.length<2||raw.length>32||!/^[A-Za-z0-9 ]+$/.test(raw)){hint.textContent='Enter 2–32 letters, numbers and spaces.';hint.className='hint err';$('subnetName').focus();return;}
  hint.textContent='Letters, numbers and spaces, 2–32 characters. Live check validates the name; rehearsal registers nothing.';hint.className='hint';
- const name=esc(raw||'MySubnet');
+ const name=esc(raw);
  deploying=true;
  const btn=$('deployBtn');btn.disabled=true;
  btn.innerHTML='<span class="spin"></span>Simulating checks…';
@@ -294,7 +299,7 @@ function histPoints(){
  if(chartState.rangeS>0&&pts.length){
   const cut=Date.now()-chartState.rangeS*1000;
   const f=pts.filter(p=>p.t>=cut);
-  if(f.length>=2)pts=f;}
+  pts=f;}
  return pts;}
 /* series: [{key,label,color,unit,axis:'l'|'r',fmt}] points:[{t,...}] */
 function lineChart(id,points,series,opts){
@@ -547,7 +552,8 @@ const proofData={owner:'5CRvXCyHsoDaeay4p7QG9cjTLfUBSJUqcrJJbNyhPqki5hVB',
 let lastBlock=null;
 const fmtN=n=>n==null?'—':Number(n).toLocaleString('en-US');
 const shortA=a=>a?a.slice(0,6)+'…'+a.slice(-5):'—';
-async function loadProof(){
+let proofBusy=false;async function loadProof(){if(proofBusy)return;proofBusy=true;try{return await loadProofInner();}finally{proofBusy=false;}}
+async function loadProofInner(){
  const badge=$('proofBadge'),bt=$('proofBadgeText'),err=$('proofError');
  try{
   const r=await fetchTimeout('/api/testnet-proof',10000);
@@ -589,7 +595,7 @@ async function loadProof(){
 document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',async()=>{
  const v=proofData[b.dataset.copy];if(!v)return;
  try{await navigator.clipboard.writeText(v);b.textContent='Copied ✓';toast('Copied','Value copied to clipboard.');}
- catch(e){b.textContent=v.slice(0,10)+'…';}
+ catch(e){const ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Copied ✓';}catch(_){b.textContent='Copy failed';}ta.remove();}
  setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);}));
 $('proofRefresh').addEventListener('click',()=>{loadProof();toast('Refreshing proof','Reading Bittensor testnet chain…');});
 
@@ -624,3 +630,16 @@ pollOnce();setInterval(pollOnce,20000);
 pollSharedState();setInterval(pollSharedState,10000);
 msg('👋 Welcome to TaoPocket.\nMiner alpha-01 (UID 1) reports live heartbeats and Validator UID 2 scores on NetUID 824.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
 renderNotes();render();
+
+/* redesign: persisted prefs + notes, app panel deep link */
+function openAppPanel(p){closeMenu();openApp();showPanel(p);}
+const PREF_KEY='taopocket-prefs-v1',NOTE_KEY='taopocket-notes-read-v1';
+function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');
+ document.querySelectorAll('[data-pref]').forEach(el=>{const on=p[el.dataset.pref];if(typeof on==='boolean'){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);}});}catch(e){}}
+const _toggleSetting=toggleSetting;
+toggleSetting=function(el,name){_toggleSetting(el,name);try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');p[el.dataset.pref]=el.classList.contains('on');localStorage.setItem(PREF_KEY,JSON.stringify(p));}catch(e){}};
+function persistNotes(){try{localStorage.setItem(NOTE_KEY,JSON.stringify(state.notes.slice(0,20)));}catch(e){}}
+const _readNote=readNote;readNote=function(i){_readNote(i);persistNotes();};
+function readAllNotes(){state.notes.forEach(n=>n.read=true);renderNotes();persistNotes();toast('Notifications','All marked read.');}
+try{const saved=JSON.parse(localStorage.getItem(NOTE_KEY)||'[]');if(Array.isArray(saved)&&saved.length&&typeof saved[0]==='object')state.notes=saved;}catch(e){}
+loadPrefs();renderNotes();
