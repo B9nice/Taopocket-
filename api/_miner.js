@@ -177,7 +177,7 @@ export function replyForState(command, state, metrics, opts = {}) {
     controlPending: Boolean(state?.controlPending),
   };
   if (command === "HELP") {
-    return "TaoPocket commands: STATUS = check miner, RESTART = enable miner, STOP = stop testnet miner UID 1, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
+    return "TaoPocket commands: STATUS = check miner, RESTART = enable miner, STOP = stop testnet miner UID 1, alerts turn ON automatically when you tap Start in Telegram (ping when miner stops/restarts from dashboard), /alertsoff = stop alerts, HELP = this message.";
   }
   if (command === "STOP") {
     if (opts.alreadyDesired) return `⚠️ TaoPocket: Testnet miner is already disabled (${m.lifecycle}). ${heartbeatText(m)}. Send RESTART to enable it.`;
@@ -220,13 +220,14 @@ export async function alertSubscriberCount() {
 }
 
 export async function notifyTelegramSubscribers(command, source, state, metrics) {
-  const result = { attempted: 0, sent: 0, failed: 0, skipped: null };
+  const result = { attempted: 0, sent: 0, failed: 0, skipped: null, subscribers: 0 };
   if (command !== "STOP" && command !== "RESTART") { result.skipped = "not_alert_command"; return result; }
   if (String(source || "").toLowerCase().includes("telegram")) { result.skipped = "telegram_origin"; return result; }
   const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
   if (!token) { result.skipped = "bot_token_not_configured"; return result; }
   const { doc } = await readCore();
   const subscribers = doc.alertSubscribers || [];
+  result.subscribers = subscribers.length;
   if (!subscribers.length) { result.skipped = "no_subscribers"; return result; }
   const from = source === "dashboard" ? "the dashboard" : String(source || "another surface");
   const m = metrics || agentMetrics(doc);
@@ -252,6 +253,7 @@ export async function notifyTelegramSubscribers(command, source, state, metrics)
       }
     } catch { result.failed += 1; }
   }
+  console.log("telegram alerts notify", command, source, JSON.stringify(result));
   return result;
 }
 

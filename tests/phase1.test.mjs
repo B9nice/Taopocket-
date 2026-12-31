@@ -170,3 +170,13 @@ test("agent heartbeat epoch resets on new bootId; bad signature rejected", async
   assert.equal(res.body.metrics.uptimePct, null);
   assert.equal(res.body.metrics.uptimeStatus, "collecting");
 });
+
+test("telegram /start auto-subscribes alerts (deep link included)", async () => {
+  const { telegramAlertActionOf, isTelegramStart } = await import("../api/telegram.js");
+  assert.equal(telegramAlertActionOf("/start"), "subscribe");
+  assert.equal(telegramAlertActionOf("/start alerts"), "subscribe");
+  assert.equal(telegramAlertActionOf("/alerts"), "subscribe");
+  assert.equal(telegramAlertActionOf("/alertsoff"), "unsubscribe");
+  assert.equal(telegramAlertActionOf("STATUS"), null);
+  assert.equal(isTelegramStart("/start alerts"), true);
+});

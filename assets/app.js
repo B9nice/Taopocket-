@@ -118,7 +118,7 @@ function render(){
 }
 
 /* ---------- shared live testnet-miner state (/api/state) ---------- */
-function applySharedState(d,announce){
+function applySharedState(d,announce){const tc=$('tgSubCount');if(tc&&typeof d.alertSubscribers==='number')tc.textContent=d.alertSubscribers?('Alerts currently ON for '+d.alertSubscribers+' Telegram chat'+(d.alertSubscribers===1?'':'s')+'.'):('No Telegram chats have alerts on yet — tap Start in the bot.');
  if(!d||!d.state||!d.agent)return;
  const wasKnown=state.known, wasLifecycle=state.lifecycle;
  const a=d.agent;
@@ -174,7 +174,7 @@ function alertResult(d){
  if(!d||d._error)return '';
  if(!d.alerts)return '';
  if(d.alerts.sent)return 'Telegram alert sent to '+d.alerts.sent+' subscriber'+(d.alerts.sent===1?'':'s')+'. ';
- if(d.alerts.skipped==='no_subscribers')return 'No Telegram /alerts subscribers yet. ';
+ if(d.alerts.skipped==='no_subscribers')return 'No Telegram alerts ON yet — open @Taopocketbot and tap Start. ';
  return '';}
 function stopMiner(){
  if(state.known&&!state.enabled){toast('Already disabled','Miner alpha-01 (UID 1) is already disabled ('+state.lifecycle+').',true);return;}
@@ -272,9 +272,9 @@ $('moreSheet').innerHTML=Object.keys(TITLES).filter(p=>!MNAV_MAIN.includes(p)).m
  (p==='notes'?'<span class="bdg">2</span>':'')+'</button>').join('')
  +'<button onclick="closeApp()"><svg class="ic"><use href="#i-arrow"/></svg>Back to website</button>';
 function toggleMore(){$('moreSheet').classList.toggle('open');}
-function openApp(panel){$('site').style.display='none';$('app').style.display='block';
+function openApp(panel){document.body.classList.remove('splash');$('site').style.display='none';$('app').style.display='block';
  if(panel)showPanel(panel);render();}
-function closeApp(){$('app').style.display='none';$('site').style.display='block';
+function closeApp(){$('app').style.display='none';$('site').style.display='block';if(!LANDING_TABS.includes(location.hash.replace('#','')))showSplash();
  $('moreSheet').classList.remove('open');drawAll();}
 
 /* ---------- mining analytics charts (real data, no dependencies) ---------- */
@@ -599,20 +599,24 @@ function closeMenu(){const m=$('mobileLinks');if(m)m.classList.remove('open');co
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
 
-const LANDING_TABS=['welcome','product','features','how','whatsapp','deploy','security'];
+const LANDING_TABS=['product','features','how','whatsapp','deploy','security'];
+function showSplash(){document.body.classList.add('splash');closeMenu();try{history.replaceState(null,'','#welcome');}catch(e){}window.scrollTo(0,0);}
+function enterSite(tab){document.body.classList.remove('splash');showLanding(tab||'product');}
 function showLanding(tab){
- if(!LANDING_TABS.includes(tab))tab='welcome';
+ if(tab==='welcome'){showSplash();return;}
+ if(!LANDING_TABS.includes(tab))tab='product';
+ document.body.classList.remove('splash');
  document.querySelectorAll('[data-landing]').forEach(el=>{el.hidden=el.dataset.landing!==tab;});
- document.querySelectorAll('.landing-welcome').forEach(el=>{el.hidden=tab!=='welcome';});
+ document.querySelectorAll('.landing-welcome').forEach(el=>{el.hidden=true;});
  document.querySelectorAll('[data-ltab]').forEach(b=>{const on=b.dataset.ltab===tab;b.classList.toggle('on',on);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',on);});
  closeMenu();
  try{history.replaceState(null,'','#'+tab);}catch(e){}
  window.scrollTo({top:0,behavior:'instant'});
  if(tab==='deploy')loadProof();
 }
-window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(LANDING_TABS.includes(t))showLanding(t);});
+window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(t==='welcome')showSplash();else if(LANDING_TABS.includes(t))showLanding(t);});
 /* ---------- init ---------- */
-showLanding(LANDING_TABS.includes(location.hash.replace('#',''))?location.hash.replace('#',''):'welcome');
+if(LANDING_TABS.includes(location.hash.replace('#','')))showLanding(location.hash.replace('#',''));else showSplash();
 addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');
 addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
 loadProof();setInterval(loadProof,20000);

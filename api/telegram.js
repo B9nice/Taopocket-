@@ -39,7 +39,17 @@ export function telegramAlertActionOf(text) {
   const raw = String(text || "").trim();
   if (/^\/?alertsoff(@[A-Za-z0-9_]+)?\b/i.test(raw)) return "unsubscribe";
   if (/^\/?alerts(@[A-Za-z0-9_]+)?\b/i.test(raw)) return "subscribe";
+  // /start (incl. deep link t.me/Taopocketbot?start=alerts) turns
+  // alerts ON automatically: opening the bot is the opt-in, and the
+  // welcome reply says so with /alertsoff to stop. This fixes the
+  // "stopped/restarted but no Telegram ping" gap where subscribers=0
+  // because nobody sent a separate /alerts command.
+  if (/^\/start(@[A-Za-z0-9_]+)?(\s+\S+)?\s*$/i.test(raw)) return "subscribe";
   return null;
+}
+
+export function isTelegramStart(text) {
+  return /^\/start(@[A-Za-z0-9_]+)?(\s+\S+)?\s*$/i.test(String(text || "").trim());
 }
 
 export function telegramCommandOf(text) {
@@ -55,9 +65,9 @@ export function telegramReplyFor(text, state) {
   if (!command) return null;
   if (command === "HELP") {
     return [
-      "👋 TaoPocket judge fallback. WhatsApp is the main product.",
-      "STATUS · RESTART · STOP · HELP",
-      "Send /alerts to get a Telegram ping when the miner stops or restarts from the dashboard. /alertsoff stops alerts.",
+      "👋 Welcome to TaoPocket. WhatsApp is the main product; this Telegram bot is live now.",
+      "🔔 Alerts are ON for this chat: I will ping you here when the miner is stopped or restarted from the dashboard. Send /alertsoff to stop pings.",
+      "Control from here, no website needed: STATUS · RESTART · STOP · HELP",
       "Live testnet miner UID 1 on NetUID 824 — no keys, real TAO, or mainnet.",
     ].join(String.fromCharCode(10));
   }
@@ -180,10 +190,16 @@ export default async function handler(req, res) {
   let sharedState = null;
   if (alertAction && chatId) {
     const sub = await sharedAlertSubscription(chatId, alertAction === "subscribe").catch(() => ({ ok: false }));
-    reply = alertAction === "subscribe"
-      ? "🔔 TaoPocket alerts ON. I will ping you here when the testnet miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
-      : "🔕 TaoPocket alerts OFF. You will not get dashboard stop/restart pings. Send /alerts to turn them back on.";
-    if (!sub.ok) reply = "TaoPocket: could not save your alert setting. Please try /alerts again.";
+    if (isTelegramStart(text)) {
+      reply = sub.ok ? telegramReplyFor(text, null)
+        : "👋 Welcome to TaoPocket. Alerts could not be saved just now — send /alerts to turn them on. Commands: STATUS · RESTART · STOP · HELP";
+    } else {
+      reply = alertAction === "subscribe"
+        ? "🔔 TaoPocket alerts ON. I will ping you here when the testnet miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
+        : "🔕 TaoPocket alerts OFF. You will not get dashboard stop/restart pings. Send /alerts to turn them back on.";
+      if (!sub.ok) reply = "TaoPocket: could not save your alert setting. Please try /alerts again.";
+    }
+    if (sub.ok) console.log("telegram alert subscription", alertAction, "subscribers", sub.subscribers);
   } else if (command) {
     try {
       const shared = await sharedCommand(command, "telegram");

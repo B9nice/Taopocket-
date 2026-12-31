@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 
-<link rel="stylesheet" href="assets/app.css?v=drawer2"></head><body><a class="skip" href="#top">Skip to content</a>
+<link rel="stylesheet" href="assets/app.css?v=splash1"></head><body><a class="skip" href="#top">Skip to content</a>
 
 
 <style id="v2-design">
@@ -492,26 +492,48 @@ canvas.chart.mid{height:170px}
 </defs></svg>
 
 <div id="site">
+<section id="welcomeSplash" aria-label="Welcome to TaoPocket"><div class="splash-inner">
+<a class="logo splash-logo" href="#welcome" onclick="showSplash();return false"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
+<span class="tag"><svg class="ic sm"><use href="#i-zap"/></svg>Bittensor Developer Tools</span>
+<h1>Your miner, <em>in your pocket.</em></h1>
+<p class="splash-lead">Your miner stops at 2am. You find out at 9am. TaoPocket tells you in 30 seconds — and fixes it with one reply.</p>
+<div class="tg-card">
+<div class="tg-ic"><svg class="ic lg"><use href="#i-send"/></svg></div>
+<div class="tg-text"><b>Start with Telegram alerts <span class="mode live"><i></i>LIVE</span></b>
+<p>This is where notifications come from. Open the bot once, tap <b>Start</b>, and alerts turn on automatically — then control your miner from chat with STATUS, STOP or RESTART, without coming back to this website.</p></div>
+<a class="btn primary tg-cta" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-bell"/></svg>Turn on Telegram alerts</a>
+</div>
+<div class="splash-cta">
+<button class="btn primary splash-get" onclick="enterSite('product')">Get Started <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+<button class="btn secondary" onclick="openApp()">Open Dashboard</button>
+</div>
+<div class="status-strip splash-chips">
+<span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Testnet NetUID 824</b></span>
+<span class="status-chip"><span class="mode offline agent-mode"><i></i>CHECKING</span><b>Miner UID 1</b> <span class="agent-mode-text">checking heartbeat…</span></span>
+<span class="status-chip"><span class="mode offline"><i></i>OFFLINE</span><b>WhatsApp public</b> Meta review pending</span>
+</div>
+<p class="note">No wallet keys · No seed phrase · No real TAO · Testnet-first</p>
+</div></section>
 <nav class="site"><div class="wrap">
-<a class="logo" href="#welcome" onclick="showLanding('welcome');return false" aria-label="TaoPocket home"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
+<a class="logo" href="#welcome" onclick="showSplash();return false" aria-label="TaoPocket welcome"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <div class="links" role="tablist" aria-label="TaoPocket sections">
-<button class="ltab on" data-ltab="welcome" role="tab" aria-selected="true" onclick="showLanding('welcome')">Welcome</button><button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button><button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button><button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button><button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button><button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
+<button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button><button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button><button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button><button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button><button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
 </div>
 <button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
 <button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
 </div><div class="menu-backdrop" id="menuBackdrop" onclick="closeMenu()" aria-hidden="true"></div>
 <div class="mobile-links" id="mobileLinks" role="dialog" aria-modal="true" aria-label="TaoPocket menu">
-<div class="drawer-head"><a class="logo" href="#welcome" onclick="showLanding('welcome');return false" aria-label="TaoPocket home"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a><button class="drawer-close" aria-label="Close menu" onclick="closeMenu()"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="drawer-head"><a class="logo" href="#welcome" onclick="showSplash();return false" aria-label="TaoPocket welcome"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a><button class="drawer-close" aria-label="Close menu" onclick="closeMenu()"><svg class="ic"><use href="#i-x"/></svg></button></div>
 <button class="drawer-cta" onclick="closeMenu();openApp()"><span>Open Dashboard</span><svg class="ic sm"><use href="#i-arrow"/></svg></button>
 <div class="menu-group"><p>Overview</p>
-<button class="menu-btn" data-ltab="welcome" onclick="showLanding('welcome')"><span class="mi"><svg class="ic"><use href="#i-home"/></svg></span><span class="mt">Welcome</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="product" onclick="showLanding('product')"><span class="mi"><svg class="ic"><use href="#i-box"/></svg></span><span class="mt">Product</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" data-ltab="welcome" onclick="showSplash()"><span class="mi"><svg class="ic"><use href="#i-home"/></svg></span><span class="mt">Welcome</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="product" onclick="showLanding('product')"><span class="mi"><svg class="ic"><use href="#i-box"/></svg></span><span class="mt">Product</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 </div>
 <div class="menu-group"><p>Platform</p>
 <button class="menu-btn" data-ltab="whatsapp" onclick="showLanding('whatsapp')"><span class="mi"><svg class="ic"><use href="#i-message"/></svg></span><span class="mt">WhatsApp Control</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="deploy" onclick="showLanding('deploy')"><span class="mi"><svg class="ic"><use href="#i-activity"/></svg></span><span class="mt">Live Chain Proof<small>NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button><button class="menu-btn" data-ltab="security" onclick="showLanding('security')"><span class="mi"><svg class="ic"><use href="#i-shield"/></svg></span><span class="mt">Security</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 </div>
 <div class="menu-group"><p>Community &amp; Resources</p>
-<a class="menu-btn" href="https://t.me/Taopocketbot" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram Bot<small>LIVE judge fallback</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
+<a class="menu-btn" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram Bot<small>Alerts + miner control</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
 <a class="menu-btn" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-code"/></svg></span><span class="mt">GitHub<small>Open-source repository</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
 </div>
 <div class="judge-card"><div><b>Judge View</b><small id="judgeDesc">Hide simulation &amp; sandbox — show only what works now</small></div><button class="judge-switch judge-toggle" aria-pressed="false" aria-label="Toggle Judge View" onclick="toggleJudge()"><span class="js-label">Judge View</span><span class="js-track"><span class="js-thumb"></span></span></button></div>
@@ -519,7 +541,6 @@ canvas.chart.mid{height:170px}
 <div class="judge-banner" role="status">Judge View on — simulation &amp; sandbox hidden. Only live, working parts shown. Tap Dev View in the menu to see everything.</div>
 
 <div class="landing-tabs" role="tablist" aria-label="Explore TaoPocket"><div class="wrap lt-scroll">
-<button class="ltab on" data-ltab="welcome" role="tab" aria-selected="true" onclick="showLanding('welcome')">Welcome</button>
 <button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button>
 <button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button>
 <button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button>
@@ -540,7 +561,7 @@ canvas.chart.mid{height:170px}
 <p class="note">No wallet keys · No seed phrase · No real TAO · Testnet-first</p>
 <div class="status-strip" aria-label="Integration status">
 <span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Testnet NetUID 824</b> real chain proof</span>
-<span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Telegram</b> judge fallback</span>
+<span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Telegram alerts</b> tap Start, alerts on</span>
 <span class="status-chip"><span class="mode offline agent-mode"><i></i>CHECKING</span><b>Miner UID 1 · Validator UID 2</b> <span class="agent-mode-text">checking heartbeat…</span></span>
 <span class="status-chip"><span class="mode offline"><i></i>OFFLINE</span><b>WhatsApp public</b> Meta review pending</span>
 </div>
@@ -583,6 +604,12 @@ canvas.chart.mid{height:170px}
 <h2 class="title">Miners run on servers. Owners live on their phones.</h2>
 <p class="sub">A miner can stop at 2am and quietly lose a day of emissions before anyone notices. TaoPocket closes that gap: watch health from anywhere, get told the moment something breaks, and fix it from the chat app already in your hand.</p>
 </div>
+<div class="tg-card tg-card-main">
+<div class="tg-ic"><svg class="ic lg"><use href="#i-send"/></svg></div>
+<div class="tg-text"><b>Telegram is your notification + control room <span class="mode live"><i></i>LIVE</span></b>
+<p>Open <b>@Taopocketbot</b> once and tap <b>Start</b> — alerts turn on automatically. When the miner is stopped or restarted from this dashboard, the bot pings you on Telegram. Reply STATUS, STOP or RESTART in chat to control it without opening this website. Send /alertsoff anytime to stop pings.</p></div>
+<a class="btn primary tg-cta" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-bell"/></svg>Turn on alerts</a>
+</div>
 <div class="honesty"><svg class="ic lg"><use href="#i-eye"/></svg><div><b>Honest by default.</b> TaoPocket's subnet <b>NetUID 824</b> is real and verifiable live on Bittensor testnet below. Miner <b>UID 1</b> heartbeats and answers challenges from Validator <b>UID 2</b>; dashboard health and uptime are measured from that live agent activity. WhatsApp's public number is still in Meta review — Telegram is the live public fallback for judges today, and the guided deployer flow remains a labelled simulation.</div></div>
 </div></section>
 
@@ -595,7 +622,7 @@ canvas.chart.mid{height:170px}
 <div class="cards">
 <div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-heart"/></svg></div><h3>Miner monitoring</h3><p>Heartbeat, health score, uptime and score trend at a glance, with plain-English explanations of what changed and why it matters.</p><div class="card-foot"><span class="mode live"><i></i>LIVE · MINER UID 1</span></div></div>
 <div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-message"/></svg></div><h3>WhatsApp automation</h3><p>STATUS, RESTART, STOP and HELP from WhatsApp. Webhook verified with Meta; public number registration is in Meta review, with a Twilio sandbox route active meanwhile.</p><div class="card-foot"><span class="mode offline"><i></i>OFFLINE · IN REVIEW</span></div></div>
-<div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-send"/></svg></div><h3>Telegram fallback</h3><p>A public bot judges can test right now — no phone-number registration needed. Same live testnet miner state as the dashboard. Send <b>/alerts</b> to the bot and it pings you on Telegram whenever the miner is stopped or restarted from the dashboard (<b>/alertsoff</b> stops alerts).</p><div class="card-foot"><a class="pill ok" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">t.me/Taopocketbot · LIVE</a></div></div>
+<div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-send"/></svg></div><h3>Telegram fallback</h3><p>A public bot judges can test right now — no phone-number registration needed. Same live testnet miner state as the dashboard. Send <b>/alerts</b> to the bot and it pings you on Telegram whenever the miner is stopped or restarted from the dashboard (<b>/alertsoff</b> stops alerts).</p><div class="card-foot"><a class="pill ok" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">t.me/Taopocketbot · LIVE</a></div></div>
 <div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-layers"/></svg></div><h3>Subnet management</h3><p>TaoPocket's own subnet is registered and started on testnet as NetUID 824, with on-chain identity. Track templates and deployments beside it.</p><div class="card-foot"><span class="mode live"><i></i>LIVE · NETUID 824</span></div></div>
 <div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-rocket"/></svg></div><h3>Deployment assistance</h3><p>A guided one-click flow with seven safety checks before anything touches chain — rehearsed in simulation here, never disguised as a real deployment.</p><div class="card-foot"><span class="mode demo"><i></i>DEMO · SIMULATION</span></div></div>
 <div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-shield"/></svg></div><h3>Security &amp; safety</h3><p>Never asks for seed phrases or private keys. Allowlisted commands only, testnet first, mainnet locked behind explicit cost confirmation.</p><div class="card-foot"><span class="pill sky">0 KEYS EVER</span></div></div>
@@ -607,7 +634,7 @@ canvas.chart.mid{height:170px}
 <span class="tag">How it works</span>
 <h2 class="title">It stops. You know. You fix it.</h2>
 <p class="sub">Three steps between a silent failure and a recovered miner.</p>
-<div class="honesty demo-only" style="margin-top:16px"><div><b>Demo video coming.</b> No fake recording here — judges can test the live flow now via Telegram <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> (STATUS / RESTART) and the dashboard above.</div></div>
+<div class="honesty demo-only" style="margin-top:16px"><div><b>Demo video coming.</b> No fake recording here — judges can test the live flow now via Telegram <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> (STATUS / RESTART) and the dashboard above.</div></div>
 </div>
 <div class="steps-row">
 <div class="step-card"><span class="num">STEP 01</span><h3>Watch</h3><p>A small agent on the miner server sends a heartbeat. TaoPocket tracks health score, uptime and validator trend in one dashboard.</p></div>
@@ -624,7 +651,7 @@ canvas.chart.mid{height:170px}
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>Real messages, live testnet miner.</b> Message <b>+1 737 250 8034</b>, send <b>join twilio-trial</b> if asked, then <b>STATUS</b>.</span></li>
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>Allowlisted commands only</b> — RESTART, STATUS, STOP, HELP. Never shell access.</span></li>
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>One shared state.</b> Dashboard, Telegram and WhatsApp read the same miner state, so STOP anywhere shows everywhere.</span></li>
-<li><svg class="ic"><use href="#i-check"/></svg><span><b>Judge fallback:</b> <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">t.me/Taopocketbot</a> — send /start, then STATUS.</span></li>
+<li><svg class="ic"><use href="#i-check"/></svg><span><b>Judge fallback:</b> <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">t.me/Taopocketbot</a> — send /start, then STATUS.</span></li>
 </ul>
 <div class="quick">
 <button onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
@@ -723,16 +750,16 @@ canvas.chart.mid{height:170px}
 <h2 style="margin-top:18px">Your miner, in your pocket.</h2>
 <p>Open the dashboard, stop the testnet miner, and bring it back with one reply — then verify NetUID 824 on chain.</p>
 <div class="cta" style="justify-content:center;margin:0">
-<a class="btn secondary" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Try Telegram bot</a>
+<a class="btn secondary" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Try Telegram bot</a>
 </div>
 </div></section>
 
 <footer class="site"><div class="wrap">
 <div class="cols">
-<div><a class="logo" href="#welcome" onclick="showLanding('welcome');return false"><img loading="lazy" src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
+<div><a class="logo" href="#welcome" onclick="showSplash();return false"><img loading="lazy" src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <p style="margin-top:13px;max-width:300px;line-height:1.65">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
 <div><b class="h">Product</b><a href="#product" onclick="showLanding('product');return false">Overview</a><a href="#features" onclick="showLanding('features');return false">Features</a><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#deploy" onclick="showLanding('deploy');return false">Testnet proof</a></div>
-<div><b class="h">Control</b><a href="#whatsapp" onclick="showLanding('whatsapp');return false">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
+<div><b class="h">Control</b><a href="#whatsapp" onclick="showLanding('whatsapp');return false">WhatsApp</a><a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
 <div><b class="h">Trust</b><a href="#security" onclick="showLanding('security');return false">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub · MIT</a><span style="display:block;padding:4px 0">Simulation labelled</span><span style="display:block;padding:4px 0">No keys, ever</span></div>
 </div>
 <div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>Miner lifecycle shown live above · NetUID 824 testnet · WhatsApp public OFFLINE pending review</span></div>
@@ -845,7 +872,7 @@ canvas.chart.mid{height:170px}
 <div class="conn-grid">
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>OFFLINE</span></b><p>Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode demo"><i></i>SANDBOX</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Sandbox WhatsApp messages controlling the testnet miner; reply wording is Twilio trial template, public WhatsApp pending Meta review. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Public bot, same live agent state. Judges can test STATUS / RESTART without registering a phone number. Send <b>/alerts</b> to get a Telegram ping when the miner stops or restarts from this dashboard.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Public bot, same live agent state. Judges can test STATUS / RESTART without registering a phone number. Tap <b>Start</b> in the bot and alerts turn on automatically — you get a Telegram ping when the miner stops or restarts from this dashboard. <span id="tgSubCount"></span></p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Open bot</a></div>
 </div></div>
 <div class="grid2">
 <div class="box"><h3>Miner controls <span class="mode live"><i></i>LIVE · testnet</span></h3><p class="box-sub">Allowlisted commands only, every command logged, no shell access ever. These buttons pause/resume the real testnet miner agent work loop.</p>
@@ -878,4 +905,4 @@ canvas.chart.mid{height:170px}
 <div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode live"><i></i>LIVE · testnet operation</span><span>Real miner agent, test TAO only</span></div><p id="modalText"></p>
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
-<script src="assets/app.js?v=drawer2"></script></body></html>
+<script src="assets/app.js?v=splash1"></script></body></html>
