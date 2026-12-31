@@ -1,0 +1,172 @@
+// Phase 1 core-infrastructure tests. Run: npm test
+// Uses the explicit in-memory dev store; no production state is touched.
+process.env.TAOPOCKET_ALLOW_MEMORY_STORE = "1";
+process.env.AGENT_SECRET = "test-agent-secret";
+process.env.TELEGRAM_WEBHOOK_SECRET = "test-telegram-secret";
+delete process.env.BLOB_READ_WRITE_TOKEN;
+delete process.env.KV_REST_API_URL;
+delete process.env.KV_REST_API_TOKEN;
+delete process.env.META_APP_SECRET;
+delete process.env.TWILIO_AUTH_TOKEN;
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+
+const { mutateCore, readCore } = await import("../api/_store.js");
+const { agentMetrics } = await import("../api/_agent.js");
+const { applyCommand, replyForState, stateFromDoc } = await import("../api/_miner.js");
+const stateHandler = (await import("../api/state.js")).default;
+const agentHandler = (await import("../api/agent.js")).default;
+const telegramHandler = (await import("../api/telegram.js")).default;
+const metaHandler = (await import("../api/meta-whatsapp.js")).default;
+const whatsappHandler = (await import("../api/whatsapp.js")).default;
+
+const iso = (msAgo) => new Date(Date.now() - msAgo).toISOString();
+function mockRes() {
+  return {
+    statusCode: null, body: null, headers: {},
+    setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
+    status(c) { this.statusCode = c; return this; },
+    json(b) { this.body = b; return this; },
+    send(b) { this.body = b; return this; },
+  };
+}
+const signAgent = (raw) =>
+  crypto.createHmac("sha256", process.env.AGENT_SECRET).update(raw).digest("hex");
+
+test("lifecycle distinguishes enabled/running/fresh/offline/unknown", () => {
+  const base = { enabled: true, commandSeq: 0, epochStartedAt: iso(600_000), epochBeats: 20, epochMissedBeats: 0,
+    validator: { score: 100, at: iso(5_000) } };
+  assert.equal(agentMetrics({ ...base, heartbeatAt: iso(5_000) }).lifecycle, "RUNNING");
+  assert.equal(agentMetrics({ ...base, enabled: false, heartbeatAt: iso(5_000) }).lifecycle, "STOPPED");
+  const off = agentMetrics({ ...base, heartbeatAt: iso(300_000) });
+  assert.equal(off.lifecycle, "OFFLINE");
+  assert.equal(off.running, false);
+  assert.equal(off.enabled, true);
+  assert.equal(agentMetrics({ ...base, heartbeatAt: null }).lifecycle, "UNKNOWN");
+  const pending = agentMetrics({ ...base, commandSeq: 3, controlAck: { commandSeq: 2, enabled: false }, heartbeatAt: iso(5_000) });
+  assert.equal(pending.lifecycle, "STARTING");
+  assert.equal(pending.running, false);
+});
+
+test("no fabricated score/uptime; uptime needs measured epoch", () => {
+  const fresh = agentMetrics({ enabled: true, heartbeatAt: iso(5_000), validator: null, epochStartedAt: iso(60_000), epochBeats: 2, epochMissedBeats: 0 });
+  assert.equal(fresh.healthScore, null);
+  assert.equal(fresh.uptimePct, null);
+  assert.equal(fresh.uptimeStatus, "collecting");
+  const stale = agentMetrics({ enabled: true, heartbeatAt: iso(300_000), validator: { score: 100, at: iso(300_000) },
+    epochStartedAt: iso(900_000), epochBeats: 20, epochMissedBeats: 0 });
+  assert.equal(stale.healthScore, null);
+  assert.equal(stale.lastKnownHealthScore, 100);
+  assert.ok(stale.uptimePct < 100, "current outage must reduce uptime");
+  const measured = agentMetrics({ enabled: true, heartbeatAt: iso(5_000), validator: { score: 90, at: iso(5_000) },
+    epochStartedAt: iso(600_000), epochBeats: 19, epochMissedBeats: 1 });
+  assert.equal(measured.uptimePct, 95);
+  assert.equal(measured.healthScore, 90);
+});
+
+test("RESTART reply never claims recovery while offline", () => {
+  const m = agentMetrics({ enabled: true, heartbeatAt: iso(600_000), validator: null });
+  const reply = replyForState("RESTART", stateFromDoc({ enabled: true, revision: 1 }, m), m);
+  assert.match(reply, /NOT recovered/);
+  assert.doesNotMatch(reply, /RUNNING\.|resumes within/);
+});
+
+test("CAS mutations serialize concurrent writers without lost updates", async () => {
+  await mutateCore((d) => { d.beats = 0; });
+  await Promise.all(Array.from({ length: 12 }, () =>
+    mutateCore((d) => { d.beats = (d.beats || 0) + 1; })));
+  const { doc } = await readCore();
+  assert.equal(doc.beats, 12);
+});
+
+test("STOP/RESTART are idempotent, acknowledged lifecycle, read-after-write", async () => {
+  await mutateCore((d) => {
+    d.enabled = true; d.commandSeq = 0; d.controlAck = null;
+    d.heartbeatAt = iso(2_000); d.epochStartedAt = iso(600_000); d.epochBeats = 20; d.epochMissedBeats = 0;
+    d.validator = { score: 100, at: iso(2_000) }; d.controlRate = { global: [], actors: {} };
+  });
+  const stop = await applyCommand("STOP", "test", { actorKey: "actor-a", rateLimit: true });
+  assert.equal(stop.state.enabled, false);
+  assert.equal(stop.state.lifecycle, "STOPPING");
+  assert.equal(stop.verification.desiredPersisted, true);
+  const again = await applyCommand("STOP", "test", { actorKey: "actor-a", rateLimit: true });
+  assert.equal(again.alreadyDesired, true);
+  assert.equal(again.state.commandSeq, stop.state.commandSeq);
+  // Agent acknowledgement via signed endpoint.
+  const raw = JSON.stringify({ type: "control-ack", commandSeq: stop.state.commandSeq, enabled: false, bootId: "boot-1" });
+  const res = mockRes();
+  await agentHandler({ method: "POST", url: "/api/agent", headers: { "x-agent-signature": signAgent(raw) }, body: raw }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.metrics.lifecycle, "STOPPED");
+  const restart = await applyCommand("RESTART", "test", { actorKey: "actor-a", rateLimit: true });
+  assert.equal(restart.state.lifecycle, "STARTING");
+  assert.equal(restart.state.running, false);
+});
+
+test("dashboard control requires session+origin+header; STATUS is public read-only", async () => {
+  const before = (await readCore()).doc.revision;
+  let res = mockRes();
+  await stateHandler({ method: "POST", headers: {}, body: { command: "STOP", source: "dashboard" } }, res);
+  assert.equal(res.statusCode, 403);
+  res = mockRes();
+  await stateHandler({ method: "POST", headers: { "x-taopocket-control": "1", origin: "https://evil.example", host: "taopocket.vercel.app" },
+    body: { command: "STOP", source: "dashboard" } }, res);
+  assert.equal(res.statusCode, 403);
+  // Issue a session through GET, then control with it.
+  res = mockRes();
+  await stateHandler({ method: "GET", headers: { host: "taopocket.vercel.app", "x-forwarded-proto": "https" } }, res);
+  assert.equal(res.statusCode, 200);
+  const cookie = String(res.headers["set-cookie"]).split(";")[0];
+  assert.match(String(res.headers["set-cookie"]), /HttpOnly/);
+  assert.match(String(res.headers["set-cookie"]), /SameSite=Strict/);
+  res = mockRes();
+  await stateHandler({ method: "POST",
+    headers: { cookie, "x-taopocket-control": "1", origin: "https://taopocket.vercel.app", host: "taopocket.vercel.app" },
+    body: { command: "STATUS", source: "dashboard" } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal((await readCore()).doc.revision, before, "STATUS must not write");
+});
+
+test("rate limit bounds control flipping", async () => {
+  await mutateCore((d) => { d.controlRate = { global: [], actors: {} }; d.enabled = true; d.heartbeatAt = iso(1_000); });
+  let limited = false;
+  for (let i = 0; i < 10; i++) {
+    try {
+      await applyCommand(i % 2 ? "RESTART" : "STOP", "test", { actorKey: "flipper", rateLimit: true });
+    } catch (e) {
+      assert.equal(e.code, "control_rate_limited");
+      assert.equal(e.status, 429);
+      limited = true;
+      break;
+    }
+  }
+  assert.equal(limited, true);
+});
+
+test("channel webhooks fail closed without provider secrets", async () => {
+  let res = mockRes();
+  await telegramHandler({ method: "POST", headers: {}, body: { update_id: 1, message: { chat: { id: 1 }, text: "STOP" } } }, res);
+  assert.equal(res.statusCode, 401);
+  res = mockRes();
+  await metaHandler({ method: "POST", headers: {}, body: JSON.stringify({ entry: [] }) }, res);
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.body.code, "meta_app_secret_unconfigured");
+  res = mockRes();
+  await whatsappHandler({ method: "POST", url: "/api/whatsapp", headers: { host: "taopocket.vercel.app" }, body: { Body: "STOP" } }, res);
+  assert.equal(res.statusCode, 403);
+});
+
+test("agent heartbeat epoch resets on new bootId; bad signature rejected", async () => {
+  let raw = JSON.stringify({ type: "heartbeat", seq: 1, bootId: "boot-new", minerUid: 1 });
+  let res = mockRes();
+  await agentHandler({ method: "POST", url: "/api/agent", headers: { "x-agent-signature": "bad" }, body: raw }, res);
+  assert.equal(res.statusCode, 401);
+  res = mockRes();
+  await agentHandler({ method: "POST", url: "/api/agent", headers: { "x-agent-signature": signAgent(raw) }, body: raw }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.metrics.epochBeats, 1);
+  assert.equal(res.body.metrics.uptimePct, null);
+  assert.equal(res.body.metrics.uptimeStatus, "collecting");
+});

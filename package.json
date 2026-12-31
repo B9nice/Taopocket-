@@ -1,1 +1,11 @@
-{"dependencies":{"@vercel/blob":"3.0.1"},"name":"taopocket","private":true,"type":"module"}
+{
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
+  },
+  "name": "taopocket",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/phase1.test.mjs"
+  }
+}

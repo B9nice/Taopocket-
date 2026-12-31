@@ -62,21 +62,28 @@ Owner's WhatsApp
       ▼
 Meta Cloud API webhook  ──►  /api/meta-whatsapp ─┐
 Telegram judge fallback ──►  /api/telegram      ─┤
-Twilio sandbox          ──►  /api/poll (12s)    ─┼─► POST /api/state (shared testnet miner state)
-Dashboard buttons       ──►  POST /api/state    ─┘        │  STATUS/RESTART/STOP/HELP
+Twilio sandbox          ──►  /api/poll (12s)    ─┤
+Dashboard buttons       ──►  POST /api/state    ─┘        │
       ▲                                                    ▼
-      └────────────── reply on chat ◄── one shared state; dashboard polls /api/state every 5s
+      └────────────── reply on chat ◄── one authoritative CAS state document;
+                                        dashboard polls /api/state every 5s
 ```
 
 - `index.html` — the whole landing page + dashboard in one dependency-free file, with hand-drawn canvas charts. It also polls `/api/poll` for the Twilio fallback and shows the auto-check status.
 - `api/poll.js` — Twilio polling route. Lists recent sandbox messages, answers fresh commands (10-minute window), guards against duplicates using Twilio outbound history, and falls back to the trial content template when Twilio rejects free-form sends (error 21654).
 - `api/meta-whatsapp.js` — Meta Cloud API webhook: verification handshake, signature check, command parsing, free-form reply via the Graph API.
-- `api/telegram.js` — Telegram Bot API webhook for the public judge fallback: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP` plus opt-in `/alerts`/`/alertsoff`, secret-header check, duplicate `update_id` guard, inline command buttons. Alert subscribers are stored durably via `/api/state` in the private Vercel Blob store connected to the project (KV REST also supported), so subscriptions survive cold starts and serverless instance changes; dashboard/WhatsApp STOP or RESTART pings subscribers, Telegram-origin commands do not duplicate-alert.
+- `api/telegram.js` — Telegram Bot API webhook for the public judge fallback: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP` plus opt-in `/alerts`/`/alertsoff`, secret-header check, duplicate `update_id` guard, inline command buttons. Alert subscribers live in the same authoritative state document as miner control/heartbeat (private Vercel Blob CAS, KV REST also supported), so subscriptions survive cold starts and serverless instance changes; dashboard/WhatsApp STOP or RESTART pings subscribers, Telegram-origin commands do not duplicate-alert.
 - `api/telegram-setup.js` — idempotent server-side setup: `POST` calls Telegram `setWebhook` (hard-coded TaoPocket URL only) and sets bot name/description/short description/commands/profile photo (`assets/taopocket-logo.jpg`, Navy/Sky/Tangerine) using env secrets, returning sanitized webhook/profile info; `GET` is read-only webhook/profile info.
 - `api/whatsapp.js` — small TwiML webhook endpoint kept for a future Twilio webhook configuration.
-- `api/state.js` + `api/_miner.js` — **shared testnet-miner state** (connected 30 December 2026). `GET /api/state` returns `{status, score, uptime, updatedAt, lastCommand, lastSource}`; `POST /api/state {command, source}` applies `STATUS`/`RESTART`/`STOP`/`HELP` and returns the new state plus reply text. Telegram, Meta WhatsApp, Twilio poll/TwiML, and the dashboard (polls every 5 seconds; its Stop miner / Restart miner buttons POST commands) all go through this endpoint, so STOP on Telegram is what WhatsApp `STATUS` reports and what the dashboard shows (status, score, rewards risk, miner table).
+- `api/state.js` + `api/_miner.js` + `api/_store.js` + `api/_agent.js` + `api/_auth.js` — **authoritative testnet-miner state** (Phase 1 core fix). One CAS document holds desired control state, agent heartbeat/validator data and Telegram alert subscribers. Dashboard, Telegram, Meta WhatsApp and Twilio apply commands directly to that document after provider/session authentication — no HTTP hop to a central instance and no local fallback that can contradict it.
 
-**Shared-state storage:** testnet-miner state and Telegram `/alerts` subscribers persist in a private Vercel Blob store connected only to TaoPocket (`BLOB_READ_WRITE_TOKEN`), so they survive cold starts/redeploys and are shared across serverless instances. KV REST (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, or Upstash equivalents) is also supported and takes priority if configured. Warm-instance memory is only a fallback if no durable store is configured. TaoPocket state is deliberately **not** mixed into any other project's database.
+**Lifecycle (never inferred from one flag):** `enabled` = operator desired state; `heartbeatFresh` = agent heartbeat within 90s; `running` = enabled + fresh heartbeat + agent acknowledgement of the current command; `lifecycle` = `RUNNING` / `STARTING` / `STOPPING` / `STOPPED` / `OFFLINE` / `UNKNOWN`. RESTART is never reported as recovered while the agent process is offline. Health score is live only with fresh heartbeat + fresh validator score (otherwise last-known or unavailable); heartbeat uptime is reported only after 10 measured intervals in the current agent epoch (otherwise `collecting`/unavailable). No fabricated score/uptime defaults remain.
+
+**Storage:** KV/Upstash Redis REST (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, Lua CAS) is the recommended production store and takes priority when configured. Private Vercel Blob (`BLOB_READ_WRITE_TOKEN`, ETag `ifMatch` CAS + origin reads) is supported as a fallback, but **Hobby Blob is not suitable for heartbeat state**: its 2,000 advanced operations/month allowance is exhausted by heartbeat/validator writes within days, after which Vercel suspends Blob access account-wide (observed 31 Dec 2026: writes failing with "This store has been suspended", reads 403, warm-instance memory masking the failure). Install Upstash Redis from the Vercel Marketplace (free tier) or set the KV env vars before relying on miner control. Control writes are verified read-after-write. Preview/development deployments use a separate state namespace so they cannot write production miner state. With no durable store in a Vercel deployment, mutations fail closed. Legacy state/alert documents are seeded read-only and never deleted; the production document keeps legacy top-level agent fields for rollback.
+
+**Control auth:** dashboard STOP/RESTART requires the signed HttpOnly demo-session cookie issued by `GET /api/state`, same-origin, a custom header, and per-actor/global rate limits (6 and 30 transitions per 10 minutes). This blocks direct unauthenticated API calls and cross-site abuse while keeping the judge demo account-free; it is not identity authentication. Telegram requires `TELEGRAM_WEBHOOK_SECRET`, Meta requires `META_APP_SECRET`, and Twilio TwiML requires a valid `X-Twilio-Signature`; missing provider secrets fail closed for commands.
+
+**API contract changes (Phase 1):** `state.status` is now the lifecycle above; `state.score`/`state.uptime` are `null` when unavailable; public `alertAction` on `/api/state` was removed (use Telegram `/alerts`).
 
 Production design: a small open-source agent on the miner server sends a heartbeat; if it stops, TaoPocket alerts the owner on WhatsApp; `RESTART` runs one allowlisted restart action on the server — never arbitrary commands, never wallet keys.
 
@@ -106,7 +113,7 @@ Meta Cloud API route:
 - `META_WHATSAPP_VERIFY_TOKEN` — a value you choose; enter the same value as Meta's Verify token
 - `META_WHATSAPP_TOKEN` — Meta access token (use a system-user token for production)
 - `META_WHATSAPP_PHONE_NUMBER_ID` — from Meta WhatsApp API Setup
-- `META_APP_SECRET` — recommended; enables webhook signature verification
+- `META_APP_SECRET` — required for WhatsApp commands; enables webhook signature verification (commands fail closed without it)
 - `META_GRAPH_API_VERSION` — optional, defaults to `v23.0`
 
 Meta webhook callback URL for the live deployment:
@@ -120,7 +127,7 @@ The previously configured long Vercel alias remains attached to the same deploym
 Telegram fallback:
 
 - `TELEGRAM_BOT_TOKEN` — from BotFather `/newbot` (never commit or paste in chat)
-- `TELEGRAM_WEBHOOK_SECRET` — optional but recommended; choose a private value
+- `TELEGRAM_WEBHOOK_SECRET` — required for Telegram commands; choose a private value (webhook fails closed without it)
 
 Telegram webhook URL for the live deployment:
 
@@ -135,6 +142,13 @@ curl -X POST https://taopocket.vercel.app/api/telegram-setup
 ```
 
 `api/telegram-setup.js` calls Telegram `setWebhook` with the hard-coded TaoPocket webhook URL, `allowed_updates: ["message", "callback_query"]`, and the `TELEGRAM_WEBHOOK_SECRET` env value as `secret_token`, then sets the bot profile (name, descriptions, commands, logo photo) and returns a sanitized webhook/profile summary. It never returns or accepts the token/secret, and because the URL is hard-coded it can only (re)point the bot at TaoPocket's own route — repeated calls are idempotent. `GET /api/telegram-setup` returns the sanitized webhook info read-only.
+
+Miner control / state:
+
+- `AGENT_SECRET` — required; HMAC secret for signed miner/validator agent posts
+- `TAOPOCKET_CONTROL_SECRET` — optional dedicated dashboard demo-session signing secret (otherwise derived from `AGENT_SECRET`)
+- `BLOB_READ_WRITE_TOKEN` or `KV_REST_API_URL` + `KV_REST_API_TOKEN` — durable authoritative state store
+- `TAOPOCKET_STATE_NAMESPACE` — optional; preview/development already default to isolated namespaces
 
 ## Safety
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TaoPocket testnet validator agent for NetUID 824.
 
-Real process: every 60s issues an arithmetic challenge (expected answer
+Real process: about every 100s issues an arithmetic challenge (expected answer
 sent only as SHA-256 hash), waits for the miner's signed task-result,
 scores correctness + latency + heartbeat freshness, and posts the score.
 Weight setting on chain is done with btcli (see README) and the tx is
@@ -58,8 +58,8 @@ def main():
                   "validatorUid": int(UID) if UID.isdigit() else None})
             print("challenge", cid, flush=True)
             score, detail = 0, "no answer within 45s"
-            for _ in range(9):
-                time.sleep(5)
+            for _ in range(5):
+                time.sleep(10)
                 m = get().get("metrics", {})
                 task = m.get("lastTask") or {}
                 if task.get("id") == cid:
@@ -81,7 +81,7 @@ def main():
             print("score", score, detail, flush=True)
         except Exception as e:
             print("validator loop error:", e, flush=True)
-        time.sleep(15)
+        time.sleep(45)
 
 if __name__ == "__main__":
     main()

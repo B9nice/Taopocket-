@@ -565,7 +565,7 @@ canvas.chart.mid{height:170px}
 <div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Checking…</span></b><span class="sub" id="pvSince">alpha-01 · Miner UID 1 · checking heartbeat</span></div>
 <div class="pcard"><small>Health score</small><b id="pvScore">—/100</b><span class="sub">Validator UID 2 score</span></div>
 <div class="pcard"><small>Uptime · measured</small><b id="pvUp">—</b><span class="sub">from agent heartbeats</span></div>
-<div class="pcard"><small>Miner risk</small><b id="pvRisk">Low</b><span class="sub" id="pvRiskD">from heartbeat age</span></div>
+<div class="pcard"><small>Miner risk</small><b id="pvRisk">Unknown</b><span class="sub" id="pvRiskD">from heartbeat age</span></div>
 </div>
 <div class="chart-wrap"><small>Validator score · live agent history — tap points</small>
 <canvas class="chart" id="pvChart" style="height:132px" aria-label="Live validator score chart"></canvas>
@@ -731,7 +731,7 @@ canvas.chart.mid{height:170px}
 <div><b class="h">Control</b><a href="#whatsapp" onclick="showLanding('whatsapp');return false">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
 <div><b class="h">Trust</b><a href="#security" onclick="showLanding('security');return false">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub · MIT</a><span style="display:block;padding:4px 0">Simulation labelled</span><span style="display:block;padding:4px 0">No keys, ever</span></div>
 </div>
-<div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>LIVE miner · LIVE NetUID 824 testnet · WhatsApp public OFFLINE pending review</span></div>
+<div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>Miner lifecycle shown live above · NetUID 824 testnet · WhatsApp public OFFLINE pending review</span></div>
 </div></footer>
 </div>
 <!-- ================= DASHBOARD ================= -->
@@ -750,7 +750,7 @@ canvas.chart.mid{height:170px}
 <button class="snav" data-p="whatsappP" onclick="showPanel('whatsappP')"><svg class="ic"><use href="#i-message"/></svg>WhatsApp</button>
 <button class="snav" data-p="notes" onclick="showPanel('notes')"><svg class="ic"><use href="#i-bell"/></svg>Notifications<span class="bdg" id="noteBdg">2</span></button>
 <button class="snav" data-p="settings" onclick="showPanel('settings')"><svg class="ic"><use href="#i-settings"/></svg>Settings</button>
-<div class="foot"><span class="mode live"><i></i>LIVE miner UID 1</span> <span class="mode live"><i></i>LIVE 824</span><br><span style="display:block;margin-top:7px">No keys · No real TAO</span><a href="#" onclick="closeApp();return false">← Back to website</a></div>
+<div class="foot"><span class="mode offline agent-mode"><i></i>CHECKING</span> <span class="mode live"><i></i>LIVE 824</span><br><span style="display:block;margin-top:7px">No keys · No real TAO</span><a href="#" onclick="closeApp();return false">← Back to website</a></div>
 </aside>
 
 <main class="dash">
@@ -761,15 +761,15 @@ canvas.chart.mid{height:170px}
 <section class="panel on" id="p-overview">
 <div class="mode-legend" aria-label="Operating modes"><span><span class="mode live"><i></i>LIVE</span> real chain / working channel</span><span><span class="mode demo"><i></i>DEMO</span> guided deployer simulation only</span><span><span class="mode offline"><i></i>OFFLINE</span> not connected yet</span></div>
 <div class="kpis">
-<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Running</span></b><span id="kSince">Live agent heartbeat</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 5s</span></div>
-<div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">—</b><span class="up" id="kScoreD">▲ healthy range</span><span class="src" id="kScoreSrc">Validator UID 2 score from real challenge answers + heartbeat freshness</span></div>
+<div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Checking…</span></b><span id="kSince">Checking heartbeat…</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 5s</span></div>
+<div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore">—</b><span class="up" id="kScoreD">Checking validator score…</span><span class="src" id="kScoreSrc">Validator UID 2 score from real challenge answers + heartbeat freshness</span></div>
 <div class="kpi"><div class="k-head"><small>Uptime · measured</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp">—</b><span id="kUpD">Measured from agent heartbeats</span><span class="src">Source: Miner UID 1 heartbeat history since first seen</span></div>
-<div class="kpi"><div class="k-head"><small>Miner risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Low</b><span id="kRiskD">Heartbeat fresh</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
+<div class="kpi"><div class="k-head"><small>Miner risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Unknown</b><span id="kRiskD">Checking heartbeat</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
 </div>
 <div class="grid2">
 <div class="box"><div class="chart-head"><h3 style="margin:0">Miner performance</h3><div class="legend" id="lgScore"></div></div><div class="chart-meta"><span class="mode live"><i></i>LIVE</span><b id="cScoreRange">All recorded rounds</b><span>Validator UID 2 score + measured uptime · hover / tap for values</span></div>
 <div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cScore" aria-label="Live validator score and uptime chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
-<div class="box"><h3>What happened?</h3><p class="box-sub" id="liveText">All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.</p>
+<div class="box"><h3>What happened?</h3><p class="box-sub" id="liveText">Checking Miner alpha-01 (UID 1) heartbeat on NetUID 824…</p>
 <div class="quick" style="margin-top:4px"><button onclick="showPanel('miners')">View miners</button><button onclick="showPanel('whatsappP')">WhatsApp controls</button><button onclick="closeApp();location.hash='deploy'">Testnet proof</button></div>
 <h3 style="margin-top:24px">Recent activity</h3><div class="activity" id="activityList" aria-live="polite"></div></div>
 </div></section>
@@ -801,7 +801,7 @@ canvas.chart.mid{height:170px}
 <section class="panel" id="p-rewards">
 <div class="kpis">
 <div class="kpi"><div class="k-head"><small>Testnet emissions</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="rEarn">Testnet only</b><span>Test TAO · no cash value</span><span class="src">No earnings or profit promise is made</span></div>
-<div class="kpi"><div class="k-head"><small>At risk now</small><svg class="ic k-ic"><use href="#i-alert"/></svg></div><b id="rRisk">Low</b><span id="rRiskD">Miner UID 1 running</span><span class="src">Derived from live heartbeat age and Validator UID 2 score</span></div>
+<div class="kpi"><div class="k-head"><small>At risk now</small><svg class="ic k-ic"><use href="#i-alert"/></svg></div><b id="rRisk">Unknown</b><span id="rRiskD">Checking miner lifecycle</span><span class="src">Derived from live heartbeat age and Validator UID 2 score</span></div>
 <div class="kpi"><div class="k-head"><small>Active miner</small><svg class="ic k-ic"><use href="#i-cpu"/></svg></div><b>alpha-01 · UID 1</b><span>scored by Validator UID 2</span></div>
 <div class="kpi"><div class="k-head"><small>Profit promise</small><svg class="ic k-ic"><use href="#i-shield"/></svg></div><b>None</b><span>mining income varies</span></div>
 </div>
@@ -833,15 +833,15 @@ canvas.chart.mid{height:170px}
 <div class="mg-scroll"><table class="mg-table"><thead><tr><th>UID</th><th>Role</th><th>Hotkey</th><th>Active</th><th>Emission τ</th><th>Incentive</th><th>Consensus</th><th>Dividends</th><th>Val. trust</th><th>Weights →</th><th>Last update</th></tr></thead>
 <tbody id="mgRows"><tr class="skel-row"><td colspan="11"><div class="skel-bar"></div></td></tr><tr class="skel-row"><td colspan="11"><div class="skel-bar"></div></td></tr></tbody></table></div>
 <p class="source-note">Plain meaning: Emission = chain allocation (test TAO, no cash). Incentive = miner reward share. Dividends = validator reward share. Consensus/trust = validator agreement. Zeros are real current chain values until distribution updates.</p></div>
-<div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk is silent downtime — exactly what chat alerts prevent.</p></div>
+<div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Checking live heartbeat and validator score…</p></div>
 </section>
 
 <section class="panel" id="p-whatsappP">
 <div class="box"><h3>Connection status</h3><p class="box-sub">WhatsApp is the main product. Its public number is in Meta review today — here is exactly what works right now.</p>
 <div class="conn-grid">
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>OFFLINE</span></b><p>Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode demo"><i></i>SANDBOX</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Sandbox WhatsApp messages controlling the testnet miner; reply wording is Twilio trial template, public WhatsApp pending Meta review. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
-<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode live"><i></i>LIVE miner</span></b><p>Public bot, same live agent state. Judges can test STATUS / RESTART without registering a phone number. Send <b>/alerts</b> to get a Telegram ping when the miner stops or restarts from this dashboard.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode demo"><i></i>SANDBOX</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Sandbox WhatsApp messages controlling the testnet miner; reply wording is Twilio trial template, public WhatsApp pending Meta review. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram judge fallback <span class="mode live"><i></i>LIVE</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Public bot, same live agent state. Judges can test STATUS / RESTART without registering a phone number. Send <b>/alerts</b> to get a Telegram ping when the miner stops or restarts from this dashboard.</p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Open bot</a></div>
 </div></div>
 <div class="grid2">
 <div class="box"><h3>Miner controls <span class="mode live"><i></i>LIVE · testnet</span></h3><p class="box-sub">Allowlisted commands only, every command logged, no shell access ever. These buttons pause/resume the real testnet miner agent work loop.</p>

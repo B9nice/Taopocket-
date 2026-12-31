@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """TaoPocket testnet miner agent for NetUID 824.
 
-Real process: polls /api/agent every 10s, heartbeats every 30s (HMAC
+Real process: polls /api/agent every 15s, heartbeats every 30s (HMAC
 signed), answers validator challenges (arithmetic + hash proof), and
 pauses its work loop when STOP sets enabled=false via dashboard/Telegram.
 Env: AGENT_SECRET (required), TAOPOCKET_API, MINER_HOTKEY, MINER_UID.
 No wallet keys are used or needed by this agent.
 """
-import gzip, hashlib, hmac, json, os, re, time, urllib.request
+import gzip, hashlib, hmac, json, os, re, time, urllib.request, uuid
 
 API = os.environ.get("TAOPOCKET_API", "https://taopocket.vercel.app/api/agent?lite=1")
 SECRET = os.environ["AGENT_SECRET"].encode()
@@ -55,15 +55,24 @@ def main():
     seq = 0
     last_beat = 0.0
     answered = set()
+    boot_id = uuid.uuid4().hex
+    acked_seq = None
     print("miner agent starting", flush=True)
     while True:
         try:
             state = get()
-            enabled = state.get("enabled", True)
+            control = state.get("control") or {}
+            enabled = control.get("enabled", state.get("enabled", True))
+            command_seq = control.get("commandSeq", 0)
+            if acked_seq != command_seq:
+                post({"type": "control-ack", "commandSeq": command_seq,
+                      "enabled": bool(enabled), "bootId": boot_id})
+                acked_seq = command_seq
+                print(f"control ack seq={command_seq} enabled={enabled}", flush=True)
             now = time.time()
             if now - last_beat >= 30:
                 seq += 1
-                post({"type": "heartbeat", "seq": seq,
+                post({"type": "heartbeat", "seq": seq, "bootId": boot_id,
                       "minerHotkey": HOTKEY, "minerUid": int(UID) if UID.isdigit() else None})
                 last_beat = now
                 print(f"heartbeat {seq} enabled={enabled}", flush=True)
@@ -78,7 +87,7 @@ def main():
                 print(f"answered {ch['id']} in {latency}ms", flush=True)
         except Exception as e:
             print("miner loop error:", e, flush=True)
-        time.sleep(10)
+        time.sleep(15)
 
 if __name__ == "__main__":
     main()

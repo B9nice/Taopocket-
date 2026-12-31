@@ -1,26 +1,15 @@
-// TaoPocket shared live testnet-miner state.
+// TaoPocket shared live testnet-miner commands (Phase 1).
 //
-// One live testnet miner agent, many control surfaces: Telegram judge fallback, Meta
-// WhatsApp webhook, Twilio poll/TwiML routes, and the dashboard. All of
-// them apply commands through the central /api/state endpoint so a STOP
-// sent on Telegram is what STATUS reports on WhatsApp and what the
-// dashboard shows.
-//
-// Durable storage: KV REST if configured, otherwise the private Vercel
-// Blob store connected to this project (BLOB_READ_WRITE_TOKEN). Both the
-// testnet-miner state and Telegram alert subscribers survive cold starts and
-// are shared across serverless instances. Warm-instance memory is only a
-// fallback if no durable store is configured or a store read fails.
-// No wallet keys, real TAO, or mainnet are touched.
-
-const STATE_KEY = "taopocket:demo-miner-state";
-const ALERTS_KEY = "taopocket:telegram-alert-subscribers";
-const BLOB_STATE_PATH = "taopocket/demo-miner-state.json";
-const BLOB_ALERTS_PATH = "taopocket/telegram-alert-subscribers.json";
-const DEFAULT_STATE_URL =
-  "https://taopocket.vercel.app/api/state";
+// Dashboard, Telegram, Meta WhatsApp and Twilio all call applyCommand
+// directly against the one authoritative CAS document in _store.js.
+// There is no HTTP hop to a "central" instance and no local fallback
+// that could contradict it: if storage fails, the command fails and
+// the caller must say so. STATUS/HELP are read-only and never write.
+import { readCore, mutateCore, storeBackend, storeConsistency, StoreError } from "./_store.js";
+import { agentMetrics } from "./_agent.js";
 
 export const COMMANDS = ["STATUS", "RESTART", "STOP", "HELP"];
+export { storeBackend as stateBackend, storeConsistency };
 
 export function commandOf(body) {
   const t = String(body || "").trim().toUpperCase();
@@ -29,237 +18,224 @@ export function commandOf(body) {
   return words.find((w) => COMMANDS.includes(w)) || null;
 }
 
-function freshState() {
+export function stateFromDoc(doc, metrics = agentMetrics(doc)) {
   return {
-    status: "RUNNING",
-    score: 92,
-    uptime: "99.1%",
-    updatedAt: new Date().toISOString(),
-    lastCommand: null,
-    lastSource: null,
+    // Legacy fields, now honest/nullable instead of fabricated.
+    status: metrics.lifecycle,
+    score: metrics.healthScore,
+    uptime: metrics.uptimePct != null ? `${metrics.uptimePct}%` : null,
+    updatedAt: doc.updatedAt || null,
+    lastCommand: doc.lastCommand || null,
+    lastSource: doc.lastSource || null,
+    // Explicit lifecycle.
+    lifecycle: metrics.lifecycle,
+    desiredState: metrics.desiredState,
+    enabled: metrics.enabled,
+    running: metrics.running,
+    heartbeatFresh: metrics.heartbeatFresh,
+    heartbeatAt: metrics.heartbeatAt,
+    heartbeatAgeS: metrics.heartbeatAgeS,
+    controlPending: metrics.controlPending,
+    controlAcknowledged: metrics.controlAcknowledged,
+    commandSeq: metrics.commandSeq,
+    lastKnownScore: metrics.lastKnownHealthScore,
+    uptimePct: metrics.uptimePct,
+    uptimeStatus: metrics.uptimeStatus,
+    revision: doc.revision,
   };
-}
-
-// Warm-instance store, shared by every import inside one instance.
-const store = globalThis.__taopocketMinerState || (globalThis.__taopocketMinerState = freshState());
-
-function normalize(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  const status = raw.status === "STOPPED" ? "STOPPED" : "RUNNING";
-  return {
-    status,
-    score: typeof raw.score === "number" ? raw.score : status === "RUNNING" ? 92 : 41,
-    uptime: typeof raw.uptime === "string" ? raw.uptime : "99.1%",
-    updatedAt: raw.updatedAt || new Date().toISOString(),
-    lastCommand: raw.lastCommand || null,
-    lastSource: raw.lastSource || null,
-  };
-}
-
-function kvConfig() {
-  const url = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim();
-  const token = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
-  return url && token ? { url: url.replace(/\/$/, ""), token } : null;
-}
-
-function blobConfig() {
-  return Boolean(String(process.env.BLOB_READ_WRITE_TOKEN || "").trim());
-}
-
-export function stateBackend() {
-  if (kvConfig()) return "kv";
-  if (blobConfig()) return "vercel-blob-private";
-  return "warm-instance-memory";
-}
-
-let blobSdkPromise = null;
-async function blobSdk() {
-  if (!blobSdkPromise) blobSdkPromise = import("@vercel/blob");
-  return blobSdkPromise;
-}
-
-async function blobReadJson(pathname) {
-  const { get } = await blobSdk();
-  const result = await get(pathname, { access: "private", useCache: false });
-  if (!result || result.statusCode !== 200 || !result.stream) return null;
-  const text = await new Response(result.stream).text();
-  return text ? JSON.parse(text) : null;
-}
-
-async function blobWriteJson(pathname, value) {
-  const { put } = await blobSdk();
-  await put(pathname, JSON.stringify(value), {
-    access: "private",
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: "application/json",
-    cacheControlMaxAge: 0,
-  });
-}
-
-async function kv(command) {
-  const cfg = kvConfig();
-  const res = await fetch(cfg.url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`KV ${res.status}`);
-  return data.result;
 }
 
 export async function readState() {
-  if (kvConfig()) {
-    try {
-      const raw = await kv(["GET", STATE_KEY]);
-      const parsed = normalize(typeof raw === "string" ? JSON.parse(raw) : raw);
-      if (parsed) Object.assign(store, parsed);
-    } catch {
-      // Fall through to warm-instance copy; miner state must not hard-fail.
-    }
-  } else if (blobConfig()) {
-    try {
-      const parsed = normalize(await blobReadJson(BLOB_STATE_PATH));
-      if (parsed) Object.assign(store, parsed);
-    } catch {
-      // Fall through to warm-instance copy; miner state must not hard-fail.
-    }
-  }
-  return { ...store };
+  const { doc } = await readCore();
+  return stateFromDoc(doc);
 }
 
-async function writeState(next) {
-  Object.assign(store, next);
-  if (kvConfig()) {
-    try {
-      await kv(["SET", STATE_KEY, JSON.stringify(next)]);
-    } catch {
-      // Warm-instance copy already updated.
-    }
-  } else if (blobConfig()) {
-    try {
-      await blobWriteJson(BLOB_STATE_PATH, next);
-    } catch {
-      // Warm-instance copy already updated.
-    }
-  }
-  return { ...store };
+export async function readAuthoritative({ maxAgeMs = 0 } = {}) {
+  const core = await readCore({ maxAgeMs });
+  const metrics = agentMetrics(core.doc);
+  return { ...core, metrics, state: stateFromDoc(core.doc, metrics) };
 }
 
-// Apply one allowlisted command. STOP/RESTART toggle the REAL miner
-// agent's enabled flag (miner/agent.py polls /api/agent and pauses or
-// resumes its work loop); status/score/uptime are then derived from
-// actual heartbeats and validator scores, never invented.
-export async function applyCommand(command, source) {
-  const { writeAgent, readAgent, agentMetrics } = await import("./_agent.js");
-  if (command === "STOP" || command === "RESTART") {
-    await writeAgent((a) => { a.enabled = command === "RESTART"; });
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_ACTOR_MAX = 6;
+const RATE_GLOBAL_MAX = 30;
+
+function checkRate(doc, actorKey, nowMs) {
+  const rate = doc.controlRate;
+  rate.global = rate.global.filter((t) => nowMs - t < RATE_WINDOW_MS);
+  for (const key of Object.keys(rate.actors)) {
+    rate.actors[key] = (rate.actors[key] || []).filter((t) => nowMs - t < RATE_WINDOW_MS);
+    if (!rate.actors[key].length) delete rate.actors[key];
   }
-  const agent = await readAgent();
-  let m = agentMetrics(agent);
-  if (!m.heartbeatAt) {
-    try {
-      const r = await fetch("https://taopocket.vercel.app/api/agent?lite=1", { cache: "no-store" });
-      if (r.ok) { const d = await r.json(); if (d.metrics?.heartbeatAt) m = d.metrics; }
-    } catch {}
+  const actor = actorKey ? rate.actors[actorKey] || [] : [];
+  const limited = (actorKey && actor.length >= RATE_ACTOR_MAX) || rate.global.length >= RATE_GLOBAL_MAX;
+  if (limited) {
+    const oldest = Math.min(...(actorKey && actor.length >= RATE_ACTOR_MAX ? actor : rate.global));
+    const err = new StoreError(
+      "control_rate_limited",
+      "Too many miner control changes in a short period. Wait a few minutes and try again.",
+      429
+    );
+    err.retryAfterS = Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - nowMs) / 1000));
+    throw err;
   }
-  const current = await readState();
-  const now = new Date().toISOString();
-  const next = {
-    ...current,
-    status: m.running ? "RUNNING" : "STOPPED",
-    score: m.healthScore ?? current.score,
-    uptime: m.uptimePct != null ? m.uptimePct + "%" : current.uptime,
-    lastCommand: command, lastSource: source || null, updatedAt: now,
+  rate.global.push(nowMs);
+  if (actorKey) rate.actors[actorKey] = [...actor, nowMs];
+}
+
+/**
+ * Apply one allowlisted command.
+ * opts.actorKey: hashed dashboard actor for rate limiting (channel
+ * webhooks are authenticated by their provider secrets instead).
+ * Returns {state, metrics, reply, changed, alreadyDesired, revision}.
+ */
+export async function applyCommand(command, source, opts = {}) {
+  if (!COMMANDS.includes(command)) {
+    throw new StoreError("unknown_command", "Unknown command. Use STATUS, RESTART, STOP or HELP.", 400);
+  }
+  if (command === "STATUS" || command === "HELP") {
+    const { doc, metrics, state } = await readAuthoritative();
+    return { state, metrics, reply: replyForState(command, state, metrics), changed: false, revision: doc.revision };
+  }
+  const targetEnabled = command === "RESTART";
+  let alreadyDesired = false;
+  const { doc, changed } = await mutateCore(
+    (draft) => {
+      if ((draft.enabled !== false) === targetEnabled) {
+        alreadyDesired = true;
+        return false; // idempotent: no new commandSeq, no rate charge
+      }
+      if (opts.actorKey || opts.rateLimit) checkRate(draft, opts.actorKey || null, Date.now());
+      draft.enabled = targetEnabled;
+      draft.desiredState = targetEnabled ? "RUNNING" : "STOPPED";
+      draft.commandSeq = (Number.isInteger(draft.commandSeq) ? draft.commandSeq : 0) + 1;
+      draft.lastCommand = command;
+      draft.lastSource = String(source || "api").slice(0, 40);
+      draft.lastCommandAt = new Date().toISOString();
+      return true;
+    },
+    { verify: true }
+  );
+  const metrics = agentMetrics(doc);
+  if (metrics.enabled !== targetEnabled) {
+    throw new StoreError(
+      "storage_read_after_write_failed",
+      "Miner control change was not visible on verification; it has not been reported as applied."
+    );
+  }
+  const state = stateFromDoc(doc, metrics);
+  return {
+    state,
+    metrics,
+    reply: replyForState(command, state, metrics, { alreadyDesired }),
+    changed,
+    alreadyDesired,
+    revision: doc.revision,
+    verification: {
+      desiredPersisted: changed,
+      alreadyDesired,
+      revision: doc.revision,
+      acknowledged: metrics.controlAcknowledged,
+      heartbeatFresh: metrics.heartbeatFresh,
+      running: metrics.running,
+      lifecycle: metrics.lifecycle,
+    },
   };
-  return writeState(next);
 }
 
-export function replyForState(command, state) {
-  const s = normalize(state) || freshState();
-  if (command === "RESTART")
-    return `✅ TaoPocket: Testnet miner agent enabled. It resumes work within ~10s. Score ${s.score}.`;
-  if (command === "STOP")
-    return "⚠️ TaoPocket: Testnet miner agent stopped. Send RESTART to resume it.";
-  if (command === "HELP")
-    return "TaoPocket commands: STATUS = check miner, RESTART = restart miner, STOP = stop testnet miner UID 1, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
-  if (s.status === "STOPPED")
-    return `⛏️ TaoPocket miner: STOPPED. Score ${s.score}. Uptime ${s.uptime}. Send RESTART to restart it. (Testnet miner, NetUID 824)`;
-  return `⛏️ TaoPocket miner: RUNNING. Score ${s.score}. Uptime ${s.uptime}. Send RESTART or HELP. (Testnet miner, NetUID 824)`;
+function scoreText(metrics) {
+  if (metrics.healthScore != null) return `Health ${metrics.healthScore}/100`;
+  if (metrics.lastKnownHealthScore != null) return `Last known health ${metrics.lastKnownHealthScore}/100 (not live)`;
+  return "Health unavailable yet";
+}
+function uptimeText(metrics) {
+  if (metrics.uptimePct != null) return `Heartbeat uptime ${metrics.uptimePct}%`;
+  return metrics.uptimeStatus === "collecting"
+    ? `Heartbeat uptime collecting (${metrics.uptimeSampleIntervals}/${metrics.uptimeMinIntervals} intervals)`
+    : "Heartbeat uptime unavailable";
+}
+function heartbeatText(metrics) {
+  if (metrics.heartbeatAgeS == null) return "No heartbeat recorded yet";
+  return metrics.heartbeatFresh
+    ? `Heartbeat ${metrics.heartbeatAgeS}s ago`
+    : `Last heartbeat ${metrics.heartbeatAgeS}s ago (stale)`;
 }
 
-
-// ---- Telegram alert subscribers (opt-in via /alerts) ----
-// Chat IDs that asked for a Telegram ping when the testnet miner is stopped
-// or restarted from a non-Telegram surface (dashboard / WhatsApp). Same
-// durable storage story as miner state: KV if configured, otherwise the
-// private Vercel Blob store. Subscriptions survive cold starts and are
-// shared across serverless instances.
-const alertSubscribers =
-  globalThis.__taopocketAlertSubscribers ||
-  (globalThis.__taopocketAlertSubscribers = new Set());
-
-async function loadSubscribers() {
-  if (kvConfig()) {
-    try {
-      const raw = await kv(["GET", ALERTS_KEY]);
-      const list = typeof raw === "string" ? JSON.parse(raw) : raw;
-      if (Array.isArray(list)) {
-        alertSubscribers.clear();
-        for (const id of list) if (/^-?\d+$/.test(String(id))) alertSubscribers.add(String(id));
-      }
-    } catch { /* warm copy stands */ }
-  } else if (blobConfig()) {
-    try {
-      const list = await blobReadJson(BLOB_ALERTS_PATH);
-      if (Array.isArray(list)) {
-        alertSubscribers.clear();
-        for (const id of list) if (/^-?\d+$/.test(String(id))) alertSubscribers.add(String(id));
-      }
-    } catch { /* warm copy stands */ }
+export function replyForState(command, state, metrics, opts = {}) {
+  const m = metrics || {
+    lifecycle: state?.lifecycle || state?.status || "UNKNOWN",
+    enabled: state?.enabled !== false,
+    running: Boolean(state?.running),
+    heartbeatFresh: Boolean(state?.heartbeatFresh),
+    heartbeatAgeS: state?.heartbeatAgeS ?? null,
+    healthScore: typeof state?.score === "number" ? state.score : null,
+    lastKnownHealthScore: state?.lastKnownScore ?? null,
+    uptimePct: state?.uptimePct ?? null,
+    uptimeStatus: state?.uptimeStatus || "unavailable",
+    uptimeSampleIntervals: 0,
+    uptimeMinIntervals: 10,
+    controlPending: Boolean(state?.controlPending),
+  };
+  if (command === "HELP") {
+    return "TaoPocket commands: STATUS = check miner, RESTART = enable miner, STOP = stop testnet miner UID 1, /alerts = Telegram ping when miner stops/restarts from dashboard, /alertsoff = stop alerts, HELP = this message.";
   }
-  return alertSubscribers;
-}
-
-async function persistSubscribers() {
-  if (kvConfig()) {
-    try { await kv(["SET", ALERTS_KEY, JSON.stringify([...alertSubscribers])]); } catch {}
-  } else if (blobConfig()) {
-    try { await blobWriteJson(BLOB_ALERTS_PATH, [...alertSubscribers]); } catch {}
+  if (command === "STOP") {
+    if (opts.alreadyDesired) return `⚠️ TaoPocket: Testnet miner is already disabled (${m.lifecycle}). ${heartbeatText(m)}. Send RESTART to enable it.`;
+    return m.controlPending
+      ? `⚠️ TaoPocket: STOP saved. Waiting for the miner agent to acknowledge it (it polls about every 15s). ${heartbeatText(m)}.`
+      : `⚠️ TaoPocket: Testnet miner stopped and acknowledged. ${heartbeatText(m)}. Send RESTART to enable it.`;
   }
+  if (command === "RESTART") {
+    if (m.running) return `✅ TaoPocket: Testnet miner is RUNNING. ${scoreText(m)}. ${heartbeatText(m)}.`;
+    if (!m.heartbeatFresh) {
+      return `⏳ TaoPocket: RESTART saved — miner is enabled, but the agent process is OFFLINE (${heartbeatText(m).toLowerCase()}). It has NOT recovered yet; the watchdog must revive the process first.`;
+    }
+    return `⏳ TaoPocket: RESTART saved. Waiting for the miner agent to acknowledge and resume work. ${heartbeatText(m)}.`;
+  }
+  // STATUS
+  const next = m.enabled ? "Send STOP or HELP." : "Send RESTART to enable it.";
+  return `⛏️ TaoPocket miner: ${m.lifecycle} (desired ${m.enabled ? "RUNNING" : "STOPPED"}). ${scoreText(m)}. ${uptimeText(m)}. ${heartbeatText(m)}. ${next} (Testnet miner, NetUID 824)`;
 }
 
+// ---- Telegram alert subscribers (same authoritative document) ----
 export async function setAlertSubscription(chatId, subscribed) {
   const id = String(chatId || "").trim();
-  if (!/^-?\d+$/.test(id)) return { ok: false, error: "invalid_chat_id", subscribers: alertSubscribers.size };
-  await loadSubscribers();
-  if (subscribed) alertSubscribers.add(id); else alertSubscribers.delete(id);
-  await persistSubscribers();
-  return { ok: true, subscribed: alertSubscribers.has(id), subscribers: alertSubscribers.size, backend: stateBackend() };
+  if (!/^-?\d+$/.test(id)) return { ok: false, error: "invalid_chat_id", subscribers: 0 };
+  const { doc } = await mutateCore((draft) => {
+    const set = new Set(draft.alertSubscribers || []);
+    if (subscribed) set.add(id); else set.delete(id);
+    draft.alertSubscribers = [...set].slice(0, 1000);
+  }, { verify: true });
+  return {
+    ok: true,
+    subscribed: doc.alertSubscribers.includes(id),
+    subscribers: doc.alertSubscribers.length,
+    backend: storeBackend(),
+  };
 }
 
 export async function alertSubscriberCount() {
-  await loadSubscribers();
-  return alertSubscribers.size;
+  const { doc } = await readCore();
+  return doc.alertSubscribers.length;
 }
 
-// Send a Telegram alert to every /alerts subscriber. Only for STOP /
-// RESTART that did NOT come from Telegram (the Telegram sender already
-// gets a direct reply confirmation, so alerting again would duplicate).
-export async function notifyTelegramSubscribers(command, source, state) {
+export async function notifyTelegramSubscribers(command, source, state, metrics) {
   const result = { attempted: 0, sent: 0, failed: 0, skipped: null };
   if (command !== "STOP" && command !== "RESTART") { result.skipped = "not_alert_command"; return result; }
   if (String(source || "").toLowerCase().includes("telegram")) { result.skipped = "telegram_origin"; return result; }
   const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
   if (!token) { result.skipped = "bot_token_not_configured"; return result; }
-  await loadSubscribers();
-  if (!alertSubscribers.size) { result.skipped = "no_subscribers"; return result; }
+  const { doc } = await readCore();
+  const subscribers = doc.alertSubscribers || [];
+  if (!subscribers.length) { result.skipped = "no_subscribers"; return result; }
   const from = source === "dashboard" ? "the dashboard" : String(source || "another surface");
+  const m = metrics || agentMetrics(doc);
   const text = command === "STOP"
-    ? `\u26a0\ufe0f TaoPocket alert: testnet miner STOPPED from ${from}. Score ${(state && state.score) ?? 41}. Send RESTART here to restart it. Send /alertsoff to stop alerts.`
-    : `\u2705 TaoPocket alert: testnet miner RESTARTED from ${from}. Status RUNNING, score ${(state && state.score) ?? 92}. Send /alertsoff to stop alerts.`;
-  for (const chatId of [...alertSubscribers]) {
+    ? `⚠️ TaoPocket alert: STOP saved from ${from}. Miner lifecycle ${m.lifecycle}; ${heartbeatText(m).toLowerCase()}. Send RESTART here to enable it. Send /alertsoff to stop alerts.`
+    : m.running
+      ? `✅ TaoPocket alert: miner RUNNING after RESTART from ${from}. ${scoreText(m)}. Send /alertsoff to stop alerts.`
+      : `⏳ TaoPocket alert: RESTART saved from ${from}, but miner is ${m.lifecycle} and has not recovered yet. ${heartbeatText(m)}. Send /alertsoff to stop alerts.`;
+  for (const chatId of subscribers) {
     result.attempted += 1;
     try {
       const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -272,53 +248,20 @@ export async function notifyTelegramSubscribers(command, source, state) {
       if (res.ok && data.ok !== false) result.sent += 1;
       else {
         result.failed += 1;
-        if (res.status === 403) { alertSubscribers.delete(chatId); await persistSubscribers(); }
+        if (res.status === 403) await setAlertSubscription(chatId, false).catch(() => {});
       }
     } catch { result.failed += 1; }
   }
   return result;
 }
 
-// Telegram route routes (un)subscription through central /api/state so
-// the subscriber list lives in the same instance that applies dashboard
-// commands and fires alerts. Local fallback keeps the reply honest.
 export async function sharedAlertSubscription(chatId, subscribed) {
-  const url = String(process.env.TAOPOCKET_STATE_URL || DEFAULT_STATE_URL).trim();
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ alertAction: subscribed ? "subscribe" : "unsubscribe", chatId: String(chatId), source: "telegram" }),
-      signal: AbortSignal.timeout(4000),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok) return { ...data, shared: true };
-    throw new Error(`state endpoint ${res.status}`);
-  } catch {
-    const local = await setAlertSubscription(chatId, subscribed);
-    return { ...local, shared: false };
-  }
+  const local = await setAlertSubscription(chatId, subscribed);
+  return { ...local, shared: true };
 }
 
-// Channel routes call this: POST the command to the central /api/state
-// endpoint so every surface shares one state, with a local fallback if
-// the internal call fails (reply still sent, state best-effort).
-export async function sharedCommand(command, source) {
-  const url = String(process.env.TAOPOCKET_STATE_URL || DEFAULT_STATE_URL).trim();
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ command, source }),
-      signal: AbortSignal.timeout(4000),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.ok && data.state) {
-      return { state: normalize(data.state), reply: data.reply || replyForState(command, data.state), shared: true };
-    }
-    throw new Error(`state endpoint ${res.status}`);
-  } catch {
-    const state = await applyCommand(command, source);
-    return { state, reply: replyForState(command, state), shared: false };
-  }
+/** Channel routes: direct authoritative command, no HTTP hop/fallback. */
+export async function sharedCommand(command, source, opts = {}) {
+  const out = await applyCommand(command, source, opts);
+  return { ...out, shared: true };
 }

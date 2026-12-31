@@ -1,16 +1,24 @@
-// TaoPocket shared live testnet-miner state endpoint.
+// TaoPocket shared live testnet-miner state endpoint (Phase 1).
 //
-//   GET  /api/state                      -> current shared state
-//   POST /api/state {command, source}    -> apply STATUS/RESTART/STOP/HELP
-//                                           and return {state, reply}
+//   GET  /api/state  -> authoritative state + issues dashboard demo
+//                       session cookie (HttpOnly, SameSite=Strict)
+//   POST {command:"STATUS"|"HELP"}            -> public, read-only
+//   POST {command:"STOP"|"RESTART"}           -> dashboard session +
+//                       same-origin + custom header + rate limit
 //
-// Telegram, Meta WhatsApp, Twilio poll/TwiML, and the dashboard all go
-// through this endpoint, so STOP/RESTART on any surface is reflected on
-// every other surface. Live testnet miner UID 1 — no keys, real TAO, or mainnet.
-// Storage: KV REST if configured, otherwise warm-instance memory (see
-// api/_miner.js for the honest limits).
-
-import { COMMANDS, alertSubscriberCount, applyCommand, notifyTelegramSubscribers, readState, replyForState, setAlertSubscription, stateBackend } from "./_miner.js";
+// Contract changes from Phase 1 (documented in README):
+//   - state.status is the lifecycle (RUNNING/STARTING/STOPPING/
+//     STOPPED/OFFLINE/UNKNOWN), not a RUNNING/STOPPED guess.
+//   - state.score / state.uptime are null when unavailable.
+//   - Public alertAction subscribe/unsubscribe was removed; use
+//     Telegram /alerts so arbitrary chat IDs cannot be subscribed.
+// Telegram/WhatsApp channels apply commands directly to the same
+// authoritative store after provider webhook authentication.
+import {
+  COMMANDS, applyCommand, notifyTelegramSubscribers, readAuthoritative,
+  stateBackend, storeConsistency,
+} from "./_miner.js";
+import { authorizeDashboardControl, issueControlSession, controlAuthConfigured } from "./_auth.js";
 
 async function readJsonBody(req) {
   if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
@@ -25,81 +33,101 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+function publicMetrics(metrics) {
+  return metrics;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-
-  if (req.method === "GET") {
-    const state = await readState();
-    const { readAgent, agentMetrics } = await import("./_agent.js");
-    let metrics = agentMetrics(await readAgent());
-    if (!metrics.heartbeatAt) {
-      // Blob read can fail in a cold instance while /api/agent is warm;
-      // fall back to the agent endpoint so the dashboard stays truthful.
-      try {
-        const r = await fetch("https://taopocket.vercel.app/api/agent?lite=1", { cache: "no-store" });
-        if (r.ok) { const d = await r.json(); if (d.metrics?.heartbeatAt) metrics = d.metrics; }
-      } catch {}
+  try {
+    if (req.method === "GET") {
+      issueControlSession(req, res);
+      const { doc, metrics, state } = await readAuthoritative({ maxAgeMs: 2000 });
+      return res.status(200).json({
+        ok: true,
+        route: "state",
+        demo: false,
+        agent: publicMetrics(metrics),
+        backend: stateBackend(),
+        consistency: storeConsistency(),
+        revision: doc.revision,
+        controlAuthConfigured: controlAuthConfigured(),
+        alertSubscribers: doc.alertSubscribers.length,
+        state,
+      });
     }
-    // Shared state must never contradict the live agent heartbeat.
-    const synced = { ...state, status: metrics.running ? "RUNNING" : "STOPPED",
-      score: metrics.healthScore ?? state.score,
-      uptime: metrics.uptimePct != null ? metrics.uptimePct + "%" : state.uptime };
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "GET, POST");
+      return res.status(405).json({ ok: false, error: "Method not allowed." });
+    }
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch {
+      return res.status(400).json({ ok: false, error: "Invalid JSON body." });
+    }
+    if (body.alertAction) {
+      return res.status(403).json({
+        ok: false,
+        code: "alert_action_removed",
+        error: "Alert subscriptions are managed in Telegram with /alerts and /alertsoff.",
+      });
+    }
+    const command = String(body.command || "").trim().toUpperCase();
+    const source = String(body.source || "api").slice(0, 40);
+    if (!COMMANDS.includes(command)) {
+      const { state, metrics } = await readAuthoritative();
+      return res.status(400).json({
+        ok: false,
+        error: "Unknown command. Use STATUS, RESTART, STOP or HELP.",
+        state,
+        agent: metrics,
+      });
+    }
+    let actorKey = null;
+    if (command === "STOP" || command === "RESTART") {
+      // Only the dashboard may control through this endpoint. Channel
+      // webhooks authenticate with provider secrets and call
+      // applyCommand directly; a `source` string here proves nothing.
+      if (source !== "dashboard") {
+        return res.status(403).json({
+          ok: false,
+          code: "control_source_rejected",
+          error: "STOP/RESTART via /api/state requires the authenticated dashboard session.",
+        });
+      }
+      const auth = authorizeDashboardControl(req);
+      if (!auth.ok) return res.status(auth.status).json({ ok: false, code: auth.code, error: auth.error });
+      actorKey = auth.actorKey;
+    }
+    const out = await applyCommand(command, source, { actorKey, rateLimit: Boolean(actorKey) });
+    const alerts = await notifyTelegramSubscribers(command, source, out.state, out.metrics);
     return res.status(200).json({
       ok: true,
       route: "state",
       demo: false,
-      agent: metrics,
       backend: stateBackend(),
-      alertSubscribers: await alertSubscriberCount(),
-      state: synced,
+      consistency: storeConsistency(),
+      revision: out.revision,
+      command,
+      source,
+      changed: out.changed,
+      alreadyDesired: Boolean(out.alreadyDesired),
+      verification: out.verification || null,
+      alerts,
+      agent: out.metrics,
+      state: out.state,
+      reply: out.reply,
     });
-  }
-
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "GET, POST");
-    return res.status(405).json({ ok: false, error: "Method not allowed." });
-  }
-
-  let body;
-  try {
-    body = await readJsonBody(req);
-  } catch {
-    return res.status(400).json({ ok: false, error: "Invalid JSON body." });
-  }
-
-  // Telegram /alerts opt-in, routed here so subscribers live in the same
-  // instance that applies dashboard commands and fires the alerts.
-  if (body.alertAction === "subscribe" || body.alertAction === "unsubscribe") {
-    const sub = await setAlertSubscription(body.chatId, body.alertAction === "subscribe");
-    return res.status(sub.ok ? 200 : 400).json({ route: "state", demo: false, ...sub });
-  }
-
-  const command = String(body.command || "").trim().toUpperCase();
-  const source = String(body.source || "api").slice(0, 40);
-  if (!COMMANDS.includes(command)) {
-    return res.status(400).json({
+  } catch (e) {
+    const status = Number(e?.status) || 503;
+    if (e?.retryAfterS) res.setHeader("Retry-After", String(e.retryAfterS));
+    console.error("state endpoint failed:", e?.code || "", e?.message || e);
+    return res.status(status).json({
       ok: false,
-      error: "Unknown command. Use STATUS, RESTART, STOP or HELP.",
-      state: await readState(),
+      code: e?.code || "state_unavailable",
+      error: e?.message || "Miner state is unavailable right now. No command was reported as applied.",
+      retryAfterS: e?.retryAfterS || null,
     });
   }
-
-  const state = await applyCommand(command, source);
-  // Dashboard/WhatsApp STOP or RESTART pings /alerts Telegram subscribers.
-  // Telegram-origin commands skip this (sender already got a reply).
-  const alerts = await notifyTelegramSubscribers(command, source, state);
-  const { readAgent, agentMetrics } = await import("./_agent.js");
-  const metrics = agentMetrics(await readAgent());
-  return res.status(200).json({
-    agent: metrics,
-    ok: true,
-    route: "state",
-    demo: false,
-    backend: stateBackend(),
-    command,
-    source,
-    alerts,
-    state,
-    reply: replyForState(command, state),
-  });
 }

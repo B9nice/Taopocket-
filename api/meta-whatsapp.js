@@ -61,7 +61,9 @@ async function readRawBody(req) {
 }
 
 function verifySignature(rawBody, header, appSecret) {
-  if (!appSecret) return { checked: false, ok: true };
+  // Fail closed: without META_APP_SECRET a forged webhook could
+  // STOP/RESTART the miner. Set META_APP_SECRET to enable commands.
+  if (!appSecret) return { checked: false, ok: false, unconfigured: true };
   const supplied = String(header || "").trim().toLowerCase();
   if (!supplied.startsWith("sha256=")) return { checked: true, ok: false };
   const expected =
@@ -192,7 +194,13 @@ export default async function handler(req, res) {
     env("META_APP_SECRET")
   );
   if (!signature.ok) {
-    return res.status(401).json({ ok: false, error: "Invalid webhook signature." });
+    return res.status(signature.unconfigured ? 503 : 401).json({
+      ok: false,
+      code: signature.unconfigured ? "meta_app_secret_unconfigured" : "invalid_signature",
+      error: signature.unconfigured
+        ? "META_APP_SECRET is not configured; WhatsApp commands are disabled until webhook signatures can be verified."
+        : "Invalid webhook signature.",
+    });
   }
 
   let payload;

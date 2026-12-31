@@ -146,10 +146,13 @@ export default async function handler(req, res) {
   }
 
   const secret = env("TELEGRAM_WEBHOOK_SECRET");
-  if (
-    secret &&
-    !timingSafeEqual(req.headers?.["x-telegram-bot-api-secret-token"], secret)
-  ) {
+  // Fail closed: without the webhook secret anyone could forge a
+  // Telegram update and STOP/RESTART the miner or make the bot spam
+  // arbitrary chats. Production has the secret configured.
+  if (!secret) {
+    return res.status(503).json({ ok: false, code: "telegram_webhook_secret_unconfigured", error: "Telegram webhook secret is not configured; commands are disabled." });
+  }
+  if (!timingSafeEqual(req.headers?.["x-telegram-bot-api-secret-token"], secret)) {
     return res.status(401).json({ ok: false, error: "Invalid webhook secret." });
   }
 
@@ -176,15 +179,20 @@ export default async function handler(req, res) {
   let reply = null;
   let sharedState = null;
   if (alertAction && chatId) {
-    const sub = await sharedAlertSubscription(chatId, alertAction === "subscribe");
+    const sub = await sharedAlertSubscription(chatId, alertAction === "subscribe").catch(() => ({ ok: false }));
     reply = alertAction === "subscribe"
       ? "🔔 TaoPocket alerts ON. I will ping you here when the testnet miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
       : "🔕 TaoPocket alerts OFF. You will not get dashboard stop/restart pings. Send /alerts to turn them back on.";
     if (!sub.ok) reply = "TaoPocket: could not save your alert setting. Please try /alerts again.";
   } else if (command) {
-    const shared = await sharedCommand(command, "telegram");
-    sharedState = shared.state;
-    reply = command === "HELP" ? telegramReplyFor(text, sharedState) : shared.reply;
+    try {
+      const shared = await sharedCommand(command, "telegram");
+      sharedState = shared.state;
+      reply = command === "HELP" ? telegramReplyFor(text, sharedState) : shared.reply;
+    } catch (e) {
+      console.error("telegram command failed:", e?.code || "", e?.message || e);
+      reply = "TaoPocket: miner state is unavailable right now, so that command was NOT applied. Please try STATUS again shortly.";
+    }
   }
 
   if (!chatId || !reply) {

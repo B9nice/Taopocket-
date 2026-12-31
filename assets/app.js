@@ -1,7 +1,7 @@
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[<>&"]/g,'');
-const state={running:false,known:false,score:'—',uptime:'—',lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
+const state={running:false,enabled:true,fresh:false,lifecycle:'UNKNOWN',risk:'Unknown',known:false,score:null,lastScore:null,uptime:null,uptimeStatus:'unavailable',lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
  miners:[{n:'alpha-01 · UID 1',s:'NetUID 824 · Validator UID 2',score:'—',up:'—',hb:'live agent',main:true}],
  subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'}],
  deployments:[{n:'TaoPocket · NetUID 824',when:'Registered block 8,775,234 · extrinsic 8775234-0006',st:'LIVE · testnet',real:true}],
@@ -21,12 +21,14 @@ function toast(title,body,warn){
 let modalCb=null;
 function confirmAction(cmd){
  const isStop=cmd==='STOP';
- if(isStop&&!state.running){toast('Already stopped','Miner alpha-01 (UID 1) is stopped. Reply RESTART to bring it back.',true);return;}
- if(!isStop&&state.running&&cmd==='RESTART'){/* still allow: shared-state restart is idempotent */}
+ if(!state.known){toast('Checking miner','Wait for the first live heartbeat check, then try again.',true);return;}
+ if(isStop&&!state.enabled){toast('Already disabled','Miner alpha-01 (UID 1) is already disabled ('+state.lifecycle+'). Reply RESTART to enable it.',true);return;}
+ if(!isStop&&state.running){toast('Already running','Miner alpha-01 (UID 1) is running with a fresh heartbeat.',false);return;}
+ if(!isStop&&state.enabled&&!state.fresh){toast('Enabled but offline','RESTART is already saved, but the agent process is offline. It has not recovered; the watchdog must revive the process.',true);return;}
  $('modalTitle').textContent=isStop?'Stop the testnet miner?':'Restart the testnet miner?';
  $('modalText').textContent=isStop
-  ?'This pauses the real testnet Miner alpha-01 (UID 1) work loop on NetUID 824. Dashboard, Telegram STATUS and WhatsApp sandbox STATUS report it stopped. Telegram /alerts subscribers receive a real alert. Test TAO only.'
-  :'This resumes the real testnet Miner alpha-01 (UID 1) work loop within ~10 seconds and updates dashboard, Telegram and WhatsApp sandbox together. Telegram /alerts subscribers receive a real alert. Test TAO only.';
+  ?'This saves STOP for the real testnet Miner alpha-01 (UID 1) on NetUID 824. The agent acknowledges on its next poll (about 15s) and pauses its work loop; dashboard, Telegram and WhatsApp then report the same state. Test TAO only.'
+  :'This saves RESTART for the real testnet Miner alpha-01 (UID 1). It is only reported RUNNING after the agent acknowledges and its heartbeat is fresh — if the process is offline, TaoPocket will say so instead of claiming recovery. Test TAO only.';
  const btn=$('modalConfirm');btn.textContent=isStop?'Stop miner':'Restart miner';
  btn.className='btn '+(isStop?'danger':'primary');
  modalCb=()=>{closeModal();isStop?stopMiner():sendCmd('RESTART');};
@@ -62,48 +64,52 @@ function toggleSetting(el,name){el.classList.toggle('on');
 /* ---------- render ---------- */
 function minerAction(m){
  if(!m.main)return '<span class="mode offline"><i></i>OFFLINE</span>';
- return state.running
+ if(!state.known)return '<span class="mode offline"><i></i>CHECKING</span>';
+ return state.enabled
   ?'<button class="btn danger sm op-btn" onclick="confirmAction(\'STOP\')">Stop miner</button>'
   :'<button class="btn primary sm op-btn" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
+function scoreLabel(){return state.score!=null?state.score+'/100':state.lastScore!=null?state.lastScore+'/100 last known':'—/100';}
+function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeStatus==='collecting'?'Collecting':'—';}
 function render(){
- const r=state.running;
- document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(state.known&&r?'live':'offline');e.innerHTML='<i></i>'+(!state.known?'CHECKING':r?'LIVE · TESTNET':'OFFLINE');});
- const mm=$('minerMode');if(mm){mm.className='mode '+(state.known&&r?'live':'offline');mm.innerHTML='<i></i>'+(!state.known?'CHECKING miner':r?'LIVE miner':'OFFLINE miner');}
- document.querySelectorAll('.agent-mode-text').forEach(e=>e.textContent=!state.known?'checking heartbeat…':r?'live heartbeat · NetUID 824':'agent offline — chain data live, heartbeat paused');
- if(!state.known){$('pvStatus').textContent='Checking…';$('pvSince').textContent='alpha-01 · Miner UID 1 · checking heartbeat';}
- $('pvStatus').textContent=r?'Running':'STOPPED';$('pvDot').className='dot pulse'+(r?'':' off');
- $('pvSince').textContent=r?'alpha-01 · Miner UID 1 · live heartbeat':'alpha-01 · Miner UID 1 · last known before stop';
- $('pvRiskD').textContent=r?'from heartbeat age':'last known · not live';
- $('pvScore').textContent=state.score+'/100';$('pvUp').textContent=state.uptime==='—'?'—':state.uptime+'%';
- $('pvRisk').textContent=r?'Low':'HIGH';
- $('kStatus').textContent=r?'Running':'STOPPED';$('kDot').className='dot pulse'+(r?'':' off');
+ const r=state.running, lc=state.known?state.lifecycle:'CHECKING';
+ document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(r?'live':'offline');e.innerHTML='<i></i>'+(!state.known?'CHECKING':r?'LIVE · TESTNET':lc);});
+ const mm=$('minerMode');if(mm){mm.className='mode '+(r?'live':'offline');mm.innerHTML='<i></i>'+(!state.known?'CHECKING miner':r?'LIVE miner':lc+' miner');}
+ document.querySelectorAll('.agent-mode-text').forEach(e=>e.textContent=!state.known?'checking heartbeat…':r?'live heartbeat · NetUID 824':lc.toLowerCase()+' · desired '+(state.enabled?'running':'stopped')+' · NetUID 824');
  const seen=state.lastSeenAt?new Date(state.lastSeenAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):null;
- $('kSince').innerHTML=r?'Live agent heartbeat':'<span class="last-known">Disconnected · last known '+(seen||'before stop')+'</span>';
- $('kScore').textContent=state.score;
- $('kScoreD').textContent=r?'▲ healthy range':'Last known score · not live';
- $('kScoreD').className=r?'up':'down';
- $('kScoreSrc').textContent=r?'Validator UID 2 score from real challenge answers + heartbeat freshness':'Frozen at stop time so stale data is never shown as a live reading';
- $('kUp').textContent=state.uptime==='—'?'—':state.uptime+'%';$('kUpD').textContent=r?'Measured from agent heartbeats':'Last known measured figure';
- $('kRisk').textContent=r?'Low':'HIGH';$('kRiskD').textContent=r?'Heartbeat fresh':'Downtime until restart';
- $('rRisk').textContent=r?'Low':'HIGH';$('rRiskD').textContent=r?'Miner UID 1 running':'Restart miner to clear risk';
+ $('pvStatus').textContent=!state.known?'Checking…':r?'Running':lc;
+ $('pvDot').className='dot pulse'+(r?'':' off');
+ $('pvSince').textContent=!state.known?'alpha-01 · Miner UID 1 · checking heartbeat':'alpha-01 · Miner UID 1 · '+(state.fresh?'fresh heartbeat':'last heartbeat '+(seen||'not recorded'));
+ $('pvRiskD').textContent=!state.known?'checking':r?'fresh heartbeat + validator score':lc.toLowerCase()+' · not a live reading';
+ $('pvScore').textContent=scoreLabel();$('pvUp').textContent=uptimeLabel();
+ $('pvRisk').textContent=state.known?state.risk:'Unknown';
+ $('kStatus').textContent=!state.known?'Checking…':r?'Running':lc;$('kDot').className='dot pulse'+(r?'':' off');
+ $('kSince').innerHTML=!state.known?'Checking heartbeat…':r?'Live agent heartbeat · acknowledged':'<span class="last-known">'+lc+' · desired '+(state.enabled?'RUNNING':'STOPPED')+' · last heartbeat '+(seen||'not recorded')+'</span>';
+ $('kScore').textContent=state.score!=null?state.score:state.lastScore!=null?state.lastScore:'—';
+ $('kScoreD').textContent=state.score!=null?(state.score>=80?'▲ healthy range':'Validator score is live'):state.lastScore!=null?'Last known score · not live':'Score unavailable yet';
+ $('kScoreD').className=state.score!=null&&state.score>=80?'up':'down';
+ $('kScoreSrc').textContent=state.score!=null?'Validator UID 2 score from real challenge answers + heartbeat freshness':'Shown only as last known when heartbeat or validator score is stale';
+ $('kUp').textContent=uptimeLabel();$('kUpD').textContent=state.uptime!=null?'Measured this agent epoch':state.uptimeStatus==='collecting'?'Collecting heartbeat intervals this epoch':'Uptime unavailable — no measured epoch yet';
+ $('kRisk').textContent=state.known?state.risk:'Unknown';$('kRiskD').textContent=r?'Heartbeat fresh':lc==='OFFLINE'?'Agent process offline':lc==='STOPPED'?'Disabled by operator':'Waiting for acknowledgement';
+ $('rRisk').textContent=state.known?state.risk:'Unknown';$('rRiskD').textContent=r?'Miner UID 1 running':lc==='OFFLINE'?'Agent offline — watchdog must revive it':'Restart miner to clear risk';
  $('rEarn').textContent=r?'Testnet only':'At risk';
- $('liveText').textContent=r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the Validator UID 2 score, uptime is measured from heartbeats, and chain proof is live.'
-  :'Miner alpha-01 (UID 1) is stopped or stale. Health and uptime shown are last known values, not live readings. Restart to resume the agent work loop.';
- $('insight').textContent=r?'Scores are stable and uptime is high. The biggest risk is silent downtime — exactly what chat alerts prevent.'
-  :'Miner is down. Every minute stopped can reduce score and future testnet allocation. Restart first, investigate second.';
+ $('liveText').textContent=!state.known?'Checking Miner alpha-01 (UID 1) heartbeat on NetUID 824…':r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the fresh Validator UID 2 score, uptime is measured this agent epoch, and chain proof is live.'
+  :'Miner alpha-01 (UID 1) is '+lc+'. Desired state is '+(state.enabled?'RUNNING':'STOPPED')+'. Any score shown is last known, not a live reading.';
+ $('insight').textContent=r?'Heartbeat is fresh and the agent acknowledged the current control state. The biggest risk is silent downtime — exactly what chat alerts prevent.'
+  :lc==='OFFLINE'?'Agent process is offline. RESTART alone cannot revive a dead process; the watchdog/host must restart it, then TaoPocket will verify the heartbeat.'
+  :'Miner is not running. Check the lifecycle above before acting; TaoPocket will not claim recovery until acknowledgement + fresh heartbeat.';
  $('minerRows').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
-  const hb=m.main?(r?'live · just now':'last known '+(seen||'before stop')):m.hb;
-  const st=m.main?(off?'<span class="mode offline"><i></i>OFFLINE · STOPPED</span>':'<span class="mode live"><i></i>LIVE · RUNNING</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
-  return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b>'+(m.main?(r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>OFFLINE</span>'):'')+'</td><td>'+m.s+'</td>'+
-  '<td>'+st+'</td><td>'+(m.main?state.score:m.score)+'/100'+(off?' <span class="last-known">last known</span>':'')+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join('');
+  const hb=m.main?(!state.known?'checking':state.fresh?'fresh · '+(seen||'just now'):'last '+(seen||'not recorded')):m.hb;
+  const st=m.main?('<span class="mode '+(r?'live':'offline')+'"><i></i>'+lc+'</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
+  return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b>'+(m.main?(r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>'+lc+'</span>'):'')+'</td><td>'+m.s+'</td>'+
+  '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join('');
  $('minerCards').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
-  return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main&&r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>OFFLINE</span>')+
-  '<span class="pill '+(off?'bad':m.main?'ok':'sky')+'">'+(m.main?(off?'STOPPED':'RUNNING'):'NOT CONNECTED')+'</span></div>'+
+  return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main&&r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>'+(m.main?lc:'OFFLINE')+'</span>')+
+  '<span class="pill '+(off?'bad':m.main?'ok':'sky')+'">'+(m.main?lc:'NOT CONNECTED')+'</span></div>'+
   '<div class="mc-sub">'+m.s+'</div>'+
-  '<div class="mc-grid"><div><small>Health'+(off?' · last known':'')+'</small><b>'+(m.main?state.score:m.score)+'/100</b></div>'+
-  '<div><small>Uptime'+(off?' · last known':'')+'</small><b>'+(m.main?state.uptime+'%':m.up)+'</b></div>'+
-  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(r?'live':('last '+(seen||'known'))):m.hb)+'</b></div>'+
-  '<div><small>Risk</small><b style="font-size:13px">'+(off?'HIGH':'Low')+'</b></div></div>'+
+  '<div class="mc-grid"><div><small>Health'+(state.score==null&&state.lastScore!=null?' · last known':'')+'</small><b>'+(m.main?scoreLabel():m.score+'/100')+'</b></div>'+
+  '<div><small>Uptime</small><b>'+(m.main?uptimeLabel():m.up)+'</b></div>'+
+  '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(!state.known?'checking':state.fresh?'fresh':('last '+(seen||'not recorded'))):m.hb)+'</b></div>'+
+  '<div><small>Risk</small><b style="font-size:13px">'+(m.main?state.risk:'—')+'</b></div></div>'+
   (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join('');
  $('deployList').innerHTML=state.deployments.map(d=>
   '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
@@ -113,49 +119,50 @@ function render(){
 
 /* ---------- shared live testnet-miner state (/api/state) ---------- */
 function applySharedState(d,announce){
- if(!d||!d.state)return;
+ if(!d||!d.state||!d.agent)return;
+ const wasKnown=state.known, wasLifecycle=state.lifecycle;
+ const a=d.agent;
  state.known=true;
- const was=state.running;
- state.running=d.state.status==='RUNNING';
- state.score=d.state.score;
- state.uptime=parseFloat(d.state.uptime)||state.uptime;
- if(d.agent){state.running=!!d.agent.running;if(d.agent.healthScore!=null)state.score=d.agent.healthScore;
-  if(d.agent.uptimePct!=null)state.uptime=d.agent.uptimePct;
-  if(d.agent.heartbeatAt)state.lastSeenAt=d.agent.heartbeatAt;
-  state.agent=d.agent;}
+ state.running=!!a.running;state.enabled=a.enabled!==false;state.fresh=!!a.heartbeatFresh;
+ state.lifecycle=a.lifecycle||d.state.lifecycle||'UNKNOWN';
+ state.risk=a.rewardsRisk||'Unknown';
+ state.score=a.healthScore!=null?a.healthScore:null;
+ state.lastScore=a.lastKnownHealthScore!=null?a.lastKnownHealthScore:null;
+ state.uptime=a.uptimePct!=null?a.uptimePct:null;
+ state.uptimeStatus=a.uptimeStatus||'unavailable';
+ state.agent=a;
  state.lastSource=d.state.lastSource;
  state.updatedAt=d.state.updatedAt||null;
- if(d.agent&&d.agent.heartbeatAt)state.lastSeenAt=d.agent.heartbeatAt;
- if(announce&&was!==state.running){
+ if(a.heartbeatAt)state.lastSeenAt=a.heartbeatAt;
+ // Never announce on the first poll: opening/touching tabs did not
+ // change the miner. Only real lifecycle transitions after a known
+ // baseline produce toast/notification/activity.
+ if(announce&&wasKnown&&wasLifecycle!==state.lifecycle){
   const src=d.state.lastSource||'shared state';
-  logCmd((state.running?'RESTART':'STOP')+' — via '+src);
-  msg(state.running?'✅ Miner alpha-01 (UID 1) is back on NetUID 824.\nValidator UID 2 score '+state.score+'/100.'
-   :'⚠ TaoPocket alert\nMiner alpha-01 (UID 1) has stopped on NetUID 824.\nReply RESTART to restart it.',false,!state.running);
-  notify(state.running?'Miner alpha-01 (UID 1) recovered':'Miner alpha-01 (UID 1) stopped',
-   'Live testnet agent state changed via '+src+'.');
-  addActivity(state.running?'i-refresh':'i-alert',
-   state.running?'Miner recovered':'Miner stopped','Live agent state via '+src);
-  toast(state.running?'Testnet miner running':'Testnet miner stopped','Live agent state updated via '+src+'.',!state.running);
+  logCmd(state.lifecycle+' — via '+src);
+  msg(state.running?'✅ Miner alpha-01 (UID 1) is RUNNING on NetUID 824.\nHealth '+scoreLabel()+'.'
+   :'⚠ TaoPocket alert\nMiner alpha-01 (UID 1) is now '+state.lifecycle+' on NetUID 824 (desired '+(state.enabled?'RUNNING':'STOPPED')+').',false,!state.running);
+  notify('Miner alpha-01 (UID 1) '+state.lifecycle,'Live testnet agent state changed via '+src+'.');
+  addActivity(state.running?'i-refresh':'i-alert','Miner '+state.lifecycle,'Live agent state via '+src);
+  toast('Testnet miner '+state.lifecycle,'Live agent state updated via '+src+'.',!state.running);
  }
- if(d.agent&&d.agent.heartbeatAt){const t=new Date(d.agent.heartbeatAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  const title=state.running?'Miner heartbeat live':'Miner heartbeat stale';
-  if(!state.activity[0]||state.activity[0].title!==title||state.activity[0].t!==t)
-   addActivity(state.running?'i-refresh':'i-alert',title,'Miner UID 1 · score '+state.score+'/100 · NetUID 824');}
  render();}
 async function postSharedCommand(command){
  try{
-  const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},
+  const r=await fetch('/api/state',{method:'POST',credentials:'same-origin',
+   headers:{'Content-Type':'application/json','X-TaoPocket-Control':'1'},
    body:JSON.stringify({command:command,source:'dashboard'}),cache:'no-store'});
   const d=await r.json().catch(()=>({}));
   if(r.ok&&d.ok){applySharedState(d,false);return d;}
- }catch(e){}
- return null;}
+  return {_error:d.error||('Control request failed ('+r.status+').'),_status:r.status,_code:d.code||null};
+ }catch(e){return {_error:'Could not reach the miner control API. Status was not changed locally.'};}}
 async function pollSharedState(){
  try{
-  const r=await fetch('/api/state',{cache:'no-store'});
+  const r=await fetch('/api/state',{cache:'no-store',credentials:'same-origin'});
   const d=await r.json().catch(()=>({}));
-  if(r.ok&&d.ok)applySharedState(d,true);else{state.known=true;state.running=false;render();}
- }catch(e){state.known=true;state.running=false;render();}}
+  if(r.ok&&d.ok)applySharedState(d,true);
+  else if(!state.known){state.lifecycle='UNKNOWN';render();}
+ }catch(e){if(!state.known){state.lifecycle='UNKNOWN';render();}}}
 function setBusy(busy,label){
  state.busy=busy;
  document.querySelectorAll('.op-btn').forEach(b=>{b.disabled=busy;});
@@ -164,32 +171,35 @@ function setBusy(busy,label){
  const sb=$('topStop');
  if(sb)sb.innerHTML=busy?'<span class="spin"></span>'+(label||'Working…'):'<svg class="ic sm"><use href="#i-alert"/></svg>Stop miner';}
 function alertResult(d){
- if(!d||!d.alerts)return 'Operation recorded for the live testnet miner agent.';
- if(d.alerts.sent)return 'Telegram alert sent to '+d.alerts.sent+' subscriber'+(d.alerts.sent===1?'':'s')+'.';
- if(d.alerts.skipped==='no_subscribers')return 'No Telegram /alerts subscribers yet, so no alert was sent.';
- return 'Live testnet miner state updated.';}
+ if(!d||d._error)return '';
+ if(!d.alerts)return '';
+ if(d.alerts.sent)return 'Telegram alert sent to '+d.alerts.sent+' subscriber'+(d.alerts.sent===1?'':'s')+'. ';
+ if(d.alerts.skipped==='no_subscribers')return 'No Telegram /alerts subscribers yet. ';
+ return '';}
 function stopMiner(){
- if(!state.running){toast('Already stopped','Miner alpha-01 (UID 1) is stopped. Reply RESTART to bring it back.',true);return;}
- logCmd('STOP — testnet miner');setBusy(true,'Stopping miner…');
+ if(state.known&&!state.enabled){toast('Already disabled','Miner alpha-01 (UID 1) is already disabled ('+state.lifecycle+').',true);return;}
+ logCmd('STOP — testnet miner');setBusy(true,'Saving STOP…');
  postSharedCommand('STOP').then(d=>{setBusy(false);
-  if(!d){toast('Stop not confirmed','Could not reach the miner control API. Status was not changed locally.',true);render();return;}
-  msg('⚠ TaoPocket alert\nMiner alpha-01 (UID 1) has stopped on NetUID 824.\nIts work loop is paused and heartbeats will go stale. Reply RESTART to restart it.',false,true);
-  notify('Miner alpha-01 (UID 1) stopped','STOP applied to the live testnet miner agent. Telegram/WhatsApp STATUS will now report STOPPED.');
-  addActivity('i-alert','Miner stopped','Miner UID 1 work loop paused · NetUID 824');
-  toast('Testnet miner stopped',alertResult(d)+' Miner UID 1 work loop is paused; test TAO only.',true);});}
+  if(!d||d._error){toast('Stop not confirmed',(d&&d._error)||'Could not reach the miner control API.',true);render();return;}
+  msg(d.reply||'STOP saved.',false,true);
+  notify('Miner alpha-01 (UID 1) '+state.lifecycle,'STOP saved to the authoritative miner state.');
+  addActivity('i-alert','Miner '+state.lifecycle,'STOP saved · acknowledgement '+(state.lifecycle==='STOPPING'?'pending':'confirmed'));
+  toast(state.lifecycle==='STOPPING'?'STOP saved — waiting for agent':'Testnet miner stopped',alertResult(d)+'Lifecycle: '+state.lifecycle+'.',true);
+  [3000,8000,15000].forEach(t=>setTimeout(pollSharedState,t));});}
 function sendCmd(raw){
  const c=(raw||'').trim().toUpperCase();if(!c)return;
  msg(c,true);logCmd(c);
  if(['RESTART','STOP','STATUS','HELP'].includes(c)){
   if(c==='STOP'){stopMiner();return;}
-  setBusy(true,c==='RESTART'?'Restarting miner…':'Checking miner…');
+  setBusy(true,c==='RESTART'?'Saving RESTART…':'Checking miner…');
   postSharedCommand(c).then(d=>{setBusy(false);
-   if(d&&d.reply)msg(d.reply);
-   else if(c==='STATUS')msg(state.running?'📊 Miner alpha-01 (UID 1) RUNNING on NetUID 824\nValidator UID 2 score '+state.score+'/100 · Uptime '+state.uptime+'% (measured)\nRewards risk: Low'
-    :'📊 Miner alpha-01 (UID 1) STOPPED on NetUID 824\nLast known score '+state.score+'/100\nReply RESTART now.');
-   else if(c==='HELP')msg('Commands:\nRESTART — restart your miner\nSTATUS — health summary\nSTOP — stop miner agent\nHELP — this list');
-   if(c==='RESTART'){addActivity('i-refresh','Restart requested','Miner UID 1 · NetUID 824 · dashboard');
-    toast('Restart requested',alertResult(d)+' Waiting for Miner UID 1 heartbeat to confirm it is back.');[3000,8000,15000,25000,40000].forEach(t=>setTimeout(pollSharedState,t));}
+   if(d&&d._error){msg('⚠ '+d._error,false,true);toast('Command not applied',d._error,true);}
+   else if(d&&d.reply)msg(d.reply);
+   else if(c==='STATUS')msg('📊 Miner alpha-01 (UID 1) '+state.lifecycle+' on NetUID 824\nHealth '+scoreLabel()+' · Uptime '+uptimeLabel());
+   else if(c==='HELP')msg('Commands:\nRESTART — enable miner\nSTATUS — health summary\nSTOP — stop miner agent\nHELP — this list');
+   if(c==='RESTART'&&d&&!d._error){addActivity('i-refresh','Restart saved','Miner UID 1 · lifecycle '+state.lifecycle);
+    toast(state.running?'Testnet miner running':'Restart saved — not recovered yet',alertResult(d)+(state.running?'Fresh heartbeat confirmed.':'Lifecycle: '+state.lifecycle+'. Waiting for acknowledgement + fresh heartbeat.'),!state.running);
+    [3000,8000,15000,25000,40000].forEach(t=>setTimeout(pollSharedState,t));}
    render();});}
  else msg('Unknown command. Try RESTART, STATUS, STOP or HELP.');
  render();}
@@ -604,8 +614,8 @@ window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');
 showLanding(LANDING_TABS.includes(location.hash.replace('#',''))?location.hash.replace('#',''):'welcome');
 addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');
 addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
-loadProof();setInterval(loadProof,12000);
-pollOnce();setInterval(pollOnce,12000);
-pollSharedState();setInterval(pollSharedState,5000);
+loadProof();setInterval(loadProof,20000);
+pollOnce();setInterval(pollOnce,20000);
+pollSharedState();setInterval(pollSharedState,10000);
 msg('👋 Welcome to TaoPocket.\nMiner alpha-01 (UID 1) reports live heartbeats and Validator UID 2 scores on NetUID 824.\nWhatsApp public number is in Meta review — sandbox: keep this page open and send STATUS to +1 737 250 8034, or use Telegram @Taopocketbot.');
 renderNotes();render();
