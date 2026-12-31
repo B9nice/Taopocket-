@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 
-<link rel="stylesheet" href="assets/app.css?v=redesign2"></head><body><a class="skip" href="#top">Skip to content</a>
+<link rel="stylesheet" href="assets/app.css?v=drawerleft1"></head><body><a class="skip" href="#top">Skip to content</a>
 
 
 <style id="v2-design">
@@ -520,7 +520,7 @@ canvas.chart.mid{height:170px}
 <button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button><button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button><button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button><button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button><button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
 </div>
 <button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
-<button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
+<button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)"><span aria-hidden="true">☰</span></button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
 </div><div class="menu-backdrop" id="menuBackdrop" onclick="closeMenu()" aria-hidden="true"></div>
 <div class="mobile-links" id="mobileLinks" role="dialog" aria-modal="true" aria-label="TaoPocket menu">
@@ -528,6 +528,7 @@ canvas.chart.mid{height:170px}
 <button class="drawer-cta" onclick="closeMenu();openApp()"><span>Open Dashboard</span><svg class="ic sm"><use href="#i-arrow"/></svg></button>
 <div class="menu-group"><p>Product</p>
 <button class="menu-btn" onclick="showSplash()"><span class="mi"><svg class="ic"><use href="#i-home"/></svg></span><span class="mt">Overview<small>Welcome</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" data-ltab="product" onclick="showLanding('product')"><span class="mi"><svg class="ic"><use href="#i-grid"/></svg></span><span class="mt">Product</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
 <div class="menu-group"><p>Platform</p>
@@ -548,14 +549,6 @@ canvas.chart.mid{height:170px}
 </div></nav>
 <div class="judge-banner" role="status">Judge View on — simulation &amp; sandbox hidden. Only live, working parts shown. Tap Dev View in the menu to see everything.</div>
 
-<div class="landing-tabs" role="tablist" aria-label="Explore TaoPocket"><div class="wrap lt-scroll">
-<button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button>
-<button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button>
-<button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button>
-<button class="ltab" data-ltab="whatsapp" role="tab" aria-selected="false" onclick="showLanding('whatsapp')">WhatsApp</button>
-<button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button>
-<button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
-</div></div>
 <header class="hero landing-welcome" id="top"><div class="wrap"><div class="hero-grid">
 <div>
 <span class="tag"><svg class="ic sm"><use href="#i-zap"/></svg>Bittensor Developer Tools</span>
@@ -916,4 +909,4 @@ canvas.chart.mid{height:170px}
 <div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode live"><i></i>LIVE · testnet operation</span><span>Real miner agent, test TAO only</span></div><p id="modalText"></p>
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
-<script src="assets/app.js?v=rootcause1"></script></body></html>
+<script src="assets/app.js?v=rootcause2"></script></body></html>

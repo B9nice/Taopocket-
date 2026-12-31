@@ -525,3 +525,12 @@ body .landing-tabs{top:56px}
 body .chart-tip{max-width:min(230px,calc(100vw - 64px))}
 
 .product-live{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 8px}.product-live>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.product-live small,.product-live span{display:block;color:var(--faint);font-size:11px}.product-live b{display:block;font-size:20px;margin:5px 0}@media(max-width:640px){.product-live{grid-template-columns:1fr 1fr}}
+
+/* drawer left, opaque darker, full cover, proper scroll (user video 2026-12-31) */
+@media(max-width:1024px){
+ .hamb{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:19px;line-height:1}
+ .menu-backdrop{background:rgba(2,5,10,.88);z-index:120}
+ .mobile-links{left:0;right:auto;z-index:130;width:min(92vw,380px);background:#05080F;border-left:0;border-right:1px solid var(--line-2);box-shadow:24px 0 60px rgba(0,0,0,.7);transform:translateX(-105%);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+ .mobile-links.open{transform:none}
+ .judge-card{margin-top:16px}
+}
