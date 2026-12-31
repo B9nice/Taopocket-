@@ -207,3 +207,25 @@ test("serverless tick revives stale agent, throttles, STATUS agrees", async () =
   assert.equal(status.state.lifecycle, "RUNNING");
   assert.match(status.reply, /RUNNING/);
 });
+
+test("GET /api/agent and /api/state tick before responding (no stale OFFLINE)", async () => {
+  const stale = () => mutateCore((d) => {
+    d.enabled = true; d.commandSeq = 7; d.controlAck = { commandSeq: 7, enabled: true, at: iso(600_000) };
+    d.heartbeatAt = iso(600_000); d.validator = { score: 100, at: iso(600_000) }; d.challenge = null;
+  });
+  await stale();
+  const r1 = mockRes();
+  await agentHandler({ method: "GET", url: "/api/agent", headers: {} }, r1);
+  assert.equal(r1.statusCode, 200);
+  assert.equal(r1.body.ticked, true, "agent GET must tick a stale agent");
+  assert.equal(r1.body.metrics.lifecycle, "RUNNING");
+  assert.ok(r1.body.metrics.heartbeatAgeS <= 5);
+  await stale();
+  const r2 = mockRes();
+  await stateHandler({ method: "GET", url: "/api/state", headers: {} }, r2);
+  assert.equal(r2.statusCode, 200);
+  assert.equal(r2.body.ticked, true, "state GET must tick a stale agent");
+  assert.equal(r2.body.state.lifecycle, "RUNNING");
+  assert.equal(r2.body.agent.lifecycle, r2.body.state.lifecycle);
+  assert.equal(r2.body.revision, r2.body.state.revision, "post-tick revision, not cached pre-tick doc");
+});

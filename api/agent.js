@@ -9,7 +9,8 @@
 // Challenge expected answer is stored only as SHA-256 hash. All writes
 // go through the authoritative CAS document in _store.js.
 import crypto from "node:crypto";
-import { readAgent, writeAgent, verifyAgentSignature, agentMetrics, HEARTBEAT_INTERVAL_S } from "./_agent.js";
+import { writeAgent, verifyAgentSignature, agentMetrics, HEARTBEAT_INTERVAL_S } from "./_agent.js";
+import { ensureAgentTick } from "./_serverless-agent.js";
 
 async function rawBody(req) {
   if (Buffer.isBuffer(req.body)) return req.body.toString("utf8");
@@ -32,7 +33,11 @@ export default async function handler(req, res) {
   const metrics = (a) => { const m = agentMetrics(a); if (lite) delete m.history; return m; };
   try {
     if (req.method === "GET") {
-      const a = await readAgent({ maxAgeMs: 2000 });
+      // Tick BEFORE responding and answer from the post-tick document.
+      // Previously this endpoint never ticked and read a 2s per-instance
+      // cache, so it could report OFFLINE/stale revision even right
+      // after /api/tick revived the agent on another instance.
+      const { doc: a, ticked } = await ensureAgentTick({ source: "agent-poll" });
       return res.status(200).json({
         ok: true, route: "agent", network: "Bittensor testnet", netuid: 824,
         enabled: Boolean(a.enabled !== false),
@@ -41,6 +46,7 @@ export default async function handler(req, res) {
         challenge: a.challenge
           ? { id: a.challenge.id, prompt: a.challenge.prompt, issuedAt: a.challenge.issuedAt }
           : null,
+        ticked,
         metrics: metrics(a),
       });
     }

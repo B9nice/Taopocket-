@@ -98,7 +98,11 @@ export async function applyCommand(command, source, opts = {}) {
     // A STATUS check is real traffic: if the VM agent died, run one
     // serverless tick first so the reply shows the actual recovered
     // state instead of a stale OFFLINE. HELP stays read-only.
-    if (command === "STATUS") await ensureAgentTick({ source: `${source}-status` });
+    if (command === "STATUS") {
+      const { doc, metrics } = await ensureAgentTick({ source: `${source}-status` });
+      const state = stateFromDoc(doc, metrics);
+      return { state, metrics, reply: replyForState(command, state, metrics), changed: false, revision: doc.revision };
+    }
     const { doc, metrics, state } = await readAuthoritative();
     return { state, metrics, reply: replyForState(command, state, metrics), changed: false, revision: doc.revision };
   }

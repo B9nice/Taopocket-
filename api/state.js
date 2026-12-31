@@ -16,7 +16,7 @@
 // authoritative store after provider webhook authentication.
 import {
   COMMANDS, applyCommand, notifyTelegramSubscribers, readAuthoritative,
-  stateBackend, storeConsistency,
+  stateBackend, stateFromDoc, storeConsistency,
 } from "./_miner.js";
 import { authorizeDashboardControl, issueControlSession, controlAuthConfigured } from "./_auth.js";
 import { ensureAgentTick } from "./_serverless-agent.js";
@@ -45,8 +45,10 @@ export default async function handler(req, res) {
       issueControlSession(req, res);
       // Dashboard poll is real traffic: revive a dead VM agent with one
       // serverless tick (throttled; no-op while heartbeat is fresh).
-      await ensureAgentTick({ source: "dashboard-poll" });
-      const { doc, metrics, state } = await readAuthoritative({ maxAgeMs: 2000 });
+      // Answer from the post-tick document directly: re-reading via the
+      // 2s per-instance cache could resurrect the pre-tick OFFLINE doc.
+      const { doc, metrics, ticked } = await ensureAgentTick({ source: "dashboard-poll" });
+      const state = stateFromDoc(doc, metrics);
       return res.status(200).json({
         ok: true,
         route: "state",
@@ -57,6 +59,7 @@ export default async function handler(req, res) {
         revision: doc.revision,
         controlAuthConfigured: controlAuthConfigured(),
         alertSubscribers: doc.alertSubscribers.length,
+        ticked,
         state,
       });
     }
