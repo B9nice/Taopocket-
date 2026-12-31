@@ -13,7 +13,10 @@
 <meta name="twitter:title" content="TaoPocket — Your miner, in your pocket">
 <meta name="twitter:description" content="Monitor Bittensor miners from your phone, get WhatsApp alerts, restart with one reply, and verify TaoPocket's live testnet subnet NetUID 824.">
 <meta name="twitter:image" content="https://taopocket.vercel.app/assets/taopocket-logo.svg">
-<link rel="icon" href="assets/taopocket-logo.svg">
+<link rel="icon" type="image/svg+xml" href="assets/taopocket-logo.svg"><link rel="apple-touch-icon" href="assets/taopocket-logo.jpg">
+<meta name="theme-color" content="#0A1424">
+<link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
+<script defer src="/_vercel/insights/script.js"></script>
 <style>
 /* TaoPocket design system — Navy #13203A dominant · Sky #CFE2F3 · Tangerine #FF8A3D accent */
 :root{
@@ -249,8 +252,26 @@ footer.site .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:34px}
 footer.site b.h{color:#fff;display:block;margin-bottom:13px;font-size:13px;letter-spacing:.04em}
 footer.site a{display:block;padding:4px 0}footer.site a:hover{color:#fff}
 footer.site .fine{margin-top:38px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:12.5px;color:var(--sky-faint)}
+
+.skip{position:absolute;left:-9999px;top:0;background:var(--tang);color:#221103;padding:10px 16px;z-index:99;border-radius:0 0 10px 0;font-weight:700}
+.skip:focus{left:0}
+body.judge .demo-only{display:none!important}
+.judge-toggle{border:1px solid var(--line-2);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:650;color:var(--sky);background:var(--surface-2)}
+.judge-toggle[aria-pressed="true"]{background:var(--tang);color:#221103;border-color:var(--tang)}
+.hamb{display:none;margin-left:auto;padding:9px 12px;border:1px solid var(--line-2);border-radius:10px;color:var(--sky);font-weight:650}
+.mobile-links{display:none}
+.skel-row td{height:34px}
+.skel-bar{height:12px;border-radius:6px;background:linear-gradient(100deg,rgba(207,226,243,.07),rgba(207,226,243,.18),rgba(207,226,243,.07));background-size:200% 100%;animation:shimmer 1.3s infinite}
+.chain-err{color:var(--warn);font-size:13px;padding:10px 0}
+@media(max-width:1024px){.hamb{display:inline-flex}nav.site .links{display:none!important}
+.mobile-links.open{display:flex;flex-direction:column;gap:4px;padding:12px 20px 16px;background:rgba(10,20,36,.97);border-bottom:1px solid var(--line)}
+.mobile-links a{padding:10px 4px;color:var(--sky);font-weight:600}}
+@media(max-width:768px){.mg-table{min-width:0}.mg-scroll{overflow-x:visible}
+.mg-table thead{display:none}.mg-table,.mg-table tbody,.mg-table tr,.mg-table td{display:block;width:100%}
+.mg-table tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--surface)}
+.mg-table td{border:0;padding:5px 0;text-align:left!important;white-space:normal;word-break:break-word}}
 </style>
-</head><body>
+</head><body><a class="skip" href="#top">Skip to content</a>
 <style>
 /* ================= dashboard ================= */
 #app{display:none;min-height:100dvh}
@@ -885,23 +906,26 @@ canvas.chart.mid{height:170px}
 <div class="links">
 <a href="#product">Product</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a>
 </div>
+<button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
+<button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
-</div></nav>
+</div><div class="mobile-links" id="mobileLinks"><a href="#product">Product</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub</a></div></nav>
 
 <header class="hero" id="top"><div class="wrap"><div class="hero-grid">
 <div>
 <span class="tag"><svg class="ic sm"><use href="#i-zap"/></svg>Bittensor Developer Tools</span>
 <h1>Your miner, <em>in your pocket.</em></h1>
-<p class="lead">Monitor your Bittensor miners, stay informed when something goes wrong, and manage essential operations through a simple, mobile-first experience.</p>
+<p class="lead">Your miner stops at 2am. You find out at 9am. TaoPocket tells you in 30 seconds — and fixes it with one reply.</p>
 <div class="cta">
 <button class="btn primary" onclick="openApp()">Open Dashboard <svg class="ic sm"><use href="#i-arrow"/></svg></button>
 <a class="btn secondary" href="#how">Explore How It Works</a>
+<a class="btn secondary" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">View on GitHub</a>
 </div>
 <p class="note">No wallet keys · No seed phrase · No real TAO · Testnet-first</p>
 <div class="status-strip" aria-label="Integration status">
 <span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Testnet NetUID 824</b> real chain proof</span>
 <span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Telegram</b> judge fallback</span>
-<span class="status-chip"><span class="mode live"><i></i>LIVE</span><b>Miner UID 1 · Validator UID 2</b> testnet agents · NetUID 824</span>
+<span class="status-chip"><span class="mode offline agent-mode"><i></i>CHECKING</span><b>Miner UID 1 · Validator UID 2</b> <span class="agent-mode-text">checking heartbeat…</span></span>
 <span class="status-chip"><span class="mode offline"><i></i>OFFLINE</span><b>WhatsApp public</b> Meta review pending</span>
 </div>
 <div class="hero-proof">
@@ -913,7 +937,7 @@ canvas.chart.mid{height:170px}
 </div>
 
 <div class="preview" aria-label="TaoPocket dashboard preview">
-<div class="preview-bar"><i></i><i></i><i></i><span>taopocket · dashboard</span><span class="mode live" style="margin-left:auto"><i></i>LIVE · TESTNET</span></div>
+<div class="preview-bar"><i></i><i></i><i></i><span>taopocket · dashboard</span><span class="mode offline agent-mode" style="margin-left:auto"><i></i>CHECKING</span></div>
 <div class="preview-body">
 <div class="preview-side" aria-hidden="true">
 <span class="ps on"><svg class="ic"><use href="#i-grid"/></svg>Overview</span>
@@ -926,7 +950,7 @@ canvas.chart.mid{height:170px}
 <div class="preview-main">
 <h4>Overview</h4>
 <div class="pgrid">
-<div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Running</span></b><span class="sub" id="pvSince">alpha-01 · Miner UID 1 · live heartbeat</span></div>
+<div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Checking…</span></b><span class="sub" id="pvSince">alpha-01 · Miner UID 1 · checking heartbeat</span></div>
 <div class="pcard"><small>Health score</small><b id="pvScore">—/100</b><span class="sub">Validator UID 2 score</span></div>
 <div class="pcard"><small>Uptime · measured</small><b id="pvUp">—</b><span class="sub">from agent heartbeats</span></div>
 <div class="pcard"><small>Miner risk</small><b id="pvRisk">Low</b><span class="sub" id="pvRiskD">from heartbeat age</span></div>
@@ -993,7 +1017,7 @@ canvas.chart.mid{height:170px}
 <p class="note" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
 </div>
 <div class="phone" aria-label="WhatsApp chat preview">
-<div class="phone-head"><img src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
+<div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Twilio sandbox</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
 <div class="chat" id="chat"></div>
 <div class="chatbar"><input id="chatIn" placeholder="Type RESTART or STATUS" aria-label="Chat command" onkeydown="if(event.key==='Enter')sendFromInput()"><button onclick="sendFromInput()" aria-label="Send command"><svg class="ic"><use href="#i-send"/></svg></button></div>
 </div>
@@ -1008,7 +1032,7 @@ canvas.chart.mid{height:170px}
 
 <div class="proof" id="proofCard">
 <div class="proof-head">
-<img src="assets/taopocket-logo.svg" alt="TaoPocket logo">
+<img loading="lazy" src="assets/taopocket-logo.svg" alt="TaoPocket logo">
 <div><h3 id="proofName">TaoPocket · NetUID 824</h3><small id="proofDesc">Bittensor testnet subnet</small></div>
 <span class="live-badge" id="proofBadge"><span class="dot pulse"></span><span id="proofBadgeText">Checking chain…</span></span>
 </div>
@@ -1032,7 +1056,7 @@ canvas.chart.mid{height:170px}
 <p id="proofError" style="display:none;margin-top:13px;font-size:13.5px;color:var(--warn);line-height:1.6"></p>
 </div>
 
-<div class="deploy">
+<div class="deploy demo-only">
 <span class="mode live"><i></i>LIVE · Real testnet checks</span> <span class="mode demo"><i></i>DEMO · Guided simulation</span>
 <h3 style="margin-top:13px">Deployer: live checks, then rehearsal</h3>
 <div class="result" id="liveChecks" style="display:block">Checking live testnet cost, balance and rate limit…</div>
@@ -1089,7 +1113,7 @@ canvas.chart.mid{height:170px}
 
 <footer class="site"><div class="wrap">
 <div class="cols">
-<div><a class="logo" href="#top"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
+<div><a class="logo" href="#top"><img loading="lazy" src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <p style="margin-top:13px;max-width:300px;line-height:1.65">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
 <div><b class="h">Product</b><a href="#product">Overview</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#deploy">Testnet proof</a></div>
 <div><b class="h">Control</b><a href="#whatsapp">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
@@ -1101,7 +1125,7 @@ canvas.chart.mid{height:170px}
 <!-- ================= DASHBOARD ================= -->
 <div id="app"><div class="shell">
 <aside class="side" aria-label="Dashboard navigation">
-<div class="logo"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></div>
+<div class="logo"><img loading="lazy" src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></div>
 <div class="nav-label">Monitor</div>
 <button class="snav on" data-p="overview" onclick="showPanel('overview')"><svg class="ic"><use href="#i-grid"/></svg>Overview</button>
 <button class="snav" data-p="miners" onclick="showPanel('miners')"><svg class="ic"><use href="#i-cpu"/></svg>Miners</button>
@@ -1135,7 +1159,7 @@ canvas.chart.mid{height:170px}
 <div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cScore" aria-label="Live validator score and uptime chart"></canvas><div class="chart-tip" id="cScoreTip"></div></div></div>
 <div class="box"><h3>What happened?</h3><p class="box-sub" id="liveText">All miners healthy. Heartbeat normal, scores stable, nothing needs your attention.</p>
 <div class="quick" style="margin-top:4px"><button onclick="showPanel('miners')">View miners</button><button onclick="showPanel('whatsappP')">WhatsApp controls</button><button onclick="closeApp();location.hash='deploy'">Testnet proof</button></div>
-<h3 style="margin-top:24px">Recent activity</h3><div class="activity" id="activityList"></div></div>
+<h3 style="margin-top:24px">Recent activity</h3><div class="activity" id="activityList" aria-live="polite"></div></div>
 </div></section>
 
 <section class="panel" id="p-miners"><div class="box">
@@ -1150,8 +1174,8 @@ canvas.chart.mid{height:170px}
 <h3>Your subnet <span class="mode live"><i></i>LIVE · testnet</span></h3>
 <p class="box-sub">Same idea as a mining explorer table, in plain words. Every number is read live from Bittensor testnet chain storage — test TAO only, no cash value.</p>
 <div class="mg-scroll"><table class="mg-table"><thead><tr><th>#</th><th style="text-align:left">Subnet</th><th style="text-align:left">Emission split — chain allocation, not cash paid</th><th>Alpha price</th><th>Pool TAO</th><th>Neurons</th><th>Tempo</th><th>Status</th></tr></thead>
-<tbody id="subnetRows"><tr><td colspan="8" style="text-align:left">Loading chain data…</td></tr></tbody></table></div>
-<p class="plain-note"><b style="color:var(--mut)">How to read it:</b> <span style="color:#A1A7B3">Owner</span> = subnet creator · <span style="color:#FFAB61">Miner</span> = worker (UID 1) · <span style="color:#7FB3E8">Validator</span> = checker (UID 2). Alpha price = test TAO per subnet token in the pool. Tempo = blocks between reward rounds. Miner/validator can show 0% until chain distribution updates — that is real chain data, not missing data.</p>
+<tbody id="subnetRows"><tr class="skel-row"><td colspan="8"><div class="skel-bar"></div></td></tr><tr class="skel-row"><td colspan="8"><div class="skel-bar"></div></td></tr></tbody></table></div>
+<p class="source-note" id="subnetUpdated">Chain data: loading…</p><p class="plain-note"><b style="color:var(--mut)">How to read it:</b> <span style="color:#A1A7B3">Owner</span> = subnet creator · <span style="color:#FFAB61">Miner</span> = worker (UID 1) · <span style="color:#7FB3E8">Validator</span> = checker (UID 2). Alpha price = test TAO per subnet token in the pool. Tempo = blocks between reward rounds. Miner/validator can show 0% until chain distribution updates — that is real chain data, not missing data.</p>
 <div class="quick"><button onclick="closeApp();location.hash='deploy'"><svg class="ic sm"><use href="#i-eye"/></svg>View live proof</button>
 <button onclick="showPanel('deployments')">Deployment history</button></div>
 </div></section>
@@ -1195,7 +1219,7 @@ canvas.chart.mid{height:170px}
 <div class="chart-meta"><span id="mgMeta">Reading live testnet chain…</span></div>
 <div class="tempo-bar" aria-hidden="true"><i id="tempoFill" style="width:0%"></i></div>
 <div class="mg-scroll"><table class="mg-table"><thead><tr><th>UID</th><th>Role</th><th>Hotkey</th><th>Active</th><th>Emission τ</th><th>Incentive</th><th>Consensus</th><th>Dividends</th><th>Val. trust</th><th>Weights →</th><th>Last update</th></tr></thead>
-<tbody id="mgRows"><tr><td colspan="11" style="text-align:left">Loading chain data…</td></tr></tbody></table></div>
+<tbody id="mgRows"><tr class="skel-row"><td colspan="11"><div class="skel-bar"></div></td></tr><tr class="skel-row"><td colspan="11"><div class="skel-bar"></div></td></tr></tbody></table></div>
 <p class="source-note">Plain meaning: Emission = chain allocation (test TAO, no cash). Incentive = miner reward share. Dividends = validator reward share. Consensus/trust = validator agreement. Zeros are real current chain values until distribution updates.</p></div>
 <div class="box"><h3>Plain-English insight</h3><p class="box-sub" id="insight" style="margin:0">Scores are stable and uptime is high. The biggest risk is silent downtime — exactly what chat alerts prevent.</p></div>
 </section>
@@ -1214,8 +1238,8 @@ canvas.chart.mid{height:170px}
 <button class="op-btn" onclick="confirmAction('RESTART')">Restart miner</button>
 <button onclick="sendCmd('STATUS')">STATUS</button>
 <button onclick="sendCmd('HELP')">HELP</button></div>
-<h3 style="margin-top:26px">Command log</h3><div id="cmdLog" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
-<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
+<h3 style="margin-top:26px">Command log</h3><div id="cmdLog" aria-live="polite" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
+<div class="phone" style="margin:0 auto;width:100%"><div class="phone-head"><img loading="lazy" src="assets/taopocket-logo.svg" alt=""><div><b>TaoPocket</b><small><span class="dot" style="width:6px;height:6px"></span>Chat preview</small></div><span class="mode live" style="margin-left:auto"><i></i>LIVE MINER</span></div>
 <div class="chat" id="chat2"></div></div>
 </div></section>
 
@@ -1243,7 +1267,7 @@ canvas.chart.mid{height:170px}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[<>&"]/g,'');
-const state={running:true,score:'—',uptime:'—',lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
+const state={running:false,known:false,score:'—',uptime:'—',lastSource:null,updatedAt:null,lastSeenAt:null,busy:false,log:[],activity:[],tpl:'Text',
  miners:[{n:'alpha-01 · UID 1',s:'NetUID 824 · Validator UID 2',score:'—',up:'—',hb:'live agent',main:true}],
  subnets:[{n:'TaoPocket (testnet)',t:'Developer tools',uid:'824',st:'Live testnet'}],
  deployments:[{n:'TaoPocket · NetUID 824',when:'Registered block 8,775,234 · extrinsic 8775234-0006',st:'LIVE · testnet',real:true}],
@@ -1308,6 +1332,9 @@ function minerAction(m){
   :'<button class="btn primary sm op-btn" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
 function render(){
  const r=state.running;
+ document.querySelectorAll('.agent-mode').forEach(e=>{e.className=e.className.replace(/\b(live|offline)\b/g,'').trim()+' '+(state.known&&r?'live':'offline');e.innerHTML='<i></i>'+(!state.known?'CHECKING':r?'LIVE · TESTNET':'OFFLINE');});
+ document.querySelectorAll('.agent-mode-text').forEach(e=>e.textContent=!state.known?'checking heartbeat…':r?'live heartbeat · NetUID 824':'agent offline — chain data live, heartbeat paused');
+ if(!state.known){$('pvStatus').textContent='Checking…';$('pvSince').textContent='alpha-01 · Miner UID 1 · checking heartbeat';}
  $('pvStatus').textContent=r?'Running':'STOPPED';$('pvDot').className='dot pulse'+(r?'':' off');
  $('pvSince').textContent=r?'alpha-01 · Miner UID 1 · live heartbeat':'alpha-01 · Miner UID 1 · last known before stop';
  $('pvRiskD').textContent=r?'from heartbeat age':'last known · not live';
@@ -1331,10 +1358,10 @@ function render(){
  $('minerRows').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
   const hb=m.main?(r?'live · just now':'last known '+(seen||'before stop')):m.hb;
   const st=m.main?(off?'<span class="mode offline"><i></i>OFFLINE · STOPPED</span>':'<span class="mode live"><i></i>LIVE · RUNNING</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
-  return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b>'+(m.main?' <span class="mode live"><i></i>LIVE</span>':'')+'</td><td>'+m.s+'</td>'+
+  return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b>'+(m.main?(r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>OFFLINE</span>'):'')+'</td><td>'+m.s+'</td>'+
   '<td>'+st+'</td><td>'+(m.main?state.score:m.score)+'/100'+(off?' <span class="last-known">last known</span>':'')+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join('');
  $('minerCards').innerHTML=state.miners.map(m=>{const off=m.main&&!r;
-  return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>OFFLINE</span>')+
+  return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main&&r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>OFFLINE</span>')+
   '<span class="pill '+(off?'bad':m.main?'ok':'sky')+'">'+(m.main?(off?'STOPPED':'RUNNING'):'NOT CONNECTED')+'</span></div>'+
   '<div class="mc-sub">'+m.s+'</div>'+
   '<div class="mc-grid"><div><small>Health'+(off?' · last known':'')+'</small><b>'+(m.main?state.score:m.score)+'/100</b></div>'+
@@ -1351,6 +1378,7 @@ function render(){
 /* ---------- shared live testnet-miner state (/api/state) ---------- */
 function applySharedState(d,announce){
  if(!d||!d.state)return;
+ state.known=true;
  const was=state.running;
  state.running=d.state.status==='RUNNING';
  state.score=d.state.score;
@@ -1387,8 +1415,8 @@ async function pollSharedState(){
  try{
   const r=await fetch('/api/state',{cache:'no-store'});
   const d=await r.json().catch(()=>({}));
-  if(r.ok&&d.ok)applySharedState(d,true);
- }catch(e){}}
+  if(r.ok&&d.ok)applySharedState(d,true);else{state.known=true;state.running=false;render();}
+ }catch(e){state.known=true;state.running=false;render();}}
 function setBusy(busy,label){
  state.busy=busy;
  document.querySelectorAll('.op-btn').forEach(b=>{b.disabled=busy;});
@@ -1769,7 +1797,7 @@ const shortA=a=>a?a.slice(0,6)+'…'+a.slice(-5):'—';
 async function loadProof(){
  const badge=$('proofBadge'),bt=$('proofBadgeText'),err=$('proofError');
  try{
-  const r=await fetch('/api/testnet-proof',{cache:'no-store'});
+  const r=await fetchTimeout('/api/testnet-proof',10000);
   const d=await r.json();
   if(!r.ok||!d.ok)throw new Error(d.error||'RPC unavailable');
   proofData.owner=d.ownerColdkey;proofData.hotkey=d.ownerHotkey;proofData.tx=d.registration.txHash;
@@ -1792,7 +1820,7 @@ async function loadProof(){
    $('proofDesc').textContent='Live testnet subnet · Miner UID 1 · Validator UID 2';
    if(d.identity.website){$('proofSite').href=d.identity.website;try{$('proofSite').textContent=new URL(d.identity.website).hostname;}catch(_){}}
    if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;}
-  $('proofChecked').textContent='Last checked: '+new Date(d.checkedAt).toLocaleTimeString();
+  $('proofChecked').textContent='Last updated: '+new Date(d.checkedAt).toLocaleTimeString();const su=$('subnetUpdated');if(su)su.textContent='Chain data last updated: '+new Date(d.checkedAt).toLocaleTimeString();
   renderMetagraph(d);
   err.style.display='none';
  }catch(e){
@@ -1801,8 +1829,10 @@ async function loadProof(){
   ['proofState','proofBlock','proofBalance'].forEach(id=>$(id).classList.remove('skeleton'));
   $('proofState').textContent='Unverified now';
   $('proofChecked').textContent='Last checked: '+new Date().toLocaleTimeString();
-  err.textContent='⚠ Could not reach Bittensor testnet RPC just now — showing registration record only (NetUID 824, block 8,775,234). Tap Refresh proof to retry.';
-  err.style.display='block';}}
+  err.innerHTML='⚠ RPC unreachable — showing registration record only (NetUID 824, block 8,775,234). <button class="btn secondary sm" onclick="loadProof()">Retry</button>';
+  err.style.display='block';
+  const su=$('subnetUpdated');if(su)su.innerHTML='Chain data unavailable. <button class="btn secondary sm" onclick="loadProof()">Retry</button>';
+  ['subnetRows','mgRows'].forEach(id=>{const el=$(id);if(el&&el.querySelector('.skel-row'))el.innerHTML='<tr><td colspan="11" class="chain-err">RPC unreachable. <button class="btn secondary sm" onclick="loadProof()">Retry</button></td></tr>';});}}
 document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',async()=>{
  const v=proofData[b.dataset.copy];if(!v)return;
  try{await navigator.clipboard.writeText(v);b.textContent='Copied ✓';toast('Copied','Value copied to clipboard.');}
@@ -1810,6 +1840,9 @@ document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',asy
  setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);}));
 $('proofRefresh').addEventListener('click',()=>{loadProof();toast('Refreshing proof','Reading Bittensor testnet chain…');});
 
+function toggleJudge(){const on=document.body.classList.toggle('judge');$('judgeToggle').setAttribute('aria-pressed',on);$('judgeToggle').textContent=on?'Dev View':'Judge View';toast(on?'Judge View on':'Dev View on',on?'Simulated features hidden — only what works now.':'Everything shown with technical labels.');}
+function toggleMenu(b){const m=$('mobileLinks');const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open);}
+async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
 /* ---------- init ---------- */
 addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');
 addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
