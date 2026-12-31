@@ -571,3 +571,9 @@ body.light{--bg:#F4F6FA;--bg-2:#E9EEF6;--panel:#fff;--panel-2:#fff;--panel-3:#EE
 body.light .box,body.light .kpi,body.light .card,body.light .sys-expand{background:#fff;color:#43536B}
 body.light h1,body.light h2,body.light h3,body.light .kpi b,body.light .sys-pill{color:#13203A}
 @media(max-width:860px){.how-demo{grid-template-columns:1fr}.proof-banner{gap:8px 12px}}
+
+/* Miners prominent status + chart */
+.miner-hero{border-color:rgba(255,138,61,.35)}
+.mh-top{display:flex;align-items:flex-start;gap:12px}.mh-top .dot{margin-top:10px;flex:none}.mh-top small{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}.mh-top h3{margin:2px 0;font-size:28px}.mh-top p{margin:0;color:var(--mut);font-size:13px}.mh-top .mode{margin-left:auto;flex:none}
+.mh-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.mh-grid small{display:block;color:var(--faint);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}.mh-grid b{display:block;color:#fff;font-size:20px;margin:3px 0;font-variant-numeric:tabular-nums}.mh-grid span{color:var(--mut);font-size:11.5px}
+@media(max-width:760px){.mh-grid{grid-template-columns:repeat(2,1fr)}.mh-top h3{font-size:24px}}

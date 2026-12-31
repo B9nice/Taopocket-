@@ -110,13 +110,19 @@ function render(){
    '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+(m.main?uptimeLabel():m.up)+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join(''):'<tr><td colspan="8">No miners match your search/filter.</td></tr>';
  $('minerCards').innerHTML=_miners.length?_miners.map(m=>{const off=m.main&&!r;
   return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main&&r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>'+(m.main?lc:'OFFLINE')+'</span>')+
-  '<span class="pill '+(off?'bad':m.main?'ok':'sky')+'">'+(m.main?lc:'NOT CONNECTED')+'</span></div>'+
+  '</div>'+
   '<div class="mc-sub">'+m.s+'</div>'+
   '<div class="mc-grid"><div><small>Health'+(state.score==null&&state.lastScore!=null?' · last known':'')+'</small><b>'+(m.main?scoreLabel():m.score+'/100')+'</b></div>'+
   '<div><small>Uptime</small><b>'+(m.main?uptimeLabel():m.up)+'</b></div>'+
   '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(!disp?'checking':state.fresh?'fresh':('last '+(seen||'not recorded'))):m.hb)+'</b></div>'+
   '<div><small>Risk</small><b style="font-size:13px">'+(m.main?state.risk:'—')+'</b></div></div>'+
   (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join(''):'<div class="empty"><b>No miners match</b>Clear search/filter.</div>';
+ const _ms=$('mStatus');if(_ms){_ms.textContent=!disp?'Checking…':r?'Running':lc;$('mDot').className='dot pulse'+(r?'':' off');const mm2=$('mMode');mm2.className='mode '+(r?'live':'offline');mm2.innerHTML='<i></i>'+(!disp?'CHECKING':r?'LIVE · RUNNING':lc);
+ $('mSince').textContent=!disp?'Checking heartbeat…':r?'Fresh heartbeat · acknowledged · Validator UID 2 scoring':lc+' · desired '+(state.enabled?'RUNNING':'STOPPED')+' · last heartbeat '+(seen||'not recorded')+' · figures last known';
+ $('mHealth').textContent=scoreLabel();$('mHealthD').textContent=state.score!=null?'live validator score':'last known / collecting';
+ const _vs=state.agent&&state.agent.validatorScore;$('mVal').textContent=_vs!=null?_vs+'/100':'Collecting';$('mValD').textContent=state.agent&&state.agent.validatorFresh?'fresh challenge score':'last known / stale';
+ $('mUp').textContent=uptimeLabel();$('mHb').textContent=seen||'Collecting';$('mHbD').textContent=state.fresh?'fresh heartbeat':'stale / stopped';$('mRisk').textContent=disp?state.risk:'Unknown';
+ const _hist=(state.agent&&state.agent.history)||[];$('mChartMeta').textContent=_hist.length?_hist.length+' recorded validator rounds':'Collecting recorded rounds';}
  $('deployList').innerHTML=state.deployments.map(d=>
   '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
   '<span class="mode '+(d.real?'live':'demo')+'" style="margin-left:auto"><i></i>'+esc(d.st)+'</span></div>').join('');
@@ -542,11 +548,13 @@ function renderMetagraph(d){
 function drawAll(){
  const pts=histPoints();
  legend('lgScore','cScore',SCORE_SERIES);
+ legend('lgMiner','cMiner',SCORE_SERIES);
  legend('lgMain','cMain',SCORE_SERIES);
  legend('lgLat','cLat',LAT_SERIES);
  legend('lgHb','cHb',HB_SERIES);
  lineChart('pvChart',pts,[SCORE_SERIES[0]],{lMin:0,lMax:100});
  lineChart('cScore',pts,SCORE_SERIES,{lMin:0,lMax:100,rMin:0,rMax:100});
+ lineChart('cMiner',pts,SCORE_SERIES,{lMin:0,lMax:100,rMin:0,rMax:100});
  lineChart('cMain',pts,SCORE_SERIES,{lMin:0,lMax:100,rMin:0,rMax:100});
  lineChart('cLat',pts,LAT_SERIES,{lMin:0,lUnit:'ms'});
  lineChart('cHb',pts,HB_SERIES,{lMin:0,lUnit:'s',threshold:90,thresholdLabel:'stale 90s'});
