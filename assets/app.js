@@ -226,11 +226,35 @@ function sendFromInput(){sendCmd($('chatIn').value);$('chatIn').value='';}
 async function runLiveChecks(){
  const box=$('liveChecks');box.style.display='block';box.textContent='Checking live testnet…';
  try{
-  const name=$('subnetName').value.trim();
-  const r=await fetch('/api/deployer'+(name?'?name='+encodeURIComponent(name):''));const d=await r.json();
+  const params=new URLSearchParams();
+  const name=$('subnetName').value.trim(); if(name)params.set('name',name);
+  const ck=$('deployColdkey')?$('deployColdkey').value.trim():''; if(ck)params.set('coldkey',ck);
+  const hk=$('deployHotkey')?$('deployHotkey').value.trim():''; if(hk)params.set('hotkey',hk);
+  const w=$('deployWallet')?$('deployWallet').value.trim():''; if(w)params.set('wallet',w);
+  const hn=$('deployHotkeyName')?$('deployHotkeyName').value.trim():''; if(hn)params.set('hotkeyName',hn);
+  const r=await fetch('/api/deployer?'+params.toString());const d=await r.json();
   if(!d.ok)throw new Error(d.error||'check failed');
-  window._deployCost=d.registrationCostTestTao;box.innerHTML='<b>'+esc(d.dryRun)+'</b><br>Cost: <b>'+d.registrationCostTestTao+' test TAO</b> · Owner balance: <b>'+Number(d.ownerBalanceTestTao).toFixed(3)+' test TAO</b><br>Rate limit: '+d.rateLimitBlocks+' blocks · next allowed block '+d.nextAllowedBlock+' · current '+d.currentBlock+' ('+(d.rateLimitReady?'window passed':'wait '+d.blocksRemaining+' blocks')+')<br>Total testnet subnets: '+d.totalNetworks+(d.name?'<br>Name “'+esc(d.name)+'”: '+(d.nameValid?'valid':'invalid — use 2–32 letters/numbers/spaces'):'')+'<br><small>LIVE chain data · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · No subnet registered, no test TAO spent. Registration needs separate approval.</small>';
- }catch(e){box.innerHTML='Live check unavailable: '+esc(e.message)+'. Simulation below still registers nothing.';}
+  window._deployCost=d.registrationCostTestTao;window._deployCommands=d.commands;
+  const checks=(d.checks||[]).map(c=>'<div>'+(c.pass===true?'✅':c.pass===false?'⏳':'ℹ️')+' <b>'+esc(c.label)+'</b>'+(c.value?' — '+esc(String(c.value)):'')+'</div>').join('');
+  box.innerHTML='<b>'+esc(d.dryRun)+'</b><br>Live cost: <b>'+d.registrationCostTestTao+' test TAO</b> · Balance ('+esc(d.balanceFor)+'): <b>'+Number(d.balanceTestTao).toFixed(3)+' test TAO</b><br>Rate limit: one registration per '+d.rateLimitBlocks+' blocks per coldkey · current block '+d.currentBlock+' · total testnet subnets '+d.totalNetworks+'<div style="margin-top:8px">'+checks+'</div><small>LIVE chain data · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · Checking spends nothing. You sign in btcli; TaoPocket holds no keys.</small>';
+  const dc=$('deployCommands');
+  if(dc&&d.commands){dc.style.display=d.ready?'block':'none';
+   $('deployCmdText').textContent='# 1) Dry-run first (free, catches problems)\n'+d.commands.dryRun+'\n\n# 2) Register — btcli asks your password + confirmation\n'+d.commands.register+'\n\n# 3) After the chain delay, start it (use your new NetUID)\n'+d.commands.start;}
+ }catch(e){box.innerHTML='Live check unavailable: '+esc(e.message);}
+}
+function copyDeployCommands(){const t=$('deployCmdText').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Commands copied','Dry-run first. You sign in btcli.'));else toast('Copy failed','Select the commands and copy manually.');}
+async function verifyDeployment(){
+ const box=$('verifyResult');box.style.display='block';box.textContent='Reading subnet owner from chain…';
+ try{
+  const params=new URLSearchParams({verifyNetuid:$('verifyNetuid').value.trim()});
+  const ck=$('deployColdkey').value.trim(); if(ck)params.set('coldkey',ck);
+  const r=await fetch('/api/deployer?'+params.toString());const d=await r.json();
+  if(!d.ok)throw new Error(d.error||'verify failed');
+  box.innerHTML=d.registered
+   ?(d.matchesColdkey===true?'✅ <b>Verified yours.</b> NetUID '+d.verifyNetuid+' owner on chain matches your coldkey.<br>Owner: <code>'+esc(d.owner)+'</code><br>Owner hotkey: <code>'+esc(d.ownerHotkey||'—')+'</code><br><small>Block '+d.currentBlock+' · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · '+esc(d.note)+'</small>'
+     :'ℹ️ <b>Registered, owner differs.</b> NetUID '+d.verifyNetuid+' owner: <code>'+esc(d.owner)+'</code>'+(d.matchesColdkey===false?'<br>That is not the coldkey you pasted.':'')+'<br><small>Block '+d.currentBlock+' · '+esc(d.note)+'</small>')
+   :'⏳ <b>Not registered yet.</b> '+esc(d.note)+'<br><small>Block '+d.currentBlock+'</small>';
+ }catch(e){box.innerHTML='Verify unavailable: '+esc(e.message);}
 }
 runLiveChecks();
 /* ---------- deployer simulation ---------- */
@@ -669,7 +693,7 @@ try{if(localStorage.getItem('taopocket-theme')==='light')document.body.classList
 function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').innerHTML=html;$('infoModal').classList.add('open');}
 function closeInfo(){$('infoModal').classList.remove('open');}
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')closeInfo();});
-function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🎓 <b style="color:#fff">DEMO:</b> Guided deployer rehearsal — live cost/balance checks, but it registers nothing and spends no test TAO.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
+function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🚀 <b style="color:#fff">DEPLOYER:</b> Live cost/balance checks for your public coldkey, then you sign the real testnet registration in btcli. TaoPocket holds no keys. A labelled rehearsal is still available.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
 function openAddMiner(){openInfo('Add another miner','<p>In production, you would install the TaoPocket agent on any miner server and connect it here. That public one-command installer is <b style="color:#fff">not published yet</b>, so we do not show a fake install command.</p><p style="margin-top:10px">Today: alpha-01 (UID 1) on NetUID 824 is the live miner. Follow progress in the <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" style="color:var(--tang-2)">GitHub repo</a>.</p>');}
 async function watchBlock(){const b=$('watchBtn');const before=chartState.proof?chartState.proof.currentBlock:null;
  if(b){b.disabled=true;b.textContent='Watching chain…';}
