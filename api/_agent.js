@@ -41,10 +41,17 @@ const blobSdk = () => (blobP ||= import("@vercel/blob"));
 
 async function blobRead() {
   const { get } = await blobSdk();
-  const r = await get(BLOB_PATH, { access: "private", useCache: false });
-  if (!r || r.statusCode !== 200 || !r.stream) return null;
-  const t = await new Response(r.stream).text();
-  return t ? JSON.parse(t) : null;
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await get(BLOB_PATH, { access: "private", useCache: false });
+      if (!r || r.statusCode !== 200 || !r.stream) return null;
+      const t = await new Response(r.stream).text();
+      return t ? JSON.parse(t) : null;
+    } catch (e) { last = e; await new Promise((r) => setTimeout(r, 300 * (i + 1))); }
+  }
+  console.error("agent blobRead failed:", last?.message || last);
+  throw last;
 }
 async function blobWrite(v) {
   const { put } = await blobSdk();
@@ -71,7 +78,7 @@ export async function readAgent() {
     if (kvConfig()) { const v = await kv(["GET", KV_KEY]); raw = typeof v === "string" ? JSON.parse(v) : v; }
     else if (blobOn()) raw = await blobRead();
     if (raw && typeof raw === "object") Object.assign(store, fresh(), raw);
-  } catch { /* warm copy stands */ }
+  } catch (e) { console.error("readAgent failed:", e?.message || e); }
   return store;
 }
 export async function writeAgent(mut) {
@@ -81,7 +88,7 @@ export async function writeAgent(mut) {
   try {
     if (kvConfig()) await kv(["SET", KV_KEY, JSON.stringify(store)]);
     else if (blobOn()) await blobWrite(store);
-  } catch { /* warm copy updated */ }
+  } catch (e) { console.error("writeAgent persist failed:", e?.message || e); }
   return store;
 }
 

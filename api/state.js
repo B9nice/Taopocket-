@@ -31,7 +31,15 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     const state = await readState();
     const { readAgent, agentMetrics } = await import("./_agent.js");
-    const metrics = agentMetrics(await readAgent());
+    let metrics = agentMetrics(await readAgent());
+    if (!metrics.heartbeatAt) {
+      // Blob read can fail in a cold instance while /api/agent is warm;
+      // fall back to the agent endpoint so the dashboard stays truthful.
+      try {
+        const r = await fetch("https://taopocket.vercel.app/api/agent?lite=1", { cache: "no-store" });
+        if (r.ok) { const d = await r.json(); if (d.metrics?.heartbeatAt) metrics = d.metrics; }
+      } catch {}
+    }
     return res.status(200).json({
       ok: true,
       route: "state",
