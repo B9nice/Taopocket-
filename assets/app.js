@@ -622,7 +622,7 @@ function closeMenu(){const m=$('mobileLinks');if(m)m.classList.remove('open');co
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
 
-const LANDING_TABS=['product','mine','features','how','whatsapp','deploy','security'];
+const LANDING_TABS=['product','features','how','whatsapp','deploy','security'];
 function showSplash(){document.body.classList.add('splash');closeMenu();try{history.replaceState(null,'','#welcome');}catch(e){}window.scrollTo(0,0);}
 function enterSite(tab){document.body.classList.remove('splash');showLanding(tab||'product');}
 function showLanding(tab){
@@ -635,7 +635,7 @@ function showLanding(tab){
  closeMenu();
  try{history.replaceState(null,'','#'+tab);}catch(e){}
  window.scrollTo({top:0,behavior:'instant'});
- if(tab==='deploy')loadProof();if(tab==='mine'){checkWallet(false);checkMinerAgent(false);}
+ if(tab==='deploy')loadProof();
 }
 window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(t==='welcome')showSplash();else if(LANDING_TABS.includes(t))showLanding(t);});
 /* ---------- init ---------- */
@@ -670,7 +670,7 @@ function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').inn
 function closeInfo(){$('infoModal').classList.remove('open');}
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')closeInfo();});
 function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🎓 <b style="color:#fff">DEMO:</b> Guided deployer rehearsal — live cost/balance checks, but it registers nothing and spends no test TAO.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
-function openAddMiner(){closeApp();location.hash='mine';showLanding('mine');toast('Add your miner','Mine tab: create wallet, claim, register, pair, install the agent.');}
+function openAddMiner(){openInfo('Add another miner','<p>In production, you would install the TaoPocket agent on any miner server and connect it here. That public one-command installer is <b style="color:#fff">not published yet</b>, so we do not show a fake install command.</p><p style="margin-top:10px">Today: alpha-01 (UID 1) on NetUID 824 is the live miner. Follow progress in the <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" style="color:var(--tang-2)">GitHub repo</a>.</p>');}
 async function watchBlock(){const b=$('watchBtn');const before=chartState.proof?chartState.proof.currentBlock:null;
  if(b){b.disabled=true;b.textContent='Watching chain…';}
  toast('Watching NetUID 824','Refreshing live RPC — no transaction is sent.');
@@ -710,76 +710,3 @@ function syncPolish(){const now=new Date().toLocaleTimeString();
  const lu=$('lastUpdated');if(lu)lu.textContent='Last checked: '+now+' · live APIs';
  const up=$('kUpProg');if(up)up.style.width=(state.uptime!=null?100:state.agent?Math.min(100,(state.agent.uptimeSampleIntervals||0)*10):15)+'%';}
 setInterval(syncPolish,2000);syncPolish();
-
-/* ===== real testnet mining flow ===== */
-let miningWallet=null;
-try{miningWallet=JSON.parse(localStorage.getItem('taopocket-mining-wallet')||'null');}catch(e){}
-function savePublicWallet(){try{localStorage.setItem('taopocket-mining-wallet',JSON.stringify({coldkey:miningWallet.coldkey,hotkey:miningWallet.hotkey}));}catch(e){}}
-function showWalletAddresses(){$('walletOut').hidden=false;$('wCold').textContent=miningWallet.coldkey;$('wHot').textContent=miningWallet.hotkey;}
-async function createMiningWallet(){
- const b=$('createWalletBtn');b.disabled=true;b.textContent='Creating on your device…';
- try{
-  if(!window.TaoWallet)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/wallet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-  const w=await window.TaoWallet.create();
-  miningWallet={coldkey:w.coldkey,hotkey:w.hotkey};savePublicWallet();showWalletAddresses();
-  $('wColdMn').textContent=w.coldMnemonic;$('wHotMn').textContent=w.hotMnemonic;
-  $('mnemonicBox').hidden=false;$('revealBtn').textContent='Hide recovery phrases';
-  b.textContent='Wallet created ✓';toast('Wallet created','Phrases shown once below — write them on paper now.');
-  checkWallet(false);
- }catch(e){b.disabled=false;b.textContent='Create wallet on this device';toast('Wallet failed','Could not load the wallet library. Check connection and retry.');}
-}
-function toggleMnemonic(){const box=$('mnemonicBox');box.hidden=!box.hidden;$('revealBtn').textContent=box.hidden?'Show recovery phrases':'Hide recovery phrases';}
-function mnemonicSaved(){if($('savedCheck').checked){$('mnemonicBox').hidden=true;$('wColdMn').textContent='';$('wHotMn').textContent='';$('revealBtn').hidden=true;toast('Phrases hidden','They are cleared from this page. Your paper copy is the only backup.');}}
-function useExistingWallet(){
- const c=$('inCold').value.trim(),h=$('inHot').value.trim();
- if(!/^5[1-9A-HJ-NP-Za-km-z]{46,47}$/.test(c)||(h&&!/^5[1-9A-HJ-NP-Za-km-z]{46,47}$/.test(h))){toast('Check addresses','Paste valid public coldkey/hotkey addresses (starting with 5). Never paste a phrase.');return;}
- miningWallet={coldkey:c,hotkey:h||null};savePublicWallet();showWalletAddresses();checkWallet(true);
-}
-async function checkWallet(manual){
- if(!miningWallet||!miningWallet.coldkey){if(manual)toast('No wallet yet','Create a wallet or paste public addresses first.');return;}
- $('mChecked').textContent='Reading Bittensor testnet chain…';
- try{
-  const q='/api/wallet?coldkey='+encodeURIComponent(miningWallet.coldkey)+(miningWallet.hotkey?'&hotkey='+encodeURIComponent(miningWallet.hotkey):'');
-  const r=await fetchTimeout(q,12000);const d=await r.json();
-  if(!d.ok)throw new Error(d.error||'chain check failed');
-  $('mBal').textContent='τ'+d.coldBalanceTestTao.toFixed(4);
-  $('mBurn').textContent=d.registrationBurnTestTao!=null?'τ'+d.registrationBurnTestTao:'—';
-  $('mUid').textContent=d.registered?('UID '+d.uid):'Not registered';
-  $('mUidSub').textContent=d.registered?'hotkey found on NetUID 824':(d.canAffordRegistration?'balance covers burn — register in step 3':'claim test TAO first (step 2)');
-  $('mEm').textContent=d.emissionTestTao!=null?'τ'+d.emissionTestTao.toFixed(4):'—';
-  $('mChecked').textContent='Live chain · block '+fmtN(d.currentBlock)+' · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · test TAO, no cash value.';
-  if(manual)toast('Chain checked','Balance τ'+d.coldBalanceTestTao.toFixed(4)+(d.registered?' · UID '+d.uid:' · not registered yet'));
- }catch(e){$('mChecked').textContent='Chain check failed: '+e.message+' — tap Refresh to retry.';}
-}
-if(miningWallet&&miningWallet.coldkey){showWalletAddresses();}
-async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1600);}}catch(e){toast('Copy failed','Long-press the text to copy it manually.');}}
-
-async function pairMiner(){
- if(!miningWallet||!miningWallet.hotkey){toast('No hotkey yet','Create a wallet or paste public addresses first (step 1).');return;}
- const b=$('pairBtn');b.disabled=true;b.textContent='Verifying registration on chain…';
- try{
-  const r=await fetchTimeout('/api/miners',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pair',hotkey:miningWallet.hotkey,coldkey:miningWallet.coldkey})},15000);
-  const d=await r.json();if(!d.ok)throw new Error(d.error||'pairing failed');
-  $('pairOut').hidden=false;
-  $('installCmd').textContent='curl -fsSL https://taopocket.vercel.app/install-agent.sh -o install-agent.sh && TAOPOCKET_HOTKEY='+miningWallet.hotkey+' TAOPOCKET_TOKEN='+d.token+' sh install-agent.sh && ~/taopocket-agent/run.sh';
-  $('linkCodeNote').innerHTML='Telegram alerts for UID '+d.miner.uid+': open <b>@Taopocketbot</b> and send <b>/link '+d.linkCode+'</b> within 30 minutes.';
-  b.textContent='Paired ✓ UID '+d.miner.uid;toast('Miner paired','UID '+d.miner.uid+' verified on chain. Run the install command on your server.');
-  checkMinerAgent(false);
- }catch(e){toast('Pairing failed',e.message);}
- b.disabled=false;if(b.textContent.indexOf('Paired')!==0)b.textContent='Pair my miner';
-}
-async function checkMinerAgent(manual){
- if(!miningWallet||!miningWallet.hotkey)return;
- try{
-  const r=await fetchTimeout('/api/miners?hotkey='+encodeURIComponent(miningWallet.hotkey),12000);
-  const d=await r.json();
-  if(!d.ok){$('aStatus').textContent='Not paired';if(manual)toast('Not paired yet','Register (step 3), then Pair my miner (step 5).');return;}
-  const m=d.miner;
-  $('aStatus').textContent=m.status==='RUNNING'?'🟢 RUNNING':m.status==='OFFLINE'?'🔴 OFFLINE':'⏳ Waiting for agent';
-  $('aHb').textContent=m.heartbeatAgeS!=null?'heartbeat '+m.heartbeatAgeS+'s ago':'no heartbeat yet — start the agent';
-  $('aScore').textContent=m.score!=null?m.score+'/100':(m.lastKnownScore!=null?'last '+m.lastKnownScore+'/100':'—');
-  $('aScoreD').textContent=m.scoreDetail||'scored every ~60s';
-  $('aBeats').textContent=m.beats;$('aAlerts').textContent=m.alertChats?m.alertChats+' chat linked':'not linked';
-  if(manual)toast('Agent '+m.status,'UID '+m.uid+(m.score!=null?' · score '+m.score+'/100':''));
- }catch(e){if(manual)toast('Agent check failed',e.message);}
-}

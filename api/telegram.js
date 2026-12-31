@@ -13,7 +13,6 @@
 
 import crypto from "node:crypto";
 import { commandOf, replyForState, sharedAlertSubscription, sharedCommand } from "./_miner.js";
-import { linkTelegramChat, minersForChat } from "./_miners.js";
 
 const seenUpdateIds = new Map(); // update_id -> timestamp; warm-instance guard
 const SEEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -147,7 +146,7 @@ export default async function handler(req, res) {
       purpose: "public judge fallback; WhatsApp remains the main product",
       configured: cfg,
       readyToReceive: cfg.botToken,
-      commands: ["/start", "STATUS", "RESTART", "STOP", "HELP", "/alerts", "/alertsoff", "/link CODE", "/myminer"],
+      commands: ["/start", "STATUS", "RESTART", "STOP", "HELP", "/alerts", "/alertsoff"],
     });
   }
 
@@ -185,27 +184,6 @@ export default async function handler(req, res) {
   const message = callback?.message || update?.message;
   const chatId = message?.chat?.id;
   const text = callback?.data || message?.text || "";
-  const linkMatch = String(text || "").trim().match(/^\/link(?:@[A-Za-z0-9_]+)?\s+(\d{6})\s*$/i);
-  const myMiner = /^\/myminer(?:@[A-Za-z0-9_]+)?\s*$/i.test(String(text || "").trim());
-  if ((linkMatch || myMiner) && chatId) {
-    let reply;
-    if (linkMatch) {
-      const out = await linkTelegramChat(linkMatch[1], chatId).catch(() => ({ ok: false, error: "Linking failed just now — try again." }));
-      reply = out.ok
-        ? `🔔 Linked! Telegram alerts ON for your miner UID ${out.uid} on NetUID 824. I will ping you here if it stops sending heartbeats, and when it recovers. Send /myminer anytime for its status.`
-        : `TaoPocket: ${out.error}`;
-    } else {
-      const mine = await minersForChat(chatId).catch(() => []);
-      reply = mine.length
-        ? mine.map((m) => `⛏️ Your miner UID ${m.uid}: ${m.status}${m.score != null ? ` · score ${m.score}/100` : ""}${m.heartbeatAgeS != null ? ` · heartbeat ${m.heartbeatAgeS}s ago` : " · no heartbeat yet"}. (NetUID 824 testnet)`).join("\n")
-        : "No miner linked to this chat yet. Pair in the Mine tab at taopocket.vercel.app, then send /link CODE here.";
-    }
-    try {
-      if (callback?.id) await telegramApi("answerCallbackQuery", { callback_query_id: callback.id });
-      await telegramApi("sendMessage", { chat_id: chatId, text: reply, reply_markup: COMMAND_KEYBOARD, disable_web_page_preview: true });
-    } catch {}
-    return res.status(200).json({ ok: true, route: "telegram", answered: [{ command: linkMatch ? "/link" : "/myminer" }] });
-  }
   const alertAction = telegramAlertActionOf(text);
   const command = alertAction ? null : telegramCommandOf(text);
   let reply = null;

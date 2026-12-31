@@ -104,9 +104,6 @@ export function freshCore() {
     history: [],
     // Telegram /alerts subscribers.
     alertSubscribers: [],
-    // Paired external miners (new UIDs): hotkey -> record. Token/link
-    // codes stored only as hashes; no wallet keys ever.
-    miners: {},
     // Dashboard control rate-limit buckets (hashed actor keys only).
     controlRate: { global: [], actors: {} },
   };
@@ -123,7 +120,6 @@ function normalizeCore(raw) {
   doc.alertSubscribers = Array.isArray(doc.alertSubscribers)
     ? [...new Set(doc.alertSubscribers.map(String).filter((id) => /^-?\d+$/.test(id)))].slice(0, 1000)
     : [];
-  if (!doc.miners || typeof doc.miners !== "object" || Array.isArray(doc.miners)) doc.miners = {};
   if (!doc.controlRate || typeof doc.controlRate !== "object") doc.controlRate = { global: [], actors: {} };
   if (!Array.isArray(doc.controlRate.global)) doc.controlRate.global = [];
   if (!doc.controlRate.actors || typeof doc.controlRate.actors !== "object") doc.controlRate.actors = {};
