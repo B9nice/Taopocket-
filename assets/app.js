@@ -593,9 +593,10 @@ document.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',asy
  setTimeout(()=>b.textContent=b.dataset.copy==='tx'?'Copy tx':'Copy',1600);}));
 $('proofRefresh').addEventListener('click',()=>{loadProof();toast('Refreshing proof','Reading Bittensor testnet chain…');});
 
-function toggleJudge(){const on=document.body.classList.toggle('judge');document.querySelectorAll('.judge-toggle').forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'Dev View':'Judge View';});const d=$('judgeDesc');if(d)d.textContent=on?'Simulation & sandbox hidden — tap Dev View to show all':'Hide simulation & sandbox — show only what works now';if(on)closeMenu();window.scrollTo({top:0,behavior:'smooth'});toast(on?'Judge View on':'Dev View on',on?'Simulation & sandbox hidden — only what works now.':'Everything shown, simulation labelled.');}
-function toggleMenu(b){const m=$('mobileLinks');const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open);}
-function closeMenu(){$('mobileLinks').classList.remove('open');const b=document.querySelector('.hamb');if(b)b.setAttribute('aria-expanded','false');}
+function toggleJudge(){const on=document.body.classList.toggle('judge');document.querySelectorAll('.judge-toggle').forEach(b=>{b.setAttribute('aria-pressed',on);const l=b.querySelector('.js-label');if(l)l.textContent=on?'Dev View':'Judge View';else b.textContent=on?'Dev View':'Judge View';});const d=$('judgeDesc');if(d)d.textContent=on?'Simulation & sandbox hidden — tap Dev View to show all':'Hide simulation & sandbox — show only what works now';if(on)closeMenu();window.scrollTo({top:0,behavior:'smooth'});toast(on?'Judge View on':'Dev View on',on?'Simulation & sandbox hidden — only what works now.':'Everything shown, simulation labelled.');}
+function toggleMenu(b){const m=$('mobileLinks');const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open);const bd=$('menuBackdrop');if(bd)bd.classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}
+function closeMenu(){const m=$('mobileLinks');if(m)m.classList.remove('open');const bd=$('menuBackdrop');if(bd)bd.classList.remove('open');document.body.style.overflow='';const b=document.querySelector('.hamb');if(b)b.setAttribute('aria-expanded','false');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
 
 const LANDING_TABS=['welcome','product','features','how','whatsapp','deploy','security'];
