@@ -622,7 +622,7 @@ function closeMenu(){const m=$('mobileLinks');if(m)m.classList.remove('open');co
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
 
-const LANDING_TABS=['product','features','how','whatsapp','deploy','security'];
+const LANDING_TABS=['product','mine','features','how','whatsapp','deploy','security'];
 function showSplash(){document.body.classList.add('splash');closeMenu();try{history.replaceState(null,'','#welcome');}catch(e){}window.scrollTo(0,0);}
 function enterSite(tab){document.body.classList.remove('splash');showLanding(tab||'product');}
 function showLanding(tab){
@@ -635,7 +635,7 @@ function showLanding(tab){
  closeMenu();
  try{history.replaceState(null,'','#'+tab);}catch(e){}
  window.scrollTo({top:0,behavior:'instant'});
- if(tab==='deploy')loadProof();
+ if(tab==='deploy')loadProof();if(tab==='mine')checkWallet(false);
 }
 window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(t==='welcome')showSplash();else if(LANDING_TABS.includes(t))showLanding(t);});
 /* ---------- init ---------- */
@@ -710,3 +710,46 @@ function syncPolish(){const now=new Date().toLocaleTimeString();
  const lu=$('lastUpdated');if(lu)lu.textContent='Last checked: '+now+' · live APIs';
  const up=$('kUpProg');if(up)up.style.width=(state.uptime!=null?100:state.agent?Math.min(100,(state.agent.uptimeSampleIntervals||0)*10):15)+'%';}
 setInterval(syncPolish,2000);syncPolish();
+
+/* ===== real testnet mining flow ===== */
+let miningWallet=null;
+try{miningWallet=JSON.parse(localStorage.getItem('taopocket-mining-wallet')||'null');}catch(e){}
+function savePublicWallet(){try{localStorage.setItem('taopocket-mining-wallet',JSON.stringify({coldkey:miningWallet.coldkey,hotkey:miningWallet.hotkey}));}catch(e){}}
+function showWalletAddresses(){$('walletOut').hidden=false;$('wCold').textContent=miningWallet.coldkey;$('wHot').textContent=miningWallet.hotkey;}
+async function createMiningWallet(){
+ const b=$('createWalletBtn');b.disabled=true;b.textContent='Creating on your device…';
+ try{
+  if(!window.TaoWallet)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/wallet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  const w=await window.TaoWallet.create();
+  miningWallet={coldkey:w.coldkey,hotkey:w.hotkey};savePublicWallet();showWalletAddresses();
+  $('wColdMn').textContent=w.coldMnemonic;$('wHotMn').textContent=w.hotMnemonic;
+  $('mnemonicBox').hidden=false;$('revealBtn').textContent='Hide recovery phrases';
+  b.textContent='Wallet created ✓';toast('Wallet created','Phrases shown once below — write them on paper now.');
+  checkWallet(false);
+ }catch(e){b.disabled=false;b.textContent='Create wallet on this device';toast('Wallet failed','Could not load the wallet library. Check connection and retry.');}
+}
+function toggleMnemonic(){const box=$('mnemonicBox');box.hidden=!box.hidden;$('revealBtn').textContent=box.hidden?'Show recovery phrases':'Hide recovery phrases';}
+function mnemonicSaved(){if($('savedCheck').checked){$('mnemonicBox').hidden=true;$('wColdMn').textContent='';$('wHotMn').textContent='';$('revealBtn').hidden=true;toast('Phrases hidden','They are cleared from this page. Your paper copy is the only backup.');}}
+function useExistingWallet(){
+ const c=$('inCold').value.trim(),h=$('inHot').value.trim();
+ if(!/^5[1-9A-HJ-NP-Za-km-z]{46,47}$/.test(c)||(h&&!/^5[1-9A-HJ-NP-Za-km-z]{46,47}$/.test(h))){toast('Check addresses','Paste valid public coldkey/hotkey addresses (starting with 5). Never paste a phrase.');return;}
+ miningWallet={coldkey:c,hotkey:h||null};savePublicWallet();showWalletAddresses();checkWallet(true);
+}
+async function checkWallet(manual){
+ if(!miningWallet||!miningWallet.coldkey){if(manual)toast('No wallet yet','Create a wallet or paste public addresses first.');return;}
+ $('mChecked').textContent='Reading Bittensor testnet chain…';
+ try{
+  const q='/api/wallet?coldkey='+encodeURIComponent(miningWallet.coldkey)+(miningWallet.hotkey?'&hotkey='+encodeURIComponent(miningWallet.hotkey):'');
+  const r=await fetchTimeout(q,12000);const d=await r.json();
+  if(!d.ok)throw new Error(d.error||'chain check failed');
+  $('mBal').textContent='τ'+d.coldBalanceTestTao.toFixed(4);
+  $('mBurn').textContent=d.registrationBurnTestTao!=null?'τ'+d.registrationBurnTestTao:'—';
+  $('mUid').textContent=d.registered?('UID '+d.uid):'Not registered';
+  $('mUidSub').textContent=d.registered?'hotkey found on NetUID 824':(d.canAffordRegistration?'balance covers burn — register in step 3':'claim test TAO first (step 2)');
+  $('mEm').textContent=d.emissionTestTao!=null?'τ'+d.emissionTestTao.toFixed(4):'—';
+  $('mChecked').textContent='Live chain · block '+fmtN(d.currentBlock)+' · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · test TAO, no cash value.';
+  if(manual)toast('Chain checked','Balance τ'+d.coldBalanceTestTao.toFixed(4)+(d.registered?' · UID '+d.uid:' · not registered yet'));
+ }catch(e){$('mChecked').textContent='Chain check failed: '+e.message+' — tap Refresh to retry.';}
+}
+if(miningWallet&&miningWallet.coldkey){showWalletAddresses();}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1600);}}catch(e){toast('Copy failed','Long-press the text to copy it manually.');}}

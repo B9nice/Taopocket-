@@ -571,3 +571,23 @@ body.light{--bg:#F4F6FA;--bg-2:#E9EEF6;--panel:#fff;--panel-2:#fff;--panel-3:#EE
 body.light .box,body.light .kpi,body.light .card,body.light .sys-expand{background:#fff;color:#43536B}
 body.light h1,body.light h2,body.light h3,body.light .kpi b,body.light .sys-pill{color:#13203A}
 @media(max-width:860px){.how-demo{grid-template-columns:1fr}.proof-banner{gap:8px 12px}}
+
+/* real testnet mining flow */
+.mine-steps{display:grid;gap:18px;margin-top:28px}
+.mine-step{display:flex;gap:16px;background:var(--bg-2,#0d1526);border:1px solid var(--line);border-radius:18px;padding:22px}
+.mine-num{flex:0 0 38px;height:38px;border-radius:50%;background:var(--tang,#ff8a3d);color:#14100b;font-weight:800;display:grid;place-items:center;font-size:17px}
+.mine-body{flex:1;min-width:0}.mine-body h3{margin:4px 0 8px;font-size:19px}.mine-body p{color:var(--mut);line-height:1.65;margin:0 0 14px}
+.mine-body .btn{margin:0 8px 10px 0}.warn-note{background:rgba(255,138,61,.1);border:1px solid rgba(255,138,61,.35);border-radius:12px;padding:12px 14px;margin-bottom:14px;line-height:1.55;font-size:14px}
+.addr-row{display:grid;gap:4px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.addr-row small{color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.addr-row code{word-break:break-all;font-size:13px;color:#fff}.addr-row .copy-btn{justify-self:start}
+.mnemonic{background:#05080f;border:1px dashed rgba(255,138,61,.5);border-radius:12px;padding:14px;font-size:16px;line-height:1.8;word-spacing:4px;color:#ffd9bd}
+.check-row{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:15px}.check-row input{width:20px;height:20px;accent-color:var(--tang,#ff8a3d)}
+.mine-alt{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.mine-alt summary{cursor:pointer;font-weight:650;margin-bottom:12px}
+.mine-alt input{display:block;width:100%;box-sizing:border-box;margin-bottom:10px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#05080f;color:#fff;font-size:16px}
+.cmd{background:#05080f;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font-size:13px;line-height:1.6;color:#ffd9bd;white-space:pre-wrap;word-break:break-all}
+.mine-dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.mine-dash>div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:4px}
+.mine-dash small{color:var(--faint);text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.mine-dash b{font-size:21px;color:#fff}.mine-dash span{color:var(--mut);font-size:12.5px;line-height:1.45}
+@media(max-width:760px){.mine-step{padding:17px;gap:12px}.mine-num{flex-basis:32px;height:32px}.mine-dash{grid-template-columns:1fr 1fr}}
