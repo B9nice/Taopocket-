@@ -10,7 +10,7 @@
 import crypto from "node:crypto";
 import { readCore, mutateCore, storeBackend } from "./_store.js";
 
-export const HEARTBEAT_INTERVAL_S = 30;
+export const HEARTBEAT_INTERVAL_S = 20;
 export const STALE_AFTER_S = 90;
 export const VALIDATOR_FRESH_S = 240;
 // Uptime is only reported after enough heartbeat intervals in the

@@ -703,7 +703,7 @@ canvas.chart.mid{height:170px}
 </div>
 <div class="proof-foot">
 <button class="btn secondary sm" id="proofRefresh"><svg class="ic sm"><use href="#i-refresh"/></svg>Refresh proof</button>
-<span id="proofChecked">Last checked: —</span><span aria-hidden="true">·</span><span>Source: test.finney.opentensor.ai</span>
+<span id="proofChecked">Last checked: waiting for first RPC verification…</span><span aria-hidden="true">·</span><span>Source: test.finney.opentensor.ai</span>
 </div>
 <p id="proofError" style="display:none;margin-top:13px;font-size:13.5px;color:var(--warn);line-height:1.6"></p>
 </div>
@@ -820,7 +820,7 @@ canvas.chart.mid{height:170px}
 <p class="box-sub">alpha-01 is Miner UID 1, the real testnet miner agent on NetUID 824, scored by Validator UID 2: Stop and Restart here, on Telegram, or via WhatsApp sandbox control its work loop. When stopped or stale, figures are last known values, not live readings.</p>
 <div class="fleet-tools"><input id="minerSearch" type="search" placeholder="Search miner, UID, subnet…" aria-label="Search miners" oninput="render()"><select id="minerFilter" aria-label="Filter by status" onchange="render()"><option value="">All statuses</option><option value="running">Running</option><option value="offline">Not running</option></select><select id="minerSort" aria-label="Sort miners" onchange="render()"><option value="name">Sort: name</option><option value="health">Sort: health</option></select></div>
 <table class="miner-table"><thead><tr><th>Miner</th><th>UID</th><th>Subnet</th><th>Status</th><th>Health</th><th>Uptime</th><th>Heartbeat / last known</th><th>Action</th></tr></thead>
-<tbody id="minerRows"></tbody></table>
+<tbody id="minerRows"><tr><td><b>alpha-01 · UID 1</b></td><td>1</td><td>824</td><td><span class="mode offline"><i></i>CHECKING</span></td><td>—/100</td><td>—</td><td>checking heartbeat…</td><td></td></tr></tbody></table>
 <div class="miner-cards" id="minerCards"></div>
 </div></section>
 
@@ -916,4 +916,4 @@ canvas.chart.mid{height:170px}
 <div class="modal"><h3 id="modalTitle">Confirm</h3><div class="mode-line"><span class="mode live"><i></i>LIVE · testnet operation</span><span>Real miner agent, test TAO only</span></div><p id="modalText"></p>
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
-<script src="assets/app.js?v=polish1"></script></body></html>
+<script src="assets/app.js?v=rootcause1"></script></body></html>

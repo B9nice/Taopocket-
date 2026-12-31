@@ -72,13 +72,17 @@ export default async function handler(req, res) {
         const restarted =
           (bootId && bootId !== s.bootId) ||
           (!bootId && Number.isFinite(seq) && Number.isFinite(s.seq) && seq < s.seq);
-        if (restarted || !s.epochStartedAt) {
-          // New agent process epoch: uptime collection restarts
-          // honestly instead of inheriting reset-prone counters.
+        if (!s.epochStartedAt) {
           s.epochStartedAt = now;
           s.epochBeats = 0;
           s.epochMissedBeats = 0;
-        } else if (s.heartbeatAt) {
+        }
+        // Root-cause fix: a process restart (new bootId) must NOT reset
+        // the uptime epoch. The VM hosting the agents restarts often;
+        // resetting made uptime permanently "collecting". Instead the
+        // epoch persists and the downtime gap is counted as missed
+        // beats below, so uptime drops honestly during outages.
+        if (s.heartbeatAt) {
           const gapS = (Date.parse(now) - Date.parse(s.heartbeatAt)) / 1000;
           if (gapS > HEARTBEAT_INTERVAL_S * 1.5) {
             s.epochMissedBeats =

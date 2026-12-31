@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TaoPocket testnet miner agent for NetUID 824.
 
-Real process: polls /api/agent every 15s, heartbeats every 30s (HMAC
+Real process: polls /api/agent every 15s, heartbeats every 20s (HMAC
 signed), answers validator challenges (arithmetic + hash proof), and
 pauses its work loop when STOP sets enabled=false via dashboard/Telegram.
 Env: AGENT_SECRET (required), TAOPOCKET_API, MINER_HOTKEY, MINER_UID.
@@ -70,7 +70,7 @@ def main():
                 acked_seq = command_seq
                 print(f"control ack seq={command_seq} enabled={enabled}", flush=True)
             now = time.time()
-            if now - last_beat >= 30:
+            if now - last_beat >= 20:
                 seq += 1
                 post({"type": "heartbeat", "seq": seq, "bootId": boot_id,
                       "minerHotkey": HOTKEY, "minerUid": int(UID) if UID.isdigit() else None})

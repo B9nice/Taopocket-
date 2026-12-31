@@ -158,7 +158,7 @@ test("channel webhooks fail closed without provider secrets", async () => {
   assert.equal(res.statusCode, 403);
 });
 
-test("agent heartbeat epoch resets on new bootId; bad signature rejected", async () => {
+test("agent heartbeat epoch persists across bootId restart; bad signature rejected", async () => {
   let raw = JSON.stringify({ type: "heartbeat", seq: 1, bootId: "boot-new", minerUid: 1 });
   let res = mockRes();
   await agentHandler({ method: "POST", url: "/api/agent", headers: { "x-agent-signature": "bad" }, body: raw }, res);
@@ -166,9 +166,14 @@ test("agent heartbeat epoch resets on new bootId; bad signature rejected", async
   res = mockRes();
   await agentHandler({ method: "POST", url: "/api/agent", headers: { "x-agent-signature": signAgent(raw) }, body: raw }, res);
   assert.equal(res.statusCode, 200);
-  assert.equal(res.body.metrics.epochBeats, 1);
-  assert.equal(res.body.metrics.uptimePct, null);
-  assert.equal(res.body.metrics.uptimeStatus, "collecting");
+  const beatsAfterFirst = res.body.metrics.epochBeats;
+  assert.ok(beatsAfterFirst >= 1);
+  // A second process boot must not reset the epoch (root-cause fix):
+  raw = JSON.stringify({ type: "heartbeat", seq: 1, bootId: "boot-newer", minerUid: 1 });
+  res = mockRes();
+  await agentHandler({ method: "POST", url: "/api/agent", headers: { "x-agent-signature": signAgent(raw) }, body: raw }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.metrics.epochBeats, beatsAfterFirst + 1);
 });
 
 test("telegram /start auto-subscribes alerts (deep link included)", async () => {
