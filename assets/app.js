@@ -26,7 +26,7 @@ function confirmAction(cmd){
  if(!isStop&&state.known&&state.enabled&&!state.fresh){/* serverless tick on RESTART revives + acknowledges */}
  $('modalTitle').textContent=isStop?'Stop the testnet miner?':'Restart the testnet miner?';
  $('modalText').textContent=isStop
-  ?'This saves STOP for the real testnet Miner alpha-01 (UID 1) on NetUID 824. The agent acknowledges on its next poll (about 15s) and pauses its work loop; dashboard, Telegram and WhatsApp then report the same state. Test TAO only.'
+  ?'This will pause miner alpha-01 (UID 1) on NetUID 824. Estimated emissions loss while stopped: test TAO only, no cash value — no per-hour figure is claimed. The agent acknowledges and pauses its work loop; dashboard, Telegram and WhatsApp then report the same state.'
   :'This saves RESTART for the real testnet Miner alpha-01 (UID 1). It is only reported RUNNING after the agent acknowledges and its heartbeat is fresh — if the process is offline, TaoPocket will say so instead of claiming recovery. Test TAO only.';
  const btn=$('modalConfirm');btn.textContent=isStop?'Stop miner':'Restart miner';
  btn.className='btn '+(isStop?'danger':'primary');
@@ -44,7 +44,7 @@ function logCmd(c){if(state.log[0]&&state.log[0].c===c)return;state.log.unshift(
  $('cmdLog').innerHTML=state.log.slice(0,8).map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-family:var(--mono);font-size:12px;color:var(--sky-faint)">'+x.t+'</span> — '+esc(x.c)+'</div>').join('');}
 function addActivity(icon,title,detail){
  state.activity.unshift({icon,title,detail,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
- $('activityList').innerHTML=state.activity.slice(0,5).map(a=>
+ $('activityList').innerHTML=state.activity.slice(0,6).map(a=>
   '<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+a.icon+'"/></svg></div><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div><time>'+a.t+'</time></div>').join('');}
 function notify(t,d){try{const p=JSON.parse(localStorage.getItem('taopocket-prefs-v1')||'{}');if(p.chatAlerts===false)return;}catch(e){}if(state.notes[0]&&state.notes[0].t===t)return;state.notes.unshift({t,d,read:false,at:new Date().toISOString()});renderNotes();if(typeof persistNotes==='function')persistNotes();}
 function renderNotes(){const un=state.notes.filter(n=>!n.read).length;
@@ -66,8 +66,8 @@ function minerAction(m){
  return state.enabled
   ?'<button class="btn danger sm op-btn" onclick="confirmAction(\'STOP\')">Stop miner</button>'
   :'<button class="btn primary sm op-btn" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
-function scoreLabel(){return state.score!=null?state.score+'/100':state.lastScore!=null?state.lastScore+'/100 last known':'—/100';}
-function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeStatus==='collecting'?'Collecting '+(state.agent?Math.min(state.agent.uptimeSampleIntervals||0,10):0)+'/10':'—';}
+function scoreLabel(){return state.score!=null?state.score+'/100':state.lastScore!=null?state.lastScore+'/100 last known':'First measurement in progress';}
+function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeStatus==='collecting'?'Collecting '+(state.agent?Math.min(state.agent.uptimeSampleIntervals||0,10):0)+'/10':'First measurement in progress';}
 function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function render(){
@@ -84,21 +84,22 @@ function render(){
  $('pvRisk').textContent=disp?state.risk:'Unknown';
  $('kStatus').textContent=!disp?'Checking…':r?'Running':lc;$('kDot').className='dot pulse'+(r?'':' off');
  $('kSince').innerHTML=!disp?'Checking heartbeat…':r?'Live agent heartbeat · acknowledged':'<span class="last-known">'+lc+' · desired '+(state.enabled?'RUNNING':'STOPPED')+' · last heartbeat '+(seen||'not recorded')+'</span>';
- $('kScore').textContent=state.score!=null?state.score:state.lastScore!=null?state.lastScore:'—';
+ $('kScore').textContent=state.score!=null?state.score:state.lastScore!=null?state.lastScore:'First measurement in progress';$('kScore').style.fontSize=state.score!=null||state.lastScore!=null?'':'15px';const _sp=$('kScoreProg');if(_sp)_sp.style.width=(state.score!=null?100:state.lastScore!=null?70:25)+'%';
  $('kScoreD').textContent=state.score!=null?(state.score>=80?'▲ healthy range':'Validator score is live'):state.lastScore!=null?'Last known score · not live':'Score unavailable yet';
  $('kScoreD').className=state.score!=null&&state.score>=80?'up':'down';
  $('kScoreSrc').textContent=state.score!=null?'Validator UID 2 score from real challenge answers + heartbeat freshness':'Shown only as last known when heartbeat or validator score is stale';
  $('kUp').textContent=uptimeLabel();$('kUpD').textContent=state.uptime!=null?'Measured this agent epoch':state.uptimeStatus==='collecting'?'Collecting heartbeat intervals this epoch':'Uptime unavailable — no measured epoch yet';
  $('kRisk').textContent=disp?state.risk:'Unknown';$('kRiskD').textContent=r?'Heartbeat fresh':lc==='OFFLINE'?'Agent offline — serverless tick revives on poll/STATUS':lc==='STOPPED'?'Disabled by operator':'Waiting for acknowledgement';
- const kv=$('kVal');if(kv){const vs=state.agent&&state.agent.validatorScore;kv.textContent=vs!=null?vs+'/100':'—';$('kValD').textContent=state.agent&&state.agent.validatorFresh?'Validator UID 2 · fresh':'Validator UID 2 · last known / stale';}
- const kh=$('kHb');if(kh){kh.textContent=seen||'—';$('kHbD').textContent=!disp?'Checking…':state.fresh?'Fresh heartbeat':'Stale / offline — last recorded';}
+ const kv=$('kVal');if(kv){const vs=state.agent&&state.agent.validatorScore;kv.textContent=vs!=null?vs+'/100':'First measurement in progress';kv.style.fontSize=vs!=null?'':'15px';$('kValD').textContent=state.agent&&state.agent.validatorFresh?'Validator UID 2 · fresh':'Validator UID 2 · last known / stale';}
+ const kh=$('kHb');if(kh){kh.textContent=seen||'First measurement in progress';kh.style.fontSize=seen?'20px':'15px';$('kHbD').textContent=!disp?'Checking…':state.fresh?'Fresh heartbeat':'Stale / offline — last recorded';}
  $('rRisk').textContent=disp?state.risk:'Unknown';$('rRiskD').textContent=r?'Miner UID 1 running':lc==='OFFLINE'?'Agent offline — tick revives on poll/STATUS':'Restart miner to clear risk';
  $('rEarn').textContent=r?'Testnet only':'At risk';
  $('liveText').textContent=!disp?'Checking Miner alpha-01 (UID 1) heartbeat on NetUID 824…':r?'Miner alpha-01 (UID 1) is running on NetUID 824. Health is the fresh Validator UID 2 score, uptime is measured this agent epoch, and chain proof is live.'
   :'Miner alpha-01 (UID 1) is '+lc+'. Desired state is '+(state.enabled?'RUNNING':'STOPPED')+'. Any score shown is last known, not a live reading.';
- $('insight').textContent=r?'Heartbeat is fresh and the agent acknowledged the current control state. The biggest risk is silent downtime — exactly what chat alerts prevent.'
-  :lc==='OFFLINE'?'Agent is offline (no recent tick). Opening this dashboard, sending STATUS, or the 5-minute scheduler runs a serverless tick that revives and verifies the heartbeat.'
-  :'Miner is not running. Check the lifecycle above before acting; TaoPocket will not claim recovery until acknowledgement + fresh heartbeat.';
+ $('insight').textContent=(()=>{const u=state.uptime;if(u!=null&&u>95)return 'Your miner is healthy ('+u.toFixed(1)+'% measured uptime). The remaining '+(100-u).toFixed(1)+'% downtime is exactly what chat alerts catch in ~30s. Test TAO only — no cash loss claimed.';
+ if(u!=null&&u<80)return 'Measured uptime is '+u.toFixed(1)+'% this epoch — significant downtime has been recorded (missed beats count honestly). '+(state.running?'Miner is running now; keep Telegram alerts on.':'Reply RESTART / tap Restart to recover, then wait for fresh heartbeat.');
+ if(u!=null)return 'Measured uptime is '+u.toFixed(1)+'% this epoch. Heartbeat is '+(state.fresh?'fresh':'stale')+'; chat alerts prevent silent downtime.';
+ return 'First uptime measurement in progress — collecting heartbeat intervals before claiming a percentage.';})();
  const _q=($('minerSearch')?$('minerSearch').value:'').toLowerCase(),_f=$('minerFilter')?$('minerFilter').value:'',_sort=$('minerSort')?$('minerSort').value:'name';
  let _miners=state.miners.filter(m=>(!_q||(m.n+' '+m.s).toLowerCase().includes(_q))&&(!_f||(_f==='running'?state.running:!state.running)));
  if(_sort==='health')_miners=[..._miners].sort((a,b)=>(state.score||0)-(state.score||0));
@@ -156,7 +157,10 @@ function applySharedState(d,announce,isCache){const tc=$('tgSubCount');if(tc&&ty
   if(a.lastCommandAt)ev.push({icon:'i-refresh',title:'Miner '+a.lastCommand,detail:'via '+(a.lastSource||'shared state')+' · lifecycle '+state.lifecycle,t:new Date(a.lastCommandAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
   (a.history||[]).slice(-4).reverse().forEach(h=>ev.push({icon:h.correct===false?'i-alert':'i-check',title:'Validator round '+(h.score!=null?h.score+'/100':''),detail:(h.correct===false?'Wrong answer':'Correct answer')+(typeof h.latencyMs==='number'?' · '+h.latencyMs+' ms':''),t:new Date(h.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}));
   if(a.heartbeatAt)ev.unshift({icon:'i-activity',title:'Heartbeat '+(a.heartbeatFresh?'fresh':'last recorded'),detail:'Miner UID 1 · '+(a.heartbeatAgeS!=null?a.heartbeatAgeS+'s ago':''),t:new Date(a.heartbeatAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
-  state.activity=ev.slice(0,5);
+  ev.push({icon:'i-layers',title:'Miner alpha-01 registered',detail:'NetUID 824 · registered block 8,775,234 · extrinsic 8775234-0006',t:'chain'});
+  if(a.firstSeenAt)ev.push({icon:'i-activity',title:'First heartbeat received',detail:'Miner UID 1 agent first seen',t:new Date(a.firstSeenAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  if(a.history&&a.history[0])ev.push({icon:'i-check',title:'Validator UID 2 first score',detail:(a.history[0].score!=null?a.history[0].score+'/100':'recorded round'),t:new Date(a.history[0].at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  state.activity=ev.slice(0,6);
   $('activityList').innerHTML=state.activity.length?state.activity.map(x=>'<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+x.icon+'"/></svg></div><div><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div><time>'+x.t+'</time></div>').join(''):'<div class="empty"><b>No activity yet</b>Validator rounds will appear here.</div>';}
  cacheSet('taopocket-last-state',{at:new Date().toISOString(),agent:a,state:d.state,alertSubscribers:d.alertSubscribers});
  render();}
@@ -225,7 +229,7 @@ async function runLiveChecks(){
   const name=$('subnetName').value.trim();
   const r=await fetch('/api/deployer'+(name?'?name='+encodeURIComponent(name):''));const d=await r.json();
   if(!d.ok)throw new Error(d.error||'check failed');
-  box.innerHTML='<b>'+esc(d.dryRun)+'</b><br>Cost: <b>'+d.registrationCostTestTao+' test TAO</b> · Owner balance: <b>'+Number(d.ownerBalanceTestTao).toFixed(3)+' test TAO</b><br>Rate limit: '+d.rateLimitBlocks+' blocks · next allowed block '+d.nextAllowedBlock+' · current '+d.currentBlock+' ('+(d.rateLimitReady?'window passed':'wait '+d.blocksRemaining+' blocks')+')<br>Total testnet subnets: '+d.totalNetworks+(d.name?'<br>Name “'+esc(d.name)+'”: '+(d.nameValid?'valid':'invalid — use 2–32 letters/numbers/spaces'):'')+'<br><small>LIVE chain data · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · No subnet registered, no test TAO spent. Registration needs separate approval.</small>';
+  window._deployCost=d.registrationCostTestTao;box.innerHTML='<b>'+esc(d.dryRun)+'</b><br>Cost: <b>'+d.registrationCostTestTao+' test TAO</b> · Owner balance: <b>'+Number(d.ownerBalanceTestTao).toFixed(3)+' test TAO</b><br>Rate limit: '+d.rateLimitBlocks+' blocks · next allowed block '+d.nextAllowedBlock+' · current '+d.currentBlock+' ('+(d.rateLimitReady?'window passed':'wait '+d.blocksRemaining+' blocks')+')<br>Total testnet subnets: '+d.totalNetworks+(d.name?'<br>Name “'+esc(d.name)+'”: '+(d.nameValid?'valid':'invalid — use 2–32 letters/numbers/spaces'):'')+'<br><small>LIVE chain data · checked '+new Date(d.checkedAt).toLocaleTimeString()+' · No subnet registered, no test TAO spent. Registration needs separate approval.</small>';
  }catch(e){box.innerHTML='Live check unavailable: '+esc(e.message)+'. Simulation below still registers nothing.';}
 }
 runLiveChecks();
@@ -233,8 +237,9 @@ runLiveChecks();
 $('tpls').innerHTML=TPLS.map(t=>'<button class="tpl'+(t[0]===state.tpl?' sel':'')+'" role="radio" aria-checked="'+(t[0]===state.tpl)+'" onclick="pickTpl(\''+t[0]+'\',this)"><span class="tic"><svg class="ic lg"><use href="#'+t[2]+'"/></svg></span><b>'+t[0]+'</b><small>'+t[1]+'</small></button>').join('');
 function pickTpl(t,el){state.tpl=t;document.querySelectorAll('.tpl').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-checked','false');});
  el.classList.add('sel');el.setAttribute('aria-checked','true');}
+const STEP_WHY=['Verifies RPC endpoint test.finney.opentensor.ai responds. Fails if: network down, wrong endpoint, rate limited.','Confirms owner wallet exists without asking for seed phrase/private keys. Fails if wallet is missing or locked.','Reads live registration cost + owner balance. Fails if balance is below cost + fee.','The real registration extrinsic. NetUID 824 completed this at block 8,775,234; rehearsal registers nothing.','Applies safe default hyperparameters. Fails if values are out of chain bounds.','Registers validator + starter miners (UID 2 / UID 1 on 824). Fails if hotkeys are already registered.','Starts the subnet so tempo/emission rounds run. Fails if subnet is not yet active.'];
 $('workflowSteps').innerHTML=STEPS.map((s,i)=>
- '<div class="flow-step '+(i<STEPS.length?'done':'')+'"><span class="st">✓</span><span>'+s+' <span class="pill '+(i===3?'ok':'sky')+'" style="margin-left:6px">'+(i===3?'DONE · NETUID 824':'CHECK')+'</span></span></div>').join('');
+ '<details class="judge-details" style="margin:6px 0"><summary><span class="st" style="display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line-2);border-radius:50%;margin-right:9px">✓</span>'+s+' <span class="pill '+(i===3?'ok':'sky')+'" style="margin-left:6px">'+(i===3?'DONE · NETUID 824':'CHECK')+'</span></summary><p>'+STEP_WHY[i]+'</p></details>').join('');
 let deploying=false;
 function deploy(){
  if(deploying)return;
@@ -245,7 +250,7 @@ function deploy(){
  const name=esc(raw);
  deploying=true;
  const btn=$('deployBtn');btn.disabled=true;
- btn.innerHTML='<span class="spin"></span>Simulating checks…';
+ btn.innerHTML='<span class="spin"></span>Running rehearsal checks…';
  $('deployResult').style.display='none';
  $('steps').innerHTML=STEPS.map((s,i)=>'<div class="flow-step" id="st'+i+'"><span class="st">'+(i+1)+'</span><span>Simulation: '+s.charAt(0).toLowerCase()+s.slice(1)+'</span></div>').join('');
  STEPS.forEach((s,i)=>{
@@ -256,12 +261,12 @@ function deploy(){
     state.subnets.unshift({n:name+' (simulated)',t:state.tpl,uid,st:'DEMO · simulated'});
     state.deployments.unshift({n:name+' · '+state.tpl+' · Simulation ID '+uid,when:'Just now · guided simulation',st:'DEMO · simulated',real:false});
     const r=$('deployResult');r.style.display='block';
-    r.innerHTML='🧪 <b>'+name+'</b> simulation complete — no real subnet was created.<br>Template: '+state.tpl+' · Simulation ID: <b>'+uid+'</b><br>Real TaoPocket subnet remains <b>NetUID 824</b>.<br><a href="#" onclick="openApp(\'subnets\');return false">View in Dashboard → Subnets</a>';
+    r.innerHTML='🧪 <b>Rehearsal complete.</b> In production, this would register your subnet for <b>τ'+(window._deployCost!=null?window._deployCost:'— (run live checks)')+' test TAO</b> plus fee, only after separate approval.<br>No real subnet was created. Template: '+state.tpl+' · Simulation ID: <b>'+uid+'</b><br>Real TaoPocket subnet remains <b>NetUID 824</b>.<br><a href="#" onclick="openApp(\'subnets\');return false">View in Dashboard → Subnets</a>';
     notify('Deploy simulation complete',name+' · Simulation ID '+uid);
     addActivity('i-rocket','Deploy simulation complete',name+' · '+state.tpl);
     toast('Simulation complete','No real subnet created. NetUID 824 remains the real one.');
     deploying=false;btn.disabled=false;
-    btn.innerHTML='<svg class="ic sm"><use href="#i-rocket"/></svg>Simulate another deploy';
+    btn.innerHTML='<svg class="ic sm"><use href="#i-rocket"/></svg>Start rehearsal again';
     render();}
   },420*(i+1));});}
 
@@ -656,3 +661,52 @@ const _readNote=readNote;readNote=function(i){_readNote(i);persistNotes();};
 function readAllNotes(){state.notes.forEach(n=>n.read=true);renderNotes();persistNotes();toast('Notifications','All marked read.');}
 try{const saved=JSON.parse(localStorage.getItem(NOTE_KEY)||'[]');if(Array.isArray(saved)&&saved.length&&typeof saved[0]==='object')state.notes=saved;}catch(e){}
 loadPrefs();renderNotes();
+
+/* ===== polish pass functions ===== */
+function toggleSys(btn){const ex=btn.parentElement.querySelector('.sys-expand');const open=ex.hidden;ex.hidden=!open;btn.setAttribute('aria-expanded',open);}
+function toggleTheme(){const on=document.body.classList.toggle('light');const b=$('themeToggle');if(b)b.setAttribute('aria-pressed',on);try{localStorage.setItem('taopocket-theme',on?'light':'dark');}catch(e){}drawAll();}
+try{if(localStorage.getItem('taopocket-theme')==='light')document.body.classList.add('light');}catch(e){}
+function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').innerHTML=html;$('infoModal').classList.add('open');}
+function closeInfo(){$('infoModal').classList.remove('open');}
+$('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')closeInfo();});
+function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🎓 <b style="color:#fff">DEMO:</b> Guided deployer rehearsal — live cost/balance checks, but it registers nothing and spends no test TAO.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
+function openAddMiner(){openInfo('Add another miner','<p>In production, you would install the TaoPocket agent on any miner server and connect it here. That public one-command installer is <b style="color:#fff">not published yet</b>, so we do not show a fake install command.</p><p style="margin-top:10px">Today: alpha-01 (UID 1) on NetUID 824 is the live miner. Follow progress in the <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" style="color:var(--tang-2)">GitHub repo</a>.</p>');}
+async function watchBlock(){const b=$('watchBtn');const before=chartState.proof?chartState.proof.currentBlock:null;
+ if(b){b.disabled=true;b.textContent='Watching chain…';}
+ toast('Watching NetUID 824','Refreshing live RPC — no transaction is sent.');
+ for(let i=0;i<6;i++){await loadProof();const now=chartState.proof?chartState.proof.currentBlock:null;
+  if(before!=null&&now!=null&&now>before){toast('Block advanced','NetUID 824 chain moved '+fmtN(before)+' → '+fmtN(now)+'.');break;}
+  await new Promise(r=>setTimeout(r,4000));}
+ if(b){b.disabled=false;b.textContent='Watch it change';}}
+function toggleEli5(btn){const box=btn.closest('.box');const el=box.querySelector('.eli5');const open=el.hidden;el.hidden=!open;btn.textContent=open?"Hide simple version":"Explain like I’m 5";
+ if(open){const mg=chartState.proof&&chartState.proof.metagraph;const miner=mg&&mg.neurons.find(n=>n.uid===1);
+  el.textContent=mg?('UID 1 (the worker) has τ'+(miner?miner.emissionTestTao.toFixed(4):'—')+' test TAO allocated on chain because UID 2 (the checker) scored its answers '+(state.score!=null?state.score+'/100':'—')+'. UID 0 is the owner who created the subnet. Test TAO is practice money — no cash value.')
+   :'Still reading the chain — tap again in a few seconds. UID 1 is the worker, UID 2 is the checker, UID 0 is the owner.';}}
+function runSim(){const raw=($('simIn').value||'').trim().toUpperCase();const out=$('simOut');out.style.display='block';
+ if(raw==='STATUS')out.innerHTML='📊 Miner alpha-01 (UID 1) <b>'+esc(state.lifecycle)+'</b> on NetUID 824<br>Health '+esc(scoreLabel())+' · Uptime '+esc(uptimeLabel())+'<br><small>Simulator — same format as Telegram STATUS, from live state.</small>';
+ else if(raw==='RESTART')out.innerHTML='🧪 <b>Simulated RESTART.</b> In the real bot this saves RESTART and only reports RUNNING after acknowledgement + fresh heartbeat. Nothing was changed here.';
+ else if(raw==='STOP')out.innerHTML='🧪 <b>Simulated STOP.</b> In the real bot this pauses alpha-01 after confirmation. Nothing was changed here.';
+ else if(raw==='HELP')out.innerHTML='Commands: STATUS · RESTART · STOP · HELP';
+ else out.innerHTML='Unknown command. Try STATUS, RESTART, STOP or HELP — the real agent rejects everything else.';
+ $('simIn').value='';}
+function sendTestAlert(){const el=$('testAlertPrev');
+ el.innerHTML='Preview: “⚠️ TaoPocket test alert — Miner alpha-01 (UID 1) is '+esc(state.lifecycle)+' on NetUID 824.”<br>To receive real alerts, open <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> and tap Start (alerts turn on automatically). We cannot message a chat that has not started the bot.';
+ toast('Test alert preview','Open @Taopocketbot and tap Start to receive real alerts.');}
+function syncPolish(){const now=new Date().toLocaleTimeString();
+ document.querySelectorAll('.lp-status').forEach(e=>e.textContent=state.lifecycle==='UNKNOWN'?'Checking…':state.lifecycle);
+ document.querySelectorAll('.lp-health').forEach(e=>e.textContent='Health '+scoreLabel());
+ document.querySelectorAll('.lp-up').forEach(e=>e.textContent='Uptime '+uptimeLabel());
+ document.querySelectorAll('.lp-tg').forEach(e=>e.textContent='Miner UID 1: '+state.lifecycle+' · Health '+scoreLabel());
+ document.querySelectorAll('.lp-hb').forEach(e=>e.textContent=state.fresh?'fresh heartbeat':state.lastSeenAt?('last '+new Date(state.lastSeenAt).toLocaleTimeString()):'checking');
+ const d=chartState.proof;
+ if(d){const bb=$('bannerBlock');if(bb){bb.textContent=fmtN(d.currentBlock);bb.classList.remove('skeleton');}
+  const bs=$('bannerState');if(bs)bs.textContent=(d.subnetState||'').toUpperCase();
+  const bv=$('bannerVerified');if(bv){const t=(d.verification&&d.verification.checkedAt)||d.checkedAt;const ago=t?Math.max(0,Math.round((Date.now()-Date.parse(t))/1000)):null;bv.textContent='Verified '+(ago!=null?ago+'s ago':'')+' · RPC';}
+  document.querySelectorAll('.lp-block').forEach(e=>e.textContent='Block '+fmtN(d.currentBlock)+' · '+d.subnetState);
+  document.querySelectorAll('.trust-chain').forEach(e=>e.textContent=new Date((d.verification&&d.verification.checkedAt)||d.checkedAt).toLocaleTimeString());}
+ document.querySelectorAll('.trust-agent').forEach(e=>e.textContent=state.known?now+' · '+state.lifecycle:'checking…');
+ document.querySelectorAll('.sys-label').forEach(e=>e.textContent=state.running?'Core systems live':state.known?('Core live · miner '+state.lifecycle):'Core systems live');
+ document.querySelectorAll('.sys-dot').forEach(e=>e.className='dot pulse sys-dot'+(state.known&&!state.running?' off':''));
+ const lu=$('lastUpdated');if(lu)lu.textContent='Last checked: '+now+' · live APIs';
+ const up=$('kUpProg');if(up)up.style.width=(state.uptime!=null?100:state.agent?Math.min(100,(state.agent.uptimeSampleIntervals||0)*10):15)+'%';}
+setInterval(syncPolish,2000);syncPolish();
