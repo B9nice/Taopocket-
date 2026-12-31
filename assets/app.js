@@ -567,9 +567,13 @@ async function loadProofInner(){
   const r=await fetchTimeout('/api/testnet-proof',10000);
   const d=await r.json();
   if(!r.ok||!d.ok)throw new Error(d.error||'RPC unavailable');
-  proofData.owner=d.ownerColdkey;proofData.hotkey=d.ownerHotkey;proofData.tx=d.registration.txHash;
+  proofData.owner=d.ownerColdkey;proofData.hotkey=d.ownerHotkey;proofData.tx=d.registration&&d.registration.txHash;
+  const verifiedAt=(d.verification&&d.verification.checkedAt)||d.checkedAt;
+  const proofSource=(d.verification&&d.verification.source)||d.rpc||d.source||'Bittensor testnet RPC';
+  d.checkedAt=verifiedAt;d.source=proofSource;
   badge.classList.remove('err');
   bt.textContent=d.active?'LIVE · Started':'LIVE · '+d.subnetState;
+  $('proofChecked').textContent='Last checked: '+new Date(verifiedAt).toLocaleTimeString()+' · Source: '+proofSource;
   const cm=$('chainMode');if(cm){cm.className='mode live';cm.innerHTML='<i></i>LIVE · NetUID 824';}
   ['proofState','proofBlock','proofBalance'].forEach(id=>$(id).classList.remove('skeleton'));
   $('proofState').textContent=d.subnetState;
@@ -587,9 +591,8 @@ async function loadProofInner(){
    $('proofDesc').textContent='Live testnet subnet · Miner UID 1 · Validator UID 2';
    if(d.identity.website){$('proofSite').href=d.identity.website;try{$('proofSite').textContent=new URL(d.identity.website).hostname;}catch(_){}}
    if(d.identity.githubRepo)$('proofRepo').href=d.identity.githubRepo;}
-  $('proofChecked').textContent='Last updated: '+new Date(d.checkedAt).toLocaleTimeString();const su=$('subnetUpdated');if(su)su.textContent='Chain data last updated: '+new Date(d.checkedAt).toLocaleTimeString();
-  renderMetagraph(d);cacheSet('taopocket-last-proof',d);
-  $('proofChecked').textContent='Last verified: '+new Date(d.checkedAt).toLocaleTimeString()+' · Source: '+(d.source||'Bittensor testnet RPC');
+  const su=$('subnetUpdated');if(su)su.textContent='Chain data last updated: '+new Date(verifiedAt).toLocaleTimeString();
+  cacheSet('taopocket-last-proof',d);renderMetagraph(d);
   err.style.display='none';
  }catch(e){
   badge.classList.add('err');bt.textContent=chartState.proof?'LAST VERIFIED · '+chartState.proof.subnetState:'OFFLINE · chain check failed';
@@ -634,7 +637,7 @@ window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');
 if(LANDING_TABS.includes(location.hash.replace('#','')))showLanding(location.hash.replace('#',''));else showSplash();
 render();
 const _cachedState=cacheGet('taopocket-last-state');if(_cachedState&&_cachedState.agent)applySharedState(_cachedState,false,true);
-const _cachedProof=cacheGet('taopocket-last-proof');if(_cachedProof&&_cachedProof.metagraph){chartState.proof=_cachedProof;renderMetagraph(_cachedProof);const bt=$('proofBadgeText');if(bt)bt.textContent='LAST VERIFIED · '+_cachedProof.subnetState;const pc=$('proofChecked');if(pc)pc.textContent='Last verified: '+new Date(_cachedProof.checkedAt).toLocaleTimeString()+' · refreshing…';const ps=$('proofState');if(ps){ps.textContent=_cachedProof.subnetState;ps.classList.remove('skeleton');}const pb=$('proofBlock');if(pb){pb.textContent=fmtN(_cachedProof.currentBlock);pb.classList.remove('skeleton');}}
+const _cachedProof=cacheGet('taopocket-last-proof');if(_cachedProof&&_cachedProof.metagraph){chartState.proof=_cachedProof;renderMetagraph(_cachedProof);const bt=$('proofBadgeText');if(bt)bt.textContent='LAST VERIFIED · '+_cachedProof.subnetState;const pc=$('proofChecked');if(pc)pc.textContent='Last checked: '+new Date((_cachedProof.verification&&_cachedProof.verification.checkedAt)||_cachedProof.checkedAt).toLocaleTimeString()+' · Source: '+((_cachedProof.verification&&_cachedProof.verification.source)||_cachedProof.rpc||_cachedProof.source||'Bittensor testnet RPC')+' · refreshing…';const ps=$('proofState');if(ps){ps.textContent=_cachedProof.subnetState;ps.classList.remove('skeleton');}const pb=$('proofBlock');if(pb){pb.textContent=fmtN(_cachedProof.currentBlock);pb.classList.remove('skeleton');}}
 loadProof();setInterval(loadProof,20000);
 pollOnce();setInterval(pollOnce,20000);
 pollSharedState();setInterval(pollSharedState,10000);
