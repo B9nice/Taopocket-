@@ -217,6 +217,7 @@ export default async function handler(req, res) {
       peers: health ? health.peers : null,
       isSyncing: health ? health.isSyncing : null,
       registration: REGISTRATION,
+      metagraph,
       source: RPC,
       checkedAt: new Date().toISOString(),
       source: RPC,
