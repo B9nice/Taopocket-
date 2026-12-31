@@ -432,3 +432,14 @@ td b{color:#fff}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
 }
+
+/* Landing tabs: welcome stays light, details live in their own tab */
+body .landing-tabs{position:sticky;top:0;z-index:40;background:rgba(10,11,14,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+body .lt-scroll{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body .lt-scroll::-webkit-scrollbar{display:none}
+body .ltab{flex:none;border:1px solid transparent;background:transparent;color:var(--mut);font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+body .ltab:hover{color:#fff}
+body .ltab.on{color:#1A0E02;background:var(--tang)}
+body nav.site .links .ltab{padding:6px 10px;font-size:13.5px}
+body [data-landing][hidden],body .landing-welcome[hidden]{display:none!important}
+@media(max-width:640px){body .lt-scroll{padding-left:12px;padding-right:12px}body .ltab{font-size:13px;padding:7px 11px}body section.block[data-landing]{padding-top:36px}}

@@ -587,7 +587,21 @@ function toggleJudge(){const on=document.body.classList.toggle('judge');document
 function toggleMenu(b){const m=$('mobileLinks');const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open);}
 function closeMenu(){$('mobileLinks').classList.remove('open');const b=document.querySelector('.hamb');if(b)b.setAttribute('aria-expanded','false');}
 async function fetchTimeout(url,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||10000);try{return await fetch(url,{cache:'no-store',signal:c.signal});}finally{clearTimeout(t);}}
+
+const LANDING_TABS=['welcome','product','features','how','whatsapp','deploy','security'];
+function showLanding(tab){
+ if(!LANDING_TABS.includes(tab))tab='welcome';
+ document.querySelectorAll('[data-landing]').forEach(el=>{el.hidden=el.dataset.landing!==tab;});
+ document.querySelectorAll('.landing-welcome').forEach(el=>{el.hidden=tab!=='welcome';});
+ document.querySelectorAll('[data-ltab]').forEach(b=>{const on=b.dataset.ltab===tab;b.classList.toggle('on',on);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',on);});
+ closeMenu();
+ try{history.replaceState(null,'','#'+tab);}catch(e){}
+ window.scrollTo({top:0,behavior:'instant'});
+ if(tab==='deploy')loadProof();
+}
+window.addEventListener('hashchange',()=>{const t=location.hash.replace('#','');if(LANDING_TABS.includes(t))showLanding(t);});
 /* ---------- init ---------- */
+showLanding(LANDING_TABS.includes(location.hash.replace('#',''))?location.hash.replace('#',''):'welcome');
 addActivity('i-check','Dashboard ready','Miner UID 1 · Validator UID 2 · NetUID 824');
 addActivity('i-layers','NetUID 824 verified','Live testnet proof on website');
 loadProof();setInterval(loadProof,12000);

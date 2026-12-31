@@ -491,16 +491,22 @@ canvas.chart.mid{height:170px}
 
 <div id="site">
 <nav class="site"><div class="wrap">
-<a class="logo" href="#top" aria-label="TaoPocket home"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
-<div class="links">
-<a href="#product">Product</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#security">Security</a>
+<a class="logo" href="#welcome" onclick="showLanding('welcome');return false" aria-label="TaoPocket home"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
+<div class="links" role="tablist" aria-label="TaoPocket sections">
+<button class="ltab on" data-ltab="welcome" role="tab" aria-selected="true" onclick="showLanding('welcome')">Welcome</button><button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button><button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button><button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button><button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button><button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
 </div>
 <button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
 <button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)">☰ Menu</button>
 <button class="btn primary" onclick="openApp()">Open Dashboard</button>
 </div><div class="mobile-links" id="mobileLinks">
 <button class="menu-btn" onclick="closeMenu();openApp()">Open Dashboard</button>
-<a href="#deploy" onclick="closeMenu()">Live chain proof · NetUID 824</a>
+<button class="menu-btn" data-ltab="welcome" onclick="showLanding('welcome')">Welcome</button>
+<button class="menu-btn" data-ltab="product" onclick="showLanding('product')">Product</button>
+<button class="menu-btn" data-ltab="features" onclick="showLanding('features')">Features</button>
+<button class="menu-btn" data-ltab="how" onclick="showLanding('how')">How it works</button>
+<button class="menu-btn" data-ltab="whatsapp" onclick="showLanding('whatsapp')">WhatsApp control</button>
+<button class="menu-btn" data-ltab="deploy" onclick="showLanding('deploy')">Live chain proof · NetUID 824</button>
+<button class="menu-btn" data-ltab="security" onclick="showLanding('security')">Security</button>
 <a href="https://t.me/Taopocketbot" target="_blank" rel="noopener" onclick="closeMenu()">Telegram bot · LIVE</a>
 <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" onclick="closeMenu()">GitHub</a>
 <div class="menu-sep"></div>
@@ -508,14 +514,23 @@ canvas.chart.mid{height:170px}
 </div></nav>
 <div class="judge-banner" role="status">Judge View on — simulation &amp; sandbox hidden. Only live, working parts shown. Tap Dev View in the menu to see everything.</div>
 
-<header class="hero" id="top"><div class="wrap"><div class="hero-grid">
+<div class="landing-tabs" role="tablist" aria-label="Explore TaoPocket"><div class="wrap lt-scroll">
+<button class="ltab on" data-ltab="welcome" role="tab" aria-selected="true" onclick="showLanding('welcome')">Welcome</button>
+<button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button>
+<button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button>
+<button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button>
+<button class="ltab" data-ltab="whatsapp" role="tab" aria-selected="false" onclick="showLanding('whatsapp')">WhatsApp</button>
+<button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button>
+<button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
+</div></div>
+<header class="hero landing-welcome" id="top"><div class="wrap"><div class="hero-grid">
 <div>
 <span class="tag"><svg class="ic sm"><use href="#i-zap"/></svg>Bittensor Developer Tools</span>
 <h1>Your miner, <em>in your pocket.</em></h1>
 <p class="lead">Your miner stops at 2am. You find out at 9am. TaoPocket tells you in 30 seconds — and fixes it with one reply.</p>
 <div class="cta">
 <button class="btn primary" onclick="openApp()">Open Dashboard <svg class="ic sm"><use href="#i-arrow"/></svg></button>
-<a class="btn secondary" href="#how">Explore How It Works</a>
+<button class="btn secondary" onclick="showLanding('how')">Explore How It Works</button>
 <a class="btn secondary" href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">View on GitHub</a>
 </div>
 <p class="note">No wallet keys · No seed phrase · No real TAO · Testnet-first</p>
@@ -558,7 +573,7 @@ canvas.chart.mid{height:170px}
 </div></div></div>
 </div></div></header>
 
-<section class="block alt" id="product"><div class="wrap">
+<section class="block alt" id="product" data-landing="product" hidden><div class="wrap">
 <div class="section-head">
 <span class="tag sky">Product</span>
 <h2 class="title">Miners run on servers. Owners live on their phones.</h2>
@@ -567,7 +582,7 @@ canvas.chart.mid{height:170px}
 <div class="honesty"><svg class="ic lg"><use href="#i-eye"/></svg><div><b>Honest by default.</b> TaoPocket's subnet <b>NetUID 824</b> is real and verifiable live on Bittensor testnet below. Miner <b>UID 1</b> heartbeats and answers challenges from Validator <b>UID 2</b>; dashboard health and uptime are measured from that live agent activity. WhatsApp's public number is still in Meta review — Telegram is the live public fallback for judges today, and the guided deployer flow remains a labelled simulation.</div></div>
 </div></section>
 
-<section class="block" id="features" style="padding-top:20px"><div class="wrap">
+<section class="block" id="features" data-landing="features" hidden><div class="wrap">
 <div class="section-head">
 <span class="tag">Features</span>
 <h2 class="title">Everything a miner owner checks daily</h2>
@@ -583,7 +598,7 @@ canvas.chart.mid{height:170px}
 </div>
 </div></section>
 
-<section class="block alt" id="how"><div class="wrap">
+<section class="block alt" id="how" data-landing="how" hidden><div class="wrap">
 <div class="section-head">
 <span class="tag">How it works</span>
 <h2 class="title">It stops. You know. You fix it.</h2>
@@ -596,7 +611,7 @@ canvas.chart.mid{height:170px}
 <div class="step-card"><span class="num">STEP 03</span><h3>Recover</h3><p>Reply RESTART. The allowlisted command runs, state updates everywhere, and STATUS confirms the miner agent is answering again.</p></div>
 </div>
 </div></section>
-<section class="block" id="whatsapp"><div class="wrap"><div class="split">
+<section class="block" id="whatsapp" data-landing="whatsapp" hidden><div class="wrap"><div class="split">
 <div>
 <span class="tag">WhatsApp control</span>
 <h2 class="title">Control from the chat you already use</h2>
@@ -621,7 +636,7 @@ canvas.chart.mid{height:170px}
 </div>
 </div></div></section>
 
-<section class="block alt" id="deploy"><div class="wrap">
+<section class="block alt" id="deploy" data-landing="deploy" hidden><div class="wrap">
 <div class="section-head">
 <span class="tag">LIVE · Testnet proof · NetUID 824</span>
 <h2 class="title">Running on Bittensor testnet — check it live</h2>
@@ -675,7 +690,7 @@ canvas.chart.mid{height:170px}
 </div>
 </div></section>
 
-<section class="block" id="security"><div class="wrap"><div class="split">
+<section class="block" id="security" data-landing="security" hidden><div class="wrap"><div class="split">
 <div>
 <span class="tag">Security</span>
 <h2 class="title">Built to be trusted with infrastructure</h2>
@@ -699,7 +714,7 @@ canvas.chart.mid{height:170px}
 </div>
 </div></div></section>
 
-<section class="final-cta"><div class="wrap">
+<section class="final-cta landing-welcome"><div class="wrap">
 <span class="tag">TaoPocket</span>
 <h2 style="margin-top:18px">Your miner, in your pocket.</h2>
 <p>Open the dashboard, stop the testnet miner, and bring it back with one reply — then verify NetUID 824 on chain.</p>
@@ -710,11 +725,11 @@ canvas.chart.mid{height:170px}
 
 <footer class="site"><div class="wrap">
 <div class="cols">
-<div><a class="logo" href="#top"><img loading="lazy" src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
+<div><a class="logo" href="#welcome" onclick="showLanding('welcome');return false"><img loading="lazy" src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <p style="margin-top:13px;max-width:300px;line-height:1.65">Your miner, in your pocket.<br>2026 Bittensor Global Hackathon — Developer Tools.</p></div>
-<div><b class="h">Product</b><a href="#product">Overview</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#deploy">Testnet proof</a></div>
-<div><b class="h">Control</b><a href="#whatsapp">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
-<div><b class="h">Trust</b><a href="#security">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub · MIT</a><span style="display:block;padding:4px 0">Simulation labelled</span><span style="display:block;padding:4px 0">No keys, ever</span></div>
+<div><b class="h">Product</b><a href="#product" onclick="showLanding('product');return false">Overview</a><a href="#features" onclick="showLanding('features');return false">Features</a><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#deploy" onclick="showLanding('deploy');return false">Testnet proof</a></div>
+<div><b class="h">Control</b><a href="#whatsapp" onclick="showLanding('whatsapp');return false">WhatsApp</a><a href="https://t.me/Taopocketbot" target="_blank" rel="noopener">Telegram bot</a><a href="#" onclick="openApp();return false">Dashboard</a></div>
+<div><b class="h">Trust</b><a href="#security" onclick="showLanding('security');return false">Security</a><a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener">GitHub · MIT</a><span style="display:block;padding:4px 0">Simulation labelled</span><span style="display:block;padding:4px 0">No keys, ever</span></div>
 </div>
 <div class="fine"><span>© 2026 TaoPocket · Testnet-first</span><span>LIVE miner · LIVE NetUID 824 testnet · WhatsApp public OFFLINE pending review</span></div>
 </div></footer>
