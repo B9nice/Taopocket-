@@ -100,14 +100,12 @@ function render(){
  if(u!=null&&u<80)return 'Measured uptime is '+u.toFixed(1)+'% this epoch — significant downtime has been recorded (missed beats count honestly). '+(state.running?'Miner is running now; keep Telegram alerts on.':'Reply RESTART / tap Restart to recover, then wait for fresh heartbeat.');
  if(u!=null)return 'Measured uptime is '+u.toFixed(1)+'% this epoch. Heartbeat is '+(state.fresh?'fresh':'stale')+'; chat alerts prevent silent downtime.';
  return 'First uptime measurement in progress — collecting heartbeat intervals before claiming a percentage.';})();
- const _q=($('minerSearch')?$('minerSearch').value:'').toLowerCase(),_f=$('minerFilter')?$('minerFilter').value:'',_sort=$('minerSort')?$('minerSort').value:'name';
- let _miners=state.miners.filter(m=>(!_q||(m.n+' '+m.s).toLowerCase().includes(_q))&&(!_f||(_f==='running'?state.running:!state.running)));
- if(_sort==='health')_miners=[..._miners].sort((a,b)=>(state.score||0)-(state.score||0));
+ let _miners=state.miners;
  $('minerRows').innerHTML=_miners.length?_miners.map(m=>{const off=m.main&&!r;
   const hb=m.main?(!disp?'checking':state.fresh?'fresh · '+(seen||'just now'):'last '+(seen||'not recorded')):m.hb;
   const st=m.main?('<span class="mode '+(r?'live':'offline')+'"><i></i>'+lc+'</span>'):'<span class="mode offline"><i></i>OFFLINE</span>';
   return '<tr'+(off?' class="stale"':'')+'><td><b>'+m.n+'</b></td><td>1</td><td>824</td>'+
-   '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+(m.main?uptimeLabel():m.up)+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join(''):'<tr><td colspan="8">No miners match your search/filter.</td></tr>';
+   '<td>'+st+'</td><td>'+(m.main?scoreLabel():m.score+'/100')+'</td><td>'+(m.main?uptimeLabel():m.up)+'</td><td>'+hb+'</td><td>'+minerAction(m)+'</td></tr>';}).join(''):'<tr><td colspan="8">Miner unavailable.</td></tr>';
  $('minerCards').innerHTML=_miners.length?_miners.map(m=>{const off=m.main&&!r;
   return '<div class="miner-card'+(off?' stale':'')+'"><div class="mc-head"><span class="dot'+(off?' off':' pulse')+'"></span><b>'+m.n+'</b>'+(m.main&&r?' <span class="mode live"><i></i>LIVE</span>':' <span class="mode offline"><i></i>'+(m.main?lc:'OFFLINE')+'</span>')+
   '</div>'+
@@ -116,7 +114,7 @@ function render(){
   '<div><small>Uptime</small><b>'+(m.main?uptimeLabel():m.up)+'</b></div>'+
   '<div><small>Heartbeat</small><b style="font-size:13px">'+(m.main?(!disp?'checking':state.fresh?'fresh':('last '+(seen||'not recorded'))):m.hb)+'</b></div>'+
   '<div><small>Risk</small><b style="font-size:13px">'+(m.main?state.risk:'—')+'</b></div></div>'+
-  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join(''):'<div class="empty"><b>No miners match</b>Clear search/filter.</div>';
+  (m.main?'<div class="mc-actions">'+minerAction(m)+'<button class="btn secondary sm op-btn" onclick="sendCmd(\'STATUS\')">Status</button></div>':'')+'</div>';}).join(''):'<div class="empty"><b>Miner unavailable</b></div>';
  const _ms=$('mStatus');if(_ms){_ms.textContent=!disp?'Checking…':r?'Running':lc;$('mDot').className='dot pulse'+(r?'':' off');const mm2=$('mMode');mm2.className='mode '+(r?'live':'offline');mm2.innerHTML='<i></i>'+(!disp?'CHECKING':r?'LIVE · RUNNING':lc);
  $('mSince').textContent=!disp?'Checking heartbeat…':r?'Fresh heartbeat · acknowledged · Validator UID 2 scoring':lc+' · desired '+(state.enabled?'RUNNING':'STOPPED')+' · last heartbeat '+(seen||'not recorded')+' · figures last known';
  $('mHealth').textContent=scoreLabel();$('mHealthD').textContent=state.score!=null?'live validator score':'last known / collecting';
@@ -702,7 +700,6 @@ function openInfo(title,html){$('infoTitle').textContent=title;$('infoBody').inn
 function closeInfo(){$('infoModal').classList.remove('open');}
 $('infoModal').addEventListener('click',e=>{if(e.target.id==='infoModal')closeInfo();});
 function openTrust(){openInfo("What's live vs what's demo",'<p>✅ <b style="color:#fff">LIVE:</b> NetUID 824 testnet subnet, Miner UID 1 heartbeat, Validator UID 2 scoring, Telegram bot alerts/control.</p><p style="margin-top:10px">⏳ <b style="color:#fff">OFFLINE:</b> WhatsApp public number (Meta review). Twilio sandbox works only while this page stays open.</p><p style="margin-top:10px">🚀 <b style="color:#fff">DEPLOYER:</b> Live cost/balance checks for your public coldkey, then you sign the real testnet registration in btcli. TaoPocket holds no keys. A labelled rehearsal is still available.</p><p style="margin-top:10px">Test TAO has no cash value. No profit is promised.</p>');}
-function openAddMiner(){openInfo('Add another miner','<p>In production, you would install the TaoPocket agent on any miner server and connect it here. That public one-command installer is <b style="color:#fff">not published yet</b>, so we do not show a fake install command.</p><p style="margin-top:10px">Today: alpha-01 (UID 1) on NetUID 824 is the live miner. Follow progress in the <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" style="color:var(--tang-2)">GitHub repo</a>.</p>');}
 async function watchBlock(){const b=$('watchBtn');const before=chartState.proof?chartState.proof.currentBlock:null;
  if(b){b.disabled=true;b.textContent='Watching chain…';}
  toast('Watching NetUID 824','Refreshing live RPC — no transaction is sent.');

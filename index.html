@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 
-<link rel="stylesheet" href="assets/app.css?v=miners1"></head><body><a class="skip" href="#top">Skip to content</a>
+<link rel="stylesheet" href="assets/app.css?v=miners2"></head><body><a class="skip" href="#top">Skip to content</a>
 
 
 <style id="v2-design">
@@ -863,9 +863,8 @@ canvas.chart.mid{height:170px}
 <div class="chart-meta"><span class="mode live"><i></i>REAL HISTORY</span><b id="mChartMeta">Validator score + measured uptime</b><span>Recorded rounds only · tap points</span><button class="btn secondary sm" onclick="showPanel('analytics')">Full analytics</button></div>
 <div class="chart-wrap analytics" style="margin:0"><canvas class="chart mid" id="cMiner" aria-label="Miner validator score and uptime chart"></canvas><div class="chart-tip" id="cMinerTip"></div></div></div>
 <div class="box">
-<h3>Miner fleet <span class="mode live"><i></i>LIVE · testnet</span></h3>
+<h3>Your miner <span class="mode live"><i></i>LIVE · testnet</span></h3>
 <p class="box-sub">alpha-01 is Miner UID 1, the real testnet miner agent on NetUID 824, scored by Validator UID 2: Stop and Restart here, on Telegram, or via WhatsApp sandbox control its work loop. When stopped or stale, figures are last known values, not live readings.</p>
-<div class="quick" style="margin:10px 0"><button onclick="openAddMiner()">+ Add another miner</button></div><div class="fleet-tools"><input id="minerSearch" type="search" placeholder="Search miner, UID, subnet…" aria-label="Search miners" oninput="render()"><select id="minerFilter" aria-label="Filter by status" onchange="render()"><option value="">All statuses</option><option value="running">Running</option><option value="offline">Not running</option></select><select id="minerSort" aria-label="Sort miners" onchange="render()"><option value="name">Sort: name</option><option value="health">Sort: health</option></select></div>
 <table class="miner-table"><thead><tr><th>Miner</th><th>UID</th><th>Subnet</th><th>Status</th><th>Health</th><th>Uptime</th><th>Heartbeat / last known</th><th>Action</th></tr></thead>
 <tbody id="minerRows"><tr><td><b>alpha-01 · UID 1</b></td><td>1</td><td>824</td><td><span class="mode offline"><i></i>CHECKING</span></td><td>—/100</td><td>—</td><td>checking heartbeat…</td><td></td></tr></tbody></table>
 <div class="miner-cards" id="minerCards"></div>
@@ -966,4 +965,4 @@ canvas.chart.mid{height:170px}
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <div class="modal-back" id="infoModal" role="dialog" aria-modal="true"><div class="modal"><h3 id="infoTitle">Info</h3><div id="infoBody" style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px"></div><div class="m-actions"><button class="btn primary" onclick="closeInfo()">Close</button></div></div></div>
-<script src="assets/app.js?v=miners1"></script></body></html>
+<script src="assets/app.js?v=miners2"></script></body></html>
