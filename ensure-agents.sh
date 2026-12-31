@@ -14,7 +14,7 @@ try:
     print(json.load(sys.stdin)["metrics"].get("heartbeatAgeS") or "")
 except Exception:
     print("")' 2>/dev/null || true)"
-if [ -n "$age" ] && [ "$age" -gt "$STALE_AFTER_S" ] 2>/dev/null; then
+if [ -z "$age" ] || { [ -n "$age" ] && [ "$age" -gt "$STALE_AFTER_S" ] 2>/dev/null; }; then
   if pgrep -f "python3 (miner|validator)/agent.py" >/dev/null; then
     echo "heartbeat stale (${age}s > ${STALE_AFTER_S}s) with agents running; restarting"
     pkill -f "python3 miner/agent.py" || true

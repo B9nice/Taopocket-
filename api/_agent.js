@@ -83,7 +83,16 @@ export async function readAgent() {
 }
 export async function writeAgent(mut) {
   await readAgent();
+  const before = JSON.parse(JSON.stringify(store));
   mut(store);
+  // Merge only changed keys onto freshest stored state: miner and
+  // validator post concurrently and must not wipe each other's fields.
+  const changed = {};
+  for (const k of Object.keys(store)) {
+    if (JSON.stringify(store[k]) !== JSON.stringify(before[k])) changed[k] = store[k];
+  }
+  await readAgent();
+  Object.assign(store, changed);
   store.updatedAt = new Date().toISOString();
   try {
     if (kvConfig()) await kv(["SET", KV_KEY, JSON.stringify(store)]);
