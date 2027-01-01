@@ -167,11 +167,15 @@ export async function applyCommand(command, source, opts = {}) {
     );
   }
   const state = stateFromDoc(finalDoc, metrics);
-  // Cross-channel: every real control change alerts Telegram
-  // subscribers (except the chat that sent it — it already gets the
-  // direct reply) and is persisted above as a site notification.
+  // Cross-channel: every real control change alerts ALL Telegram
+  // subscribers, including the chat that sent the command — the
+  // owner expects a notification ping, not only a command reply
+  // (2027-01-01 complaint: "both tg and notification pop up is not
+  // working"). Deduped by commandSeq inside the notifier; the site
+  // notification is persisted above.
   const alerts = changed
-    ? await notifyTelegramSubscribers(command, source, state, metrics, { excludeChatId: opts.actorChatId })
+    ? await notifyTelegramSubscribers(command, source, state, metrics,
+        { actorChatId: opts.actorChatId, commandSeq: state.commandSeq, sender: opts.telegramSender })
     : { attempted: 0, sent: 0, failed: 0, skipped: "no_change", subscribers: 0 };
   // Same real change also pops up on subscribed phones (Web Push),
   // deduped by commandSeq inside notifyPushSubscribers.
@@ -279,14 +283,42 @@ export async function alertSubscriberCount() {
 
 export async function notifyTelegramSubscribers(command, source, state, metrics, opts = {}) {
   const result = { attempted: 0, sent: 0, failed: 0, skipped: null, subscribers: 0 };
-  if (command !== "STOP" && command !== "RESTART") { result.skipped = "not_alert_command"; return result; }
+  const seq = Number.isInteger(opts.commandSeq) ? opts.commandSeq : 0;
+  const finish = async () => {
+    // Counts-only summary for diagnosis (never chat ids).
+    try {
+      await mutateCore((draft) => {
+        draft.telegramLastAlertResult = {
+          seq, command, source: String(source || "").slice(0, 40),
+          at: new Date().toISOString(), attempted: result.attempted,
+          sent: result.sent, failed: result.failed,
+          subscribers: result.subscribers, skipped: result.skipped,
+        };
+      });
+    } catch { /* diagnosis must never break alerts */ }
+    console.log("telegram alerts notify", command, source, JSON.stringify(result));
+    return result;
+  };
+  if (command !== "STOP" && command !== "RESTART") { result.skipped = "not_alert_command"; return finish(); }
   const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
-  if (!token) { result.skipped = "bot_token_not_configured"; return result; }
+  if (!token && !opts.sender) { result.skipped = "bot_token_not_configured"; return finish(); }
   const { doc } = await readCore();
-  const subscribers = (doc.alertSubscribers || [])
-    .filter((id) => String(id) !== String(opts.excludeChatId ?? ""));
+  // Actor included: a subscriber who sends STOP/RESTART gets the
+  // alert ping as well as the direct command reply.
+  const subscribers = [...new Set((doc.alertSubscribers || []).map(String))];
   result.subscribers = subscribers.length;
-  if (!subscribers.length) { result.skipped = "no_subscribers"; return result; }
+  if (!subscribers.length) { result.skipped = "no_subscribers"; return finish(); }
+  if (seq >= 1) {
+    // Claim the seq before sending so retries/duplicates of the
+    // same control change can never double-ping.
+    let claimed = false;
+    await mutateCore((draft) => {
+      if ((draft.telegramLastAlertSeq || 0) >= seq) return false;
+      draft.telegramLastAlertSeq = seq;
+      claimed = true;
+    });
+    if (!claimed) { result.skipped = "duplicate_command_seq"; return finish(); }
+  }
   const from = sourceLabel(source);
   const m = metrics || agentMetrics(doc);
   const text = command === "STOP"
@@ -297,6 +329,11 @@ export async function notifyTelegramSubscribers(command, source, state, metrics,
   for (const chatId of subscribers) {
     result.attempted += 1;
     try {
+      if (opts.sender) { // tests only; production uses Bot API below
+        await opts.sender(chatId, text);
+        result.sent += 1;
+        continue;
+      }
       const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -311,8 +348,7 @@ export async function notifyTelegramSubscribers(command, source, state, metrics,
       }
     } catch { result.failed += 1; }
   }
-  console.log("telegram alerts notify", command, source, JSON.stringify(result));
-  return result;
+  return finish();
 }
 
 export async function sharedAlertSubscription(chatId, subscribed) {

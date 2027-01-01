@@ -115,30 +115,107 @@ function checkPushRate(doc, actorKey, nowMs) {
   if (actorKey) rate.actors[actorKey] = [...actor, nowMs];
 }
 
+/** Record a counts-only subscribe/test attempt for diagnosis. */
+async function recordSubscribeResult(action, ok, errorCode, subscribers) {
+  try {
+    await mutateCore((draft) => {
+      draft.pushLastSubscribeResult = {
+        action: String(action || "").slice(0, 20), ok: Boolean(ok),
+        at: new Date().toISOString(),
+        subscribers: Number.isFinite(subscribers) ? subscribers : draft.pushSubscriptions.length,
+        error: errorCode ? String(errorCode).slice(0, 60) : null,
+      };
+    });
+  } catch { /* diagnosis must never break the subscribe path */ }
+}
+
 /** Subscribe/unsubscribe with rate limiting. Never returns endpoints. */
 export async function setPushSubscription(action, input, actorKey) {
   let endpoint = null;
   let subscription = null;
-  if (action === "subscribe") {
-    const v = validateSubscription(input);
-    if (!v.ok) throw new StoreError("invalid_subscription", v.error, 400);
-    subscription = v.subscription;
-    endpoint = subscription.endpoint;
-  } else if (action === "unsubscribe") {
-    endpoint = String(input?.endpoint || "").trim();
-    if (!endpoint || endpoint.length > 2048) {
-      throw new StoreError("invalid_subscription", "Invalid push endpoint.", 400);
+  try {
+    if (action === "subscribe") {
+      const v = validateSubscription(input);
+      if (!v.ok) throw new StoreError("invalid_subscription", v.error, 400);
+      subscription = v.subscription;
+      endpoint = subscription.endpoint;
+    } else if (action === "unsubscribe") {
+      endpoint = String(input?.endpoint || "").trim();
+      if (!endpoint || endpoint.length > 2048) {
+        throw new StoreError("invalid_subscription", "Invalid push endpoint.", 400);
+      }
+    } else {
+      throw new StoreError("invalid_action", "Use subscribe, unsubscribe or test.", 400);
     }
-  } else {
-    throw new StoreError("invalid_action", "Use subscribe or unsubscribe.", 400);
+    const { doc } = await mutateCore((draft) => {
+      checkPushRate(draft, actorKey || null, Date.now());
+      draft.pushSubscriptions = action === "subscribe"
+        ? upsertSubscription(draft.pushSubscriptions, subscription)
+        : removeSubscription(draft.pushSubscriptions, endpoint);
+      draft.pushLastSubscribeResult = {
+        action, ok: true, at: new Date().toISOString(),
+        subscribers: draft.pushSubscriptions.length, error: null,
+      };
+    }, { verify: true });
+    return { ok: true, subscribed: action === "subscribe", subscribers: doc.pushSubscriptions.length };
+  } catch (e) {
+    await recordSubscribeResult(action, false, e?.code || "subscribe_failed");
+    throw e;
   }
-  const { doc } = await mutateCore((draft) => {
-    checkPushRate(draft, actorKey || null, Date.now());
-    draft.pushSubscriptions = action === "subscribe"
-      ? upsertSubscription(draft.pushSubscriptions, subscription)
-      : removeSubscription(draft.pushSubscriptions, endpoint);
-  }, { verify: true });
-  return { ok: true, subscribed: action === "subscribe", subscribers: doc.pushSubscriptions.length };
+}
+
+/**
+ * One-tap proof: send a test pop-up to the requesting phone's own
+ * subscription only (matched by endpoint, never broadcast, no miner
+ * state change). Rate-limited like subscribe. opts.sender for tests.
+ */
+export async function sendTestPush(input, actorKey, opts = {}) {
+  const endpoint = String(input?.endpoint || "").trim();
+  try {
+    if (!endpoint || endpoint.length > 2048) {
+      throw new StoreError("invalid_subscription", "Turn on pop-up alerts on this phone first.", 400);
+    }
+    if (!opts.sender && !vapidConfig()) {
+      throw new StoreError("push_not_configured", "Pop-up alerts are not configured on the server yet.", 503);
+    }
+    let target = null;
+    const { doc } = await mutateCore((draft) => {
+      checkPushRate(draft, actorKey || null, Date.now());
+      target = draft.pushSubscriptions.find((s) => s.endpoint === endpoint) || null;
+    }, { verify: true });
+    if (!target) {
+      throw new StoreError("not_subscribed", "This phone is not subscribed yet. Tap Turn on pop-up alerts first.", 404);
+    }
+    const payload = JSON.stringify({
+      title: "TaoPocket alerts are on ✓",
+      body: "Test pop-up — miner STOP/RESTART will buzz this phone like Telegram.",
+      icon: "/assets/taopocket-logo.jpg",
+      badge: "/assets/taopocket-logo.jpg",
+      tag: "taopocket-test",
+      url: "/",
+      command: "TEST",
+      at: new Date().toISOString(),
+    });
+    const sent = await sendPushNotifications([target], payload, opts.sender || defaultSender);
+    if (sent.prunedEndpoints.length) {
+      await mutateCore((draft) => {
+        for (const ep of sent.prunedEndpoints) {
+          draft.pushSubscriptions = removeSubscription(draft.pushSubscriptions, ep);
+        }
+      }).catch(() => {});
+    }
+    await recordSubscribeResult("test", sent.sent > 0,
+      sent.sent > 0 ? null : "test_send_failed", doc.pushSubscriptions.length);
+    if (!sent.sent) {
+      throw new StoreError("test_send_failed", "Test pop-up could not be delivered to this phone. Tap Turn on pop-up alerts again.", 502);
+    }
+    return { ok: true, test: true, sent: sent.sent, subscribers: doc.pushSubscriptions.length };
+  } catch (e) {
+    if (e?.code !== "test_send_failed") {
+      await recordSubscribeResult("test", false, e?.code || "test_failed");
+    }
+    throw e;
+  }
 }
 
 /**
@@ -207,11 +284,14 @@ export async function handlePushRequest(req, res) {
   if (req.method === "GET") {
     issueControlSession(req, res);
     const cfg = vapidConfig();
-    let diag = { subscribers: null, pushLastSentSeq: null, pushLastResult: null };
+    let diag = { subscribers: null, pushLastSentSeq: null, pushLastResult: null,
+      pushLastSubscribeResult: null, telegramLastAlertResult: null };
     try {
       const { doc } = await readCore();
       diag = { subscribers: doc.pushSubscriptions.length,
-        pushLastSentSeq: doc.pushLastSentSeq, pushLastResult: doc.pushLastResult };
+        pushLastSentSeq: doc.pushLastSentSeq, pushLastResult: doc.pushLastResult,
+        pushLastSubscribeResult: doc.pushLastSubscribeResult,
+        telegramLastAlertResult: doc.telegramLastAlertResult };
     } catch {}
     return res.status(200).json({
       ok: true, route: "push", configured: pushConfigured(),
@@ -241,6 +321,10 @@ export async function handlePushRequest(req, res) {
     }
   }
   const action = String(body.action || "").trim().toLowerCase();
+  if (action === "test") {
+    const out = await sendTestPush({ endpoint: body.endpoint }, auth.actorKey);
+    return res.status(200).json({ ok: true, route: "push", ...out });
+  }
   const input = action === "subscribe" ? body.subscription : { endpoint: body.endpoint };
   const out = await setPushSubscription(action, input, auth.actorKey);
   return res.status(200).json({ ok: true, route: "push", ...out });

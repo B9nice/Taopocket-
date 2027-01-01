@@ -141,3 +141,51 @@ test("push endpoint: GET reports unconfigured honestly, POST needs session", asy
   }, res2);
   assert.equal(res2.statusCode, 403, "custom header + session required");
 });
+
+test("subscribe attempts recorded counts-only; test pop-up own phone only", async () => {
+  const { sendTestPush } = await import("../api/_push.js");
+  await mutateCore((d) => {
+    d.pushSubscriptions = []; d.pushRate = { global: [], actors: {} };
+    d.pushLastSubscribeResult = null;
+  });
+  await assert.rejects(() => setPushSubscription("subscribe", { endpoint: "junk" }, "actor-2"),
+    (e) => e.code === "invalid_subscription");
+  let { doc } = await readCore();
+  assert.equal(doc.pushLastSubscribeResult.ok, false);
+  assert.equal(doc.pushLastSubscribeResult.error, "invalid_subscription");
+  assert.ok(!JSON.stringify(doc.pushLastSubscribeResult).includes("junk"));
+
+  const mine = goodSub("mine.example.com");
+  const other = goodSub("other.example.com");
+  await setPushSubscription("subscribe", mine, "actor-2");
+  await setPushSubscription("subscribe", other, "actor-2");
+  ({ doc } = await readCore());
+  assert.equal(doc.pushLastSubscribeResult.ok, true);
+  assert.equal(doc.pushLastSubscribeResult.subscribers, 2);
+
+  const sentTo = [];
+  const sender = async (sub, payload) => {
+    sentTo.push(sub.endpoint);
+    assert.match(JSON.parse(payload).title, /alerts are on/);
+  };
+  const out = await sendTestPush({ endpoint: mine.endpoint }, "actor-2", { sender });
+  assert.equal(out.sent, 1);
+  assert.deepEqual(sentTo, [mine.endpoint], "test goes to requesting phone only, not broadcast");
+  await assert.rejects(
+    () => sendTestPush({ endpoint: "https://nope.example.com/x" }, "actor-2", { sender }),
+    (e) => e.code === "not_subscribed" && e.status === 404);
+  ({ doc } = await readCore());
+  assert.equal(doc.pushLastSubscribeResult.action, "test");
+  assert.equal(doc.pushLastSubscribeResult.ok, false);
+  assert.equal(doc.pushLastSubscribeResult.error, "not_subscribed");
+});
+
+test("test pop-up endpoint needs session + header like subscribe", async () => {
+  const res = mockRes();
+  await pushHandler({
+    method: "POST",
+    headers: { host: "taopocket.vercel.app", origin: "https://taopocket.vercel.app" },
+    body: { action: "test", endpoint: "https://x.example.com/a" },
+  }, res);
+  assert.equal(res.statusCode, 403);
+});

@@ -113,7 +113,14 @@ export function freshCore() {
     pushLastSentSeq: 0,
     // Last push attempt summary (counts only, safe to expose).
     pushLastResult: null,
+    // Last subscribe/unsubscribe/test attempt (result + error class
+    // only, never endpoints/keys) so "allowed but no pop-up" can be
+    // diagnosed from GET /api/push instead of guessed at.
+    pushLastSubscribeResult: null,
     pushRate: { global: [], actors: {} },
+    // Telegram alert dedupe + last alert summary (counts only).
+    telegramLastAlertSeq: 0,
+    telegramLastAlertResult: null,
     // Dashboard control rate-limit buckets (hashed actor keys only).
     controlRate: { global: [], actors: {} },
   };
@@ -143,6 +150,26 @@ function normalizeCore(raw) {
         attempted: Number(doc.pushLastResult.attempted) || 0, sent: Number(doc.pushLastResult.sent) || 0,
         failed: Number(doc.pushLastResult.failed) || 0, subscribers: Number(doc.pushLastResult.subscribers) || 0,
         skipped: doc.pushLastResult.skipped ? String(doc.pushLastResult.skipped).slice(0, 60) : null }
+    : null;
+  doc.pushLastSubscribeResult = doc.pushLastSubscribeResult && typeof doc.pushLastSubscribeResult === "object"
+    ? { action: String(doc.pushLastSubscribeResult.action || "").slice(0, 20),
+        ok: Boolean(doc.pushLastSubscribeResult.ok),
+        at: String(doc.pushLastSubscribeResult.at || ""),
+        subscribers: Number(doc.pushLastSubscribeResult.subscribers) || 0,
+        error: doc.pushLastSubscribeResult.error ? String(doc.pushLastSubscribeResult.error).slice(0, 60) : null }
+    : null;
+  doc.telegramLastAlertSeq = Number.isInteger(doc.telegramLastAlertSeq) && doc.telegramLastAlertSeq >= 0
+    ? doc.telegramLastAlertSeq : 0;
+  doc.telegramLastAlertResult = doc.telegramLastAlertResult && typeof doc.telegramLastAlertResult === "object"
+    ? { seq: Number(doc.telegramLastAlertResult.seq) || 0,
+        command: String(doc.telegramLastAlertResult.command || "").slice(0, 10),
+        source: String(doc.telegramLastAlertResult.source || "").slice(0, 40),
+        at: String(doc.telegramLastAlertResult.at || ""),
+        attempted: Number(doc.telegramLastAlertResult.attempted) || 0,
+        sent: Number(doc.telegramLastAlertResult.sent) || 0,
+        failed: Number(doc.telegramLastAlertResult.failed) || 0,
+        subscribers: Number(doc.telegramLastAlertResult.subscribers) || 0,
+        skipped: doc.telegramLastAlertResult.skipped ? String(doc.telegramLastAlertResult.skipped).slice(0, 60) : null }
     : null;
   if (!doc.pushRate || typeof doc.pushRate !== "object") doc.pushRate = { global: [], actors: {} };
   if (!Array.isArray(doc.pushRate.global)) doc.pushRate.global = [];

@@ -262,3 +262,33 @@ test("cross-channel notifications: persisted, source-labelled, deduped", async (
   const ids = restart.state.notifications.map((n) => n.id);
   assert.equal(new Set(ids).size, ids.length, "notification ids unique per commandSeq");
 });
+
+test("telegram alert includes the actor subscriber, deduped by commandSeq", async () => {
+  const { notifyTelegramSubscribers } = await import("../api/_miner.js");
+  await mutateCore((d) => {
+    d.alertSubscribers = ["123", "456"];
+    d.telegramLastAlertSeq = 0;
+    d.telegramLastAlertResult = null;
+    d.enabled = false; d.commandSeq = 30;
+    d.heartbeatAt = iso(2_000); d.epochStartedAt = iso(600_000);
+    d.validator = { score: 0, at: iso(2_000) };
+  });
+  const sentTo = [];
+  const sender = async (chatId, text) => {
+    sentTo.push(String(chatId));
+    assert.match(text, /TaoPocket alert: miner stopped via Telegram/);
+  };
+  const metrics = { lifecycle: "STOPPED", running: false, heartbeatFresh: true, heartbeatAgeS: 2, healthScore: 0 };
+  const first = await notifyTelegramSubscribers("STOP", "telegram", null, metrics,
+    { actorChatId: 123, commandSeq: 30, sender });
+  assert.equal(first.sent, 2, "actor 123 gets the alert ping too");
+  assert.deepEqual(sentTo.sort(), ["123", "456"]);
+  const dup = await notifyTelegramSubscribers("STOP", "telegram", null, metrics,
+    { actorChatId: 123, commandSeq: 30, sender });
+  assert.equal(dup.skipped, "duplicate_command_seq");
+  assert.equal(sentTo.length, 2, "no double ping for same commandSeq");
+  const { doc } = await readCore();
+  assert.equal(doc.telegramLastAlertResult.skipped, "duplicate_command_seq");
+  assert.ok(!JSON.stringify(doc.telegramLastAlertResult).includes("123"),
+    "diagnostic is counts-only, no chat ids");
+});

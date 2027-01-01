@@ -66,7 +66,7 @@ export function telegramReplyFor(text, state) {
   if (command === "HELP") {
     return [
       "👋 Welcome to TaoPocket. Telegram is live now; WhatsApp (the original idea) is coming after Meta review.",
-      "🔔 Alerts are ON for this chat: I will ping you here when the miner is stopped or restarted from the dashboard. Send /alertsoff to stop pings.",
+      "🔔 Alerts are ON for this chat: I will ping you here whenever the miner is stopped or restarted — from this chat, the site or WhatsApp. Send /alertsoff to stop pings.",
       "Control from here, no website needed: STATUS · RESTART · STOP · HELP",
       "Live testnet miner UID 1 on NetUID 824 — no keys, real TAO, or mainnet.",
     ].join(String.fromCharCode(10));

@@ -762,45 +762,83 @@ setInterval(syncPolish,2000);syncPolish();
    Real phone pop-ups (like Telegram) for miner STOP/RESTART, even
    when the site is closed. Needs the user's browser permission;
    iOS additionally needs Add to Home Screen first. */
-const pushState={supported:false,permission:'default',subscribed:false,configured:null,busy:false};
-function pushEls(){return{btns:document.querySelectorAll('.js-push-btn'),stats:document.querySelectorAll('.js-push-status')};}
+const pushState={supported:false,permission:'default',subscribed:false,configured:null,busy:false,error:null,endpoint:null};
+function pushEls(){return{btns:document.querySelectorAll('.js-push-btn'),stats:document.querySelectorAll('.js-push-status'),tests:document.querySelectorAll('.js-push-test-btn')};}
 function pushRender(msg){
- const{btns,stats}=pushEls();
+ const{btns,stats,tests}=pushEls();
  const ios=window.TaoPWA?TaoPWA.isIOS(navigator.userAgent):/iphone|ipad|ipod/i.test(navigator.userAgent);
  const standalone=window.TaoPWA?TaoPWA.isStandaloneDisplay(matchMedia('(display-mode: standalone)').matches,navigator.standalone):(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
  let label,status,disabled=false;
  if(!pushState.supported){
   label='Pop-ups not supported here';disabled=true;
   status=ios&&!standalone
-   ?'On iPhone: tap Share → Add to Home Screen, open TaoPocket from the home screen, then enable pop-ups.'
-   :'This browser cannot show TaoPocket pop-ups. Telegram alerts still work.';
- }else if(pushState.permission==='denied'){
-  // Installed app has no address bar: instructions must match the
-  // context (app settings vs browser site settings). Button stays
-  // enabled as Check again: after allowing in settings, one tap
-  // re-reads permission and subscribes automatically.
-  label='Check again';
-  status=window.TaoPWA?TaoPWA.blockedInstructions({standalone,ios})
-   :'Notifications are blocked. Allow notifications for TaoPocket in your phone/browser settings, then tap Check again.';
+   ?'On iPhone: Share → Add to Home Screen, open TaoPocket there, then turn on alerts.'
+   :'This browser cannot show pop-ups. Telegram alerts still work.';
  }else if(pushState.subscribed){
-  label='Pop-up notifications ON — tap to turn off';
-  status='ON: miner STOP/RESTART will pop up on this phone like Telegram, even when the site is closed.';
+  label='Pop-up alerts ON ✓ — tap to turn off';
+  status='ON ✓ STOP/RESTART will pop up on this phone like Telegram.';
+ }else if(pushState.permission==='denied'){
+  // One short line + Check again. Long settings journeys lose
+  // normal people; the button re-checks and subscribes itself.
+  label='Check again';
+  status=standalone
+   ?'Blocked. Long-press the TaoPocket icon → App info → Notifications → Allow, then tap Check again.'
+   :ios?'Blocked. iPhone Settings → Notifications → TaoPocket → Allow, then tap Check again.'
+   :'Blocked. Allow notifications for this site in Chrome (tune icon → Permissions), then tap Check again.';
+ }else if(pushState.error){
+  label='Try again — turn on pop-up alerts';
+  status='Could not turn on: '+pushState.error+' Tap Try again.';
  }else{
-  label='Enable pop-up notifications';
-  status='OFF — no pop-ups yet. Tap Enable pop-up notifications and Allow, then STOP/RESTART will pop up on this phone like Telegram, even when the site is closed.';
+  label='Turn on pop-up alerts';
+  status='One tap, then Allow. STOP/RESTART will pop up like Telegram.';
  }
  if(msg)status=msg;
  btns.forEach(b=>{b.textContent=label;b.disabled=disabled||pushState.busy;});
  stats.forEach(s=>{s.textContent=status;});
+ tests.forEach(b=>{b.hidden=!pushState.subscribed;b.disabled=pushState.busy||!pushState.subscribed;});
 }
 function b64uToBytes(s){const pad='='.repeat((4-s.length%4)%4);const raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 async function pushApi(action,extra){
- const r=await fetch('/api/push',{method:'POST',credentials:'include',
+ const send=()=>fetch('/api/push',{method:'POST',credentials:'include',
   headers:{'Content-Type':'application/json','x-taopocket-control':'1'},
   body:JSON.stringify({action,...extra})});
+ let r=await send();
+ if(r.status===401){ // session cookie missing/expired: GET re-issues it, retry once
+  await fetch('/api/push',{credentials:'include'}).catch(()=>{});
+  r=await send();
+ }
  const d=await r.json().catch(()=>({}));
- if(!r.ok||d.ok===false)throw new Error(d.error||'Pop-up notification request failed.');
+ if(!r.ok||d.ok===false){const e=new Error(d.error||'Pop-up alert request failed.');e.code=d.code||('http_'+r.status);throw e;}
  return d;
+}
+async function pushRegister(reg,opts){
+ opts=opts||{};
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub){
+  const cfg=await(await fetch('/api/push',{credentials:'include'})).json();
+  if(!cfg.configured||!cfg.publicKey)throw new Error('Pop-up alerts are not configured on the server yet.');
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(cfg.publicKey)});
+ }
+ await pushApi('subscribe',{subscription:sub.toJSON()});
+ pushState.subscribed=true;pushState.endpoint=sub.endpoint;pushState.error=null;
+ if(opts.test){ // immediate proof pop-up, seconds after Allow
+  try{await pushApi('test',{endpoint:sub.endpoint});}
+  catch(e){toast('Alerts ON, test failed',String(e&&e.message||e),true);}
+ }
+ return sub;
+}
+async function pushAutoSubscribe(){
+ // Permission already granted: finish the job with no tap and no
+ // settings journey. This was the missing step — granted with no
+ // browser subscription used to do nothing on load.
+ if(!pushState.supported||pushState.busy||pushState.subscribed)return;
+ if(!('Notification'in window)||Notification.permission!=='granted')return;
+ pushState.busy=true;
+ try{
+  const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+  await pushRegister(reg);
+ }catch(e){pushState.error=String(e&&e.message||e);}
+ finally{pushState.busy=false;pushState.permission=Notification.permission;pushRender();}
 }
 async function pushInit(){
  pushState.supported=('serviceWorker'in navigator)&&('PushManager'in window)&&('Notification'in window);
@@ -809,57 +847,58 @@ async function pushInit(){
   try{
    const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
    const sub=await reg.pushManager.getSubscription();
-   if(sub){
-    // A browser subscription the server never stored (failed POST,
-    // KV reset) shows ON but receives nothing. Re-register it
-    // (idempotent upsert) and only claim ON if the server has it.
-    try{
-     await fetch('/api/push',{credentials:'include'});
-     await pushApi('subscribe',{subscription:sub.toJSON()});
-     pushState.subscribed=true;
-    }catch(e){pushState.subscribed=false;}
+   if(sub&&pushState.permission==='granted'){
+    // Re-register (idempotent): a browser subscription the server
+    // never stored shows ON but receives nothing.
+    try{await pushRegister(reg);}
+    catch(e){pushState.subscribed=false;pushState.error=String(e&&e.message||e);}
    }
-  }catch(e){pushState.supported=false;}
+  }catch(e){pushState.error=String(e&&e.message||e);} // never mislabel as unsupported
  }
  pushRender();
-}
-async function pushSubscribe(reg){
- const cfg=await(await fetch('/api/push',{credentials:'include'})).json();
- if(!cfg.configured||!cfg.publicKey)throw new Error('Pop-up notifications are not configured on the server yet.');
- const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(cfg.publicKey)});
- await pushApi('subscribe',{subscription:sub.toJSON()});
- pushState.subscribed=true;
- toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');
+ if(pushState.permission==='granted'&&!pushState.subscribed)pushAutoSubscribe();
 }
 async function togglePush(){
  if(pushState.busy||!pushState.supported)return;
- pushState.busy=true;pushRender('Working…');
+ pushState.busy=true;pushState.error=null;pushRender('Working…');
  try{
-  const reg=await navigator.serviceWorker.ready;
+  const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
   const existing=await reg.pushManager.getSubscription();
   if(existing&&pushState.subscribed){
    await pushApi('unsubscribe',{endpoint:existing.endpoint});
    await existing.unsubscribe();
-   pushState.subscribed=false;
+   pushState.subscribed=false;pushState.endpoint=null;
    toast('Pop-ups off','This phone will no longer get TaoPocket pop-ups. Telegram alerts are separate.');
   }else if(Notification.permission==='denied'){
-   // Check again after the user allowed notifications in phone/app
-   // settings. Permission is re-read fresh; if it is granted now,
-   // subscribe straight away. If still denied, say so plainly.
    pushState.permission=Notification.permission;
-   toast('Still blocked','Notifications are still blocked for TaoPocket. Allow them in settings (steps above), then tap Check again.',true);
+   toast('Still blocked','Allow TaoPocket notifications in settings, then tap Check again.',true);
   }else{
    const perm=await Notification.requestPermission();
    pushState.permission=perm;
-   if(perm!=='granted'){pushRender();toast('Pop-ups not enabled','Permission was not granted, so no pop-ups can be sent to this phone.',true);return;}
-   if(existing){await pushApi('subscribe',{subscription:existing.toJSON()});pushState.subscribed=true;toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');}
-   else await pushSubscribe(reg);
+   if(perm!=='granted'){toast('Pop-ups not enabled','Tap Allow on the permission prompt so pop-ups can reach this phone.',true);return;}
+   await pushRegister(reg,{test:true});
+   toast('Pop-up alerts ON ✓','Test pop-up sent — check your phone screen.');
   }
  }catch(e){
-  toast('Pop-ups failed',String(e&&e.message||e),true);
+  pushState.error=String(e&&e.message||e);
+  toast('Pop-ups failed',pushState.error,true);
  }finally{
   pushState.busy=false;pushState.permission=('Notification'in window)?Notification.permission:pushState.permission;pushRender();
  }
+}
+async function sendTestPush(){
+ if(pushState.busy||!pushState.subscribed)return;
+ pushState.busy=true;pushRender('Sending test pop-up…');
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(!sub)throw new Error('This phone is not subscribed yet. Tap Turn on pop-up alerts.');
+  await pushApi('test',{endpoint:sub.endpoint});
+  toast('Test pop-up sent','It should be on your phone screen now.');
+ }catch(e){
+  pushState.error=String(e&&e.message||e);
+  toast('Test pop-up failed',pushState.error,true);
+ }finally{pushState.busy=false;pushRender();}
 }
 /* Open-tab fallback: permission granted but no push subscription yet
    still gets a system pop-up for new control changes while the tab
@@ -874,19 +913,13 @@ pushInit();
 /* Returning from phone/app settings: re-read permission. If it was
    just allowed there, subscribe automatically (no extra tap needed);
    never request permission without a user tap. */
-document.addEventListener('visibilitychange',async()=>{
- if(document.visibilityState!=='visible'||!pushState.supported||pushState.busy)return;
- const before=pushState.permission;
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState!=='visible'||!pushState.supported)return;
  pushState.permission=Notification.permission;
- if(pushState.permission!==before)pushRender();
- if(before==='denied'&&pushState.permission==='granted'&&!pushState.subscribed){
-  pushState.busy=true;
-  try{const reg=await navigator.serviceWorker.ready;const ex=await reg.pushManager.getSubscription();
-   if(ex){await pushApi('subscribe',{subscription:ex.toJSON()});pushState.subscribed=true;toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');}
-   else await pushSubscribe(reg);
-  }catch(e){/* Check again button remains as manual route */}
-  finally{pushState.busy=false;pushRender();}
- }
+ pushRender();
+ // Back from settings with permission allowed: subscribe by
+ // itself, no hunting for the button again.
+ if(pushState.permission==='granted'&&!pushState.subscribed)pushAutoSubscribe();
 });
 
 /* ---------- Smart install TaoPocket prompt ----------
@@ -964,7 +997,7 @@ window.addEventListener('appinstalled',()=>{
  // Onboarding chain: installed -> now enable pop-up notifications.
  const{box,btn,sub,title}=installEls();
  if(box&&!pushState.subscribed){
-  title.textContent='Installed ✓';btn.textContent='Enable pop-ups';
+  title.textContent='Installed ✓';btn.textContent='Turn on pop-up alerts';
   sub.textContent='Now enable pop-up notifications so STOP/RESTART buzz this phone.';
   box.hidden=false;installState.installedNext=true;
   requestAnimationFrame(()=>box.classList.add('open'));
