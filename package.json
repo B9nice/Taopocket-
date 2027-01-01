@@ -7,6 +7,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/phase1.test.mjs tests/deployer.test.mjs tests/push.test.mjs"
+    "test": "node --test tests/phase1.test.mjs tests/deployer.test.mjs tests/push.test.mjs tests/pwa.test.mjs"
   }
 }

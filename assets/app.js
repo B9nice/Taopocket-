@@ -766,8 +766,8 @@ const pushState={supported:false,permission:'default',subscribed:false,configure
 function pushEls(){return{btns:document.querySelectorAll('.js-push-btn'),stats:document.querySelectorAll('.js-push-status')};}
 function pushRender(msg){
  const{btns,stats}=pushEls();
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=window.TaoPWA?TaoPWA.isIOS(navigator.userAgent):/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const standalone=window.TaoPWA?TaoPWA.isStandaloneDisplay(matchMedia('(display-mode: standalone)').matches,navigator.standalone):(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
  let label,status,disabled=false;
  if(!pushState.supported){
   label='Pop-ups not supported here';disabled=true;
@@ -775,8 +775,13 @@ function pushRender(msg){
    ?'On iPhone: tap Share → Add to Home Screen, open TaoPocket from the home screen, then enable pop-ups.'
    :'This browser cannot show TaoPocket pop-ups. Telegram alerts still work.';
  }else if(pushState.permission==='denied'){
-  label='Pop-ups blocked — check browser settings';disabled=true;
-  status='Notifications are blocked for this site. On Android Chrome: tap the lock/tune icon in the address bar → Permissions → Notifications → Allow, then reload.';
+  // Installed app has no address bar: instructions must match the
+  // context (app settings vs browser site settings). Button stays
+  // enabled as Check again: after allowing in settings, one tap
+  // re-reads permission and subscribes automatically.
+  label='Check again';
+  status=window.TaoPWA?TaoPWA.blockedInstructions({standalone,ios})
+   :'Notifications are blocked. Allow notifications for TaoPocket in your phone/browser settings, then tap Check again.';
  }else if(pushState.subscribed){
   label='Pop-up notifications ON — tap to turn off';
   status='ON: miner STOP/RESTART will pop up on this phone like Telegram, even when the site is closed.';
@@ -818,32 +823,42 @@ async function pushInit(){
  }
  pushRender();
 }
+async function pushSubscribe(reg){
+ const cfg=await(await fetch('/api/push',{credentials:'include'})).json();
+ if(!cfg.configured||!cfg.publicKey)throw new Error('Pop-up notifications are not configured on the server yet.');
+ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(cfg.publicKey)});
+ await pushApi('subscribe',{subscription:sub.toJSON()});
+ pushState.subscribed=true;
+ toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');
+}
 async function togglePush(){
  if(pushState.busy||!pushState.supported)return;
  pushState.busy=true;pushRender('Working…');
  try{
   const reg=await navigator.serviceWorker.ready;
   const existing=await reg.pushManager.getSubscription();
-  if(existing){
+  if(existing&&pushState.subscribed){
    await pushApi('unsubscribe',{endpoint:existing.endpoint});
    await existing.unsubscribe();
    pushState.subscribed=false;
    toast('Pop-ups off','This phone will no longer get TaoPocket pop-ups. Telegram alerts are separate.');
+  }else if(Notification.permission==='denied'){
+   // Check again after the user allowed notifications in phone/app
+   // settings. Permission is re-read fresh; if it is granted now,
+   // subscribe straight away. If still denied, say so plainly.
+   pushState.permission=Notification.permission;
+   toast('Still blocked','Notifications are still blocked for TaoPocket. Allow them in settings (steps above), then tap Check again.',true);
   }else{
    const perm=await Notification.requestPermission();
    pushState.permission=perm;
    if(perm!=='granted'){pushRender();toast('Pop-ups not enabled','Permission was not granted, so no pop-ups can be sent to this phone.',true);return;}
-   const cfg=await(await fetch('/api/push',{credentials:'include'})).json();
-   if(!cfg.configured||!cfg.publicKey)throw new Error('Pop-up notifications are not configured on the server yet.');
-   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(cfg.publicKey)});
-   await pushApi('subscribe',{subscription:sub.toJSON()});
-   pushState.subscribed=true;
-   toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');
+   if(existing){await pushApi('subscribe',{subscription:existing.toJSON()});pushState.subscribed=true;toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');}
+   else await pushSubscribe(reg);
   }
  }catch(e){
   toast('Pop-ups failed',String(e&&e.message||e),true);
  }finally{
-  pushState.busy=false;pushRender();
+  pushState.busy=false;pushState.permission=('Notification'in window)?Notification.permission:pushState.permission;pushRender();
  }
 }
 /* Open-tab fallback: permission granted but no push subscription yet
@@ -856,3 +871,65 @@ function pushFallbackPopup(n){
  }catch(e){}
 }
 pushInit();
+/* Returning from phone/app settings: re-read permission. If it was
+   just allowed there, subscribe automatically (no extra tap needed);
+   never request permission without a user tap. */
+document.addEventListener('visibilitychange',async()=>{
+ if(document.visibilityState!=='visible'||!pushState.supported||pushState.busy)return;
+ const before=pushState.permission;
+ pushState.permission=Notification.permission;
+ if(pushState.permission!==before)pushRender();
+ if(before==='denied'&&pushState.permission==='granted'&&!pushState.subscribed){
+  pushState.busy=true;
+  try{const reg=await navigator.serviceWorker.ready;const ex=await reg.pushManager.getSubscription();
+   if(ex){await pushApi('subscribe',{subscription:ex.toJSON()});pushState.subscribed=true;toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');}
+   else await pushSubscribe(reg);
+  }catch(e){/* Check again button remains as manual route */}
+  finally{pushState.busy=false;pushRender();}
+ }
+});
+
+/* ---------- Install TaoPocket prompt ----------
+   After ~1 minute on site, offer install once (compact banner).
+   Android/desktop Chrome: native prompt installs directly after
+   the browser's own confirm. iOS: Share -> Add to Home Screen
+   steps. Dismissal remembered 7 days; never shown when already
+   installed (standalone). */
+const installState={prompt:null,startedAt:Date.now(),shown:false};
+function installEls(){return{box:$('installBanner'),btn:$('installBtn'),sub:$('installSub')};}
+function installContext(){
+ const ios=window.TaoPWA?TaoPWA.isIOS(navigator.userAgent):/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const standalone=window.TaoPWA?TaoPWA.isStandaloneDisplay(matchMedia('(display-mode: standalone)').matches,navigator.standalone):(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
+ let dismissedAt=0;try{dismissedAt=Number(localStorage.getItem('taopocket-install-dismissed-at')||0);}catch(e){}
+ return{ios,standalone,hasPrompt:!!installState.prompt,dismissedAt,now:Date.now(),elapsedMs:Date.now()-installState.startedAt};
+}
+function maybeShowInstall(){
+ const{box,btn,sub}=installEls();if(!box||installState.shown)return;
+ const ctx=installContext();
+ const show=window.TaoPWA?TaoPWA.shouldShowInstall(ctx):false;
+ if(!show)return;
+ const mode=TaoPWA.installMode(ctx);
+ if(mode==='ios'){btn.textContent='How to install';sub.textContent='Tap Share → Add to Home Screen. Alerts and miner control from your home screen.';}
+ else{btn.textContent='Install';sub.textContent='Alerts and miner control from your home screen.';}
+ box.hidden=false;installState.shown=true;
+ requestAnimationFrame(()=>box.classList.add('open'));
+}
+function dismissInstall(){
+ const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}
+ try{localStorage.setItem('taopocket-install-dismissed-at',String(Date.now()));}catch(e){}
+}
+async function doInstall(){
+ const ctx=installContext();const mode=window.TaoPWA?TaoPWA.installMode(ctx):'none';
+ if(mode==='ios'){toast('Install TaoPocket','Tap the Share button, then “Add to Home Screen”. TaoPocket will sit on your home screen like an app.');return;}
+ if(mode!=='prompt'||!installState.prompt)return;
+ const evt=installState.prompt;installState.prompt=null;
+ try{
+  await evt.prompt();
+  const choice=await evt.userChoice;
+  if(choice&&choice.outcome==='accepted'){const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}toast('Installing TaoPocket','TaoPocket is being added to your home screen.');}
+  else dismissInstall();
+ }catch(e){dismissInstall();}
+}
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();installState.prompt=e;maybeShowInstall();});
+window.addEventListener('appinstalled',()=>{installState.prompt=null;const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}try{localStorage.setItem('taopocket-install-dismissed-at',String(Date.now()));}catch(e){}});
+setTimeout(maybeShowInstall,window.TaoPWA?TaoPWA.INSTALL_DELAY_MS:60000);

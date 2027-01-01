@@ -1,1 +1,42 @@
-{"background_color":"#0A0B0E","description":"Miner alerts and control from chat. Testnet NetUID 824.","display":"standalone","icons":[{"purpose":"any","sizes":"640x640","src":"/assets/taopocket-logo.jpg","type":"image/jpeg"},{"purpose":"any","sizes":"any","src":"/assets/taopocket-logo.svg","type":"image/svg+xml"}],"name":"TaoPocket","scope":"/","short_name":"TaoPocket","start_url":"/","theme_color":"#0A1424"}
+{
+  "name": "TaoPocket",
+  "short_name": "TaoPocket",
+  "description": "Miner alerts and control from chat. Testnet NetUID 824.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0B0E",
+  "theme_color": "#0A1424",
+  "icons": [
+    {
+      "src": "/assets/icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/taopocket-logo.jpg",
+      "sizes": "640x640",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/taopocket-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

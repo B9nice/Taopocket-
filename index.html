@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 
-<link rel="stylesheet" href="assets/app.css?v=tgcompact1"></head><body><a class="skip" href="#top">Skip to content</a>
+<link rel="stylesheet" href="assets/app.css?v=pwa1"></head><body><a class="skip" href="#top">Skip to content</a>
 
 
 <style id="v2-design">
@@ -961,4 +961,11 @@ canvas.chart.mid{height:170px}
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <div class="modal-back" id="infoModal" role="dialog" aria-modal="true"><div class="modal"><h3 id="infoTitle">Info</h3><div id="infoBody" style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px"></div><div class="m-actions"><button class="btn primary" onclick="closeInfo()">Close</button></div></div></div>
-<script src="assets/app.js?v=push2"></script></body></html>
+<div id="installBanner" class="install-banner" hidden role="dialog" aria-label="Install TaoPocket">
+<img src="assets/taopocket-logo.jpg" alt="" width="40" height="40">
+<div class="install-txt"><b>Install TaoPocket</b><small id="installSub">Alerts and miner control from your home screen.</small></div>
+<button class="btn primary sm install-go" id="installBtn" onclick="doInstall()">Install</button>
+<button class="install-x" onclick="dismissInstall()" aria-label="Not now">✕</button>
+</div>
+<script src="assets/pwa-logic.js?v=pwa1"></script>
+<script src="assets/app.js?v=pwa1"></script></body></html>

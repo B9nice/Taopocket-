@@ -601,3 +601,18 @@ body.light h1,body.light h2,body.light h3,body.light .kpi b,body.light .sys-pill
 .tg-actions .tg-cta{width:100%}
 .tg-push-status{font-size:11px;color:var(--faint,#8FA3BF);line-height:1.4;max-width:210px}
 @media(max-width:640px){.tg-actions{width:100%;min-width:0}.tg-push-status{max-width:none}}
+
+/* Install TaoPocket banner: compact, above mobile nav, safe-area aware */
+.install-banner{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:95;
+ display:flex;align-items:center;gap:10px;max-width:430px;margin:0 auto;padding:10px 12px;
+ background:#0E1E35;border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow);
+ opacity:0;transform:translateY(10px);transition:.22s}
+.install-banner.open{opacity:1;transform:none}
+.install-banner[hidden]{display:none}
+.install-banner img{width:40px;height:40px;border-radius:10px;flex:none;object-fit:cover}
+.install-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.install-txt b{font-size:13.5px;color:var(--ink)}
+.install-txt small{font-size:11.5px;color:var(--mut);line-height:1.35}
+.install-go{flex:none;min-height:38px}
+.install-x{flex:none;width:30px;height:30px;border-radius:8px;color:var(--mut);font-size:13px;background:transparent;border:1px solid var(--line)}
+@media(min-width:641px){.install-banner{left:auto;right:18px;bottom:18px;margin:0}}
