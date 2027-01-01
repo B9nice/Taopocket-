@@ -189,3 +189,14 @@ test("test pop-up endpoint needs session + header like subscribe", async () => {
   }, res);
   assert.equal(res.statusCode, 403);
 });
+
+test("notify with zero subscribers persists skipped diagnostic", async () => {
+  await mutateCore((d) => { d.pushSubscriptions = []; d.pushLastResult = null; });
+  const out = await notifyPushSubscribers(
+    notificationFor("STOP", "telegram", 99, new Date().toISOString()),
+    { sender: async () => { throw new Error("must not send"); } });
+  assert.equal(out.skipped, "no_subscribers");
+  const { doc } = await readCore();
+  assert.equal(doc.pushLastResult.seq, 99);
+  assert.equal(doc.pushLastResult.skipped, "no_subscribers");
+});

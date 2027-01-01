@@ -226,39 +226,46 @@ export async function sendTestPush(input, actorKey, opts = {}) {
  */
 export async function notifyPushSubscribers(notification, opts = {}) {
   const result = { attempted: 0, sent: 0, failed: 0, pruned: 0, skipped: null, subscribers: 0 };
+  const seq = Number(String(notification?.id || "").replace("cmd-", "")) || 0;
   try {
-    if (!opts.sender && !vapidConfig()) { result.skipped = "vapid_not_configured"; return result; }
-    const seq = Number(String(notification?.id || "").replace("cmd-", ""));
-    if (!Number.isInteger(seq) || seq < 1) { result.skipped = "invalid_notification"; return result; }
-    const { doc: before } = await readCore();
-    result.subscribers = before.pushSubscriptions.length;
-    if (!result.subscribers) { result.skipped = "no_subscribers"; return result; }
-    let claimed = false;
-    const { doc } = await mutateCore((draft) => {
-      if ((draft.pushLastSentSeq || 0) >= seq) return false;
-      draft.pushLastSentSeq = seq;
-      claimed = true;
-    });
-    if (!claimed) { result.skipped = "duplicate_command_seq"; return result; }
-    const sent = await sendPushNotifications(
-      doc.pushSubscriptions, pushPayloadFor(notification), opts.sender || defaultSender);
-    Object.assign(result, { attempted: sent.attempted, sent: sent.sent, failed: sent.failed, pruned: sent.prunedEndpoints.length });
-    if (sent.prunedEndpoints.length) {
-      await mutateCore((draft) => {
-        for (const ep of sent.prunedEndpoints) {
-          draft.pushSubscriptions = removeSubscription(draft.pushSubscriptions, ep);
+    if (!opts.sender && !vapidConfig()) result.skipped = "vapid_not_configured";
+    else if (!Number.isInteger(seq) || seq < 1) result.skipped = "invalid_notification";
+    else {
+      const { doc: before } = await readCore();
+      result.subscribers = before.pushSubscriptions.length;
+      if (!result.subscribers) {
+        result.skipped = "no_subscribers";
+      } else {
+        let claimed = false;
+        const { doc } = await mutateCore((draft) => {
+          if ((draft.pushLastSentSeq || 0) >= seq) return false;
+          draft.pushLastSentSeq = seq;
+          claimed = true;
+        });
+        if (!claimed) {
+          result.skipped = "duplicate_command_seq";
+        } else {
+          const sent = await sendPushNotifications(
+            doc.pushSubscriptions, pushPayloadFor(notification), opts.sender || defaultSender);
+          Object.assign(result, { attempted: sent.attempted, sent: sent.sent, failed: sent.failed, pruned: sent.prunedEndpoints.length });
+          if (sent.prunedEndpoints.length) {
+            await mutateCore((draft) => {
+              for (const ep of sent.prunedEndpoints) {
+                draft.pushSubscriptions = removeSubscription(draft.pushSubscriptions, ep);
+              }
+            }).catch(() => {});
+          }
         }
-      }).catch(() => {});
+      }
     }
   } catch (e) {
     result.skipped = `push_error:${e?.code || "unknown"}`;
     console.error("web push notify failed:", e?.code || "", e?.message || e);
   }
-  // Persist a counts-only summary so a missing pop-up can be
-  // diagnosed (no subscribers vs dedupe vs send failure) without
-  // ever exposing subscription endpoints/keys.
+  // Persist a counts-only summary for EVERY outcome, including
+  // skipped ones — an early return here is why pushLastResult
+  // stayed null through real commands with zero subscribers.
   try {
-    const seq = Number(String(notification?.id || "").replace("cmd-", "")) || 0;
     await mutateCore((draft) => {
       draft.pushLastResult = { seq, at: new Date().toISOString(),
         attempted: result.attempted, sent: result.sent, failed: result.failed,
