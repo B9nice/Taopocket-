@@ -12,3 +12,6 @@ dist/
 # Local noise
 .DS_Store
 *.log
+
+# Tick-ping on/off flag (local runtime state)
+.tick-ping-enabled

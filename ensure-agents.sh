@@ -37,4 +37,14 @@ if ! pgrep -f "python3 validator/agent.py" >/dev/null; then
   started=1
 fi
 [ "$started" -eq 0 ] && echo "agents already running"
+
+# Option B: keep the 1-minute /api/tick ping loop alive alongside the
+# agents. It respects the tick-ping.sh on/off flag internally, so
+# starting it here never forces pings while switched off.
+if ! pgrep -f "tick-loop\.sh" >/dev/null; then
+  nohup bash tick-loop.sh >> /tmp/taopocket-tick-loop.out 2>&1 &
+  echo "tick loop restarted (pid $!)"
+else
+  echo "tick loop already running"
+fi
 exit 0
