@@ -386,8 +386,8 @@ function lineChart(id,points,series,opts){
  const x=c.getContext('2d');x.scale(dpr,dpr);
  const padL=38,padR=series.some(sr=>sr.axis==='r')?38:12,padT=12,padB=22;
  const iw=w-padL-padR,ih=h-padT-padB;
- const font='10px '+getComputedStyle(document.body).fontFamily;
- const mono='10px '+getComputedStyle(document.documentElement).getPropertyValue('--mono');
+ const font='11px '+getComputedStyle(document.body).fontFamily;
+ const mono='11px '+getComputedStyle(document.documentElement).getPropertyValue('--mono');
  if(points.length<2){
   x.fillStyle='rgba(150,157,170,.9)';x.font=font;
   x.fillText(points.length?'Collecting rounds — chart draws after 2+ recorded points':'No recorded rounds yet',padL,padT+16);
@@ -508,7 +508,7 @@ function barChart(id,items,unit){
  if(!w||!h)return;c.width=w*dpr;c.height=h*dpr;
  const x=c.getContext('2d');x.scale(dpr,dpr);
  const padL=44,padR=12,padT=14,padB=26,iw=w-padL-padR,ih=h-padT-padB;
- const font='10px '+getComputedStyle(document.body).fontFamily;
+ const font='11px '+getComputedStyle(document.body).fontFamily;
  if(!items.length){x.fillStyle='rgba(150,157,170,.9)';x.font=font;
   x.fillText('Waiting for metagraph from testnet RPC…',padL,padT+16);return;}
  const mx=Math.max(...items.map(i=>i.value),0.000001)*1.15;
@@ -746,7 +746,7 @@ function toggleEli5(btn){const box=btn.closest('.box');const el=box.querySelecto
   el.textContent=mg?('UID 1 (the worker) has τ'+(miner?miner.emissionTestTao.toFixed(4):'—')+' test TAO allocated on chain because UID 2 (the checker) scored its answers '+(state.score!=null?state.score+'/100':'—')+'. UID 0 is the owner who created the subnet. Test TAO is practice money — no cash value.')
    :'Still reading the chain — tap again in a few seconds. UID 1 is the worker, UID 2 is the checker, UID 0 is the owner.';}}
 function sendTestAlert(){const el=$('testAlertPrev');
- el.innerHTML='Preview: “⚠️ TaoPocket test alert — Miner alpha-01 (UID 1) is '+esc(state.lifecycle)+' on NetUID 824.”<br>To receive real alerts, open <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> and tap Start (alerts turn on automatically). We cannot message a chat that has not started the bot.';
+ el.innerHTML='Preview: “⚠️ TaoPocket test alert — Miner alpha-01 (UID 1) is '+esc(state.lifecycle)+' on NetUID 824.”<br>To receive real alerts, open <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:600">@Taopocketbot</a> and tap Start (alerts turn on automatically). We cannot message a chat that has not started the bot.';
  toast('Test alert preview','Open @Taopocketbot and tap Start to receive real alerts.');}
 function syncPolish(){const now=new Date().toLocaleTimeString();
  document.querySelectorAll('.lp-status').forEach(e=>e.textContent=state.lifecycle==='UNKNOWN'?'Checking…':state.lifecycle);
