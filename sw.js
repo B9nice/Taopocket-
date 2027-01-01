@@ -1,6 +1,6 @@
 // TaoPocket service worker: real phone pop-up notifications for
 // miner STOP/RESTART (Web Push), even when the site is closed.
-const OFFLINE_CACHE = "taopocket-offline-v2";
+const OFFLINE_CACHE = "taopocket-offline-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {

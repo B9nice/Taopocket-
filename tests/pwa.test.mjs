@@ -89,7 +89,7 @@ test("blocked instructions match context (installed app has no address bar)", ()
 test("offline fallback: cached page, API never cached, honest copy", () => {
   const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const offline = fs.readFileSync(new URL("../offline.html", import.meta.url), "utf8");
-  assert.match(sw, /taopocket-offline-v2/);
+  assert.match(sw, /taopocket-offline-v3/);
   assert.match(sw, /mode === "navigate"/);
   assert.match(offline, /You're offline/);
   assert.match(offline, /needs a connection for live miner data/);
