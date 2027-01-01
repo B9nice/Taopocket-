@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
 
-<link rel="stylesheet" href="assets/app.css?v=chat2"></head><body><a class="skip" href="#top">Skip to content</a>
+<link rel="stylesheet" href="assets/app.css?v=chat3"></head><body><a class="skip" href="#top">Skip to content</a>
 
 
 <style id="v2-design">
@@ -931,17 +931,7 @@ canvas.chart.mid{height:170px}
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>COMING SOON</span></b><p>Original idea. Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode demo"><i></i>SANDBOX</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Sandbox WhatsApp messages controlling the testnet miner; reply wording is Twilio trial template, public WhatsApp pending Meta review. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
 </div></div>
-<div class="grid2">
-<div class="box"><h3>Miner controls <span class="mode live"><i></i>LIVE · testnet</span></h3><p class="box-sub">Allowlisted commands only, every command logged, no shell access ever. These buttons pause/resume the real testnet miner agent work loop.</p>
-<div class="quick" style="margin:0">
-<button class="op-btn" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
-<button class="op-btn" onclick="confirmAction('RESTART')">Restart miner</button>
-<button onclick="sendCmd('STATUS')">STATUS</button>
-<button onclick="sendCmd('HELP')">HELP</button></div>
-<h3 style="margin-top:26px">Try a command <span class="mode demo"><i></i>SIMULATOR</span></h3><p class="box-sub">Type STATUS for the exact live-state response format. RESTART/STOP here are simulated only — they do not touch the real miner.</p>
-<div class="chatbar"><input id="simIn" placeholder="Type STATUS" aria-label="Simulator command" onkeydown="if(event.key==='Enter')runSim()"><button onclick="runSim()" aria-label="Run simulator"><svg class="ic"><use href="#i-send"/></svg></button></div><div id="simOut" class="result" style="display:none"></div>
-<h3 style="margin-top:26px">Command log</h3><div id="cmdLog" aria-live="polite" style="color:var(--mut);font-size:13.5px">No commands yet this session.</div></div>
-</div></section>
+</section>
 
 <section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><p class="box-sub">Miner stopped/restarted, heartbeat missing, score dropping, deployment events. Read state is saved on this device. Telegram alerts: tap Start in @Taopocketbot.</p><div id="noteList"></div></div></section>
 
@@ -965,4 +955,4 @@ canvas.chart.mid{height:170px}
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <div class="modal-back" id="infoModal" role="dialog" aria-modal="true"><div class="modal"><h3 id="infoTitle">Info</h3><div id="infoBody" style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px"></div><div class="m-actions"><button class="btn primary" onclick="closeInfo()">Close</button></div></div></div>
-<script src="assets/app.js?v=chat2"></script></body></html>
+<script src="assets/app.js?v=chat3"></script></body></html>

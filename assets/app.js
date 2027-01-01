@@ -41,7 +41,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('moreSheet').
 function msg(text,me,alert){if(state._lastMsg===text+(me?'|me':''))return;state._lastMsg=text+(me?'|me':'');document.querySelectorAll('.chat').forEach(c=>{const d=document.createElement('div');
  d.className='msg'+(me?' me':'')+(alert?' alert':'');d.textContent=text;c.appendChild(d);c.scrollTop=c.scrollHeight;});}
 function logCmd(c){if(state.log[0]&&state.log[0].c===c)return;state.log.unshift({t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}),c});
- $('cmdLog').innerHTML=state.log.slice(0,8).map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-family:var(--mono);font-size:12px;color:var(--sky-faint)">'+x.t+'</span> — '+esc(x.c)+'</div>').join('');}
+ const cl=$('cmdLog');if(cl)cl.innerHTML=state.log.slice(0,8).map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-family:var(--mono);font-size:12px;color:var(--sky-faint)">'+x.t+'</span> — '+esc(x.c)+'</div>').join('');}
 function addActivity(icon,title,detail){
  state.activity.unshift({icon,title,detail,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
  $('activityList').innerHTML=state.activity.slice(0,6).map(a=>
@@ -711,13 +711,6 @@ function toggleEli5(btn){const box=btn.closest('.box');const el=box.querySelecto
  if(open){const mg=chartState.proof&&chartState.proof.metagraph;const miner=mg&&mg.neurons.find(n=>n.uid===1);
   el.textContent=mg?('UID 1 (the worker) has τ'+(miner?miner.emissionTestTao.toFixed(4):'—')+' test TAO allocated on chain because UID 2 (the checker) scored its answers '+(state.score!=null?state.score+'/100':'—')+'. UID 0 is the owner who created the subnet. Test TAO is practice money — no cash value.')
    :'Still reading the chain — tap again in a few seconds. UID 1 is the worker, UID 2 is the checker, UID 0 is the owner.';}}
-function runSim(){const raw=($('simIn').value||'').trim().toUpperCase();const out=$('simOut');out.style.display='block';
- if(raw==='STATUS')out.innerHTML='📊 Miner alpha-01 (UID 1) <b>'+esc(state.lifecycle)+'</b> on NetUID 824<br>Health '+esc(scoreLabel())+' · Uptime '+esc(uptimeLabel())+'<br><small>Simulator — same format as Telegram STATUS, from live state.</small>';
- else if(raw==='RESTART')out.innerHTML='🧪 <b>Simulated RESTART.</b> In the real bot this saves RESTART and only reports RUNNING after acknowledgement + fresh heartbeat. Nothing was changed here.';
- else if(raw==='STOP')out.innerHTML='🧪 <b>Simulated STOP.</b> In the real bot this pauses alpha-01 after confirmation. Nothing was changed here.';
- else if(raw==='HELP')out.innerHTML='Commands: STATUS · RESTART · STOP · HELP';
- else out.innerHTML='Unknown command. Try STATUS, RESTART, STOP or HELP — the real agent rejects everything else.';
- $('simIn').value='';}
 function sendTestAlert(){const el=$('testAlertPrev');
  el.innerHTML='Preview: “⚠️ TaoPocket test alert — Miner alpha-01 (UID 1) is '+esc(state.lifecycle)+' on NetUID 824.”<br>To receive real alerts, open <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">@Taopocketbot</a> and tap Start (alerts turn on automatically). We cannot message a chat that has not started the bot.';
  toast('Test alert preview','Open @Taopocketbot and tap Start to receive real alerts.');}
