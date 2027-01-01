@@ -889,36 +889,62 @@ document.addEventListener('visibilitychange',async()=>{
  }
 });
 
-/* ---------- Install TaoPocket prompt ----------
-   After ~1 minute on site, offer install once (compact banner).
-   Android/desktop Chrome: native prompt installs directly after
-   the browser's own confirm. iOS: Share -> Add to Home Screen
-   steps. Dismissal remembered 7 days; never shown when already
-   installed (standalone). */
-const installState={prompt:null,startedAt:Date.now(),shown:false};
-function installEls(){return{box:$('installBanner'),btn:$('installBtn'),sub:$('installSub')};}
+/* ---------- Smart install TaoPocket prompt ----------
+   Not a dumb timer: shows when the benefit is obvious (engaged
+   with a core surface, or returning visitor), never interrupts
+   Judge View, a modal/drawer, or typing; max 1 per visit and
+   3 ever; dismissal snoozes 7 days; copy adapts to context.
+   Decision rules live in assets/pwa-logic.js (unit-tested). */
+const installState={prompt:null,visibleMs:0,shown:false,engaged:false,alertsInterest:false,installedNext:false,visitCount:1};
+try{
+ if(!sessionStorage.getItem('taopocket-visit-counted')){
+  installState.visitCount=Number(localStorage.getItem('taopocket-visit-count')||0)+1;
+  localStorage.setItem('taopocket-visit-count',String(installState.visitCount));
+  sessionStorage.setItem('taopocket-visit-counted','1');
+ }else installState.visitCount=Number(localStorage.getItem('taopocket-visit-count')||1);
+}catch(e){}
+function installEls(){return{box:$('installBanner'),btn:$('installBtn'),sub:$('installSub'),title:$('installTitle')};}
+function installBlockedUi(){
+ const open=id=>{const el=$(id);return !!(el&&el.classList.contains('open'));};
+ if(open('modalBack')||open('infoModal')||open('mobileLinks')||open('moreSheet'))return true;
+ const ae=document.activeElement;
+ if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return true; // typing (deployer form)
+ return false;
+}
 function installContext(){
  const ios=window.TaoPWA?TaoPWA.isIOS(navigator.userAgent):/iphone|ipad|ipod/i.test(navigator.userAgent);
  const standalone=window.TaoPWA?TaoPWA.isStandaloneDisplay(matchMedia('(display-mode: standalone)').matches,navigator.standalone):(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
- let dismissedAt=0;try{dismissedAt=Number(localStorage.getItem('taopocket-install-dismissed-at')||0);}catch(e){}
- return{ios,standalone,hasPrompt:!!installState.prompt,dismissedAt,now:Date.now(),elapsedMs:Date.now()-installState.startedAt};
+ let dismissedAt=0,promptCount=0;
+ try{dismissedAt=Number(localStorage.getItem('taopocket-install-dismissed-at')||0);
+     promptCount=Number(localStorage.getItem('taopocket-install-prompt-count')||0);}catch(e){}
+ return{ios,standalone,hasPrompt:!!installState.prompt,dismissedAt,promptCount,
+  now:Date.now(),elapsedMs:installState.visibleMs,visitCount:installState.visitCount,
+  engaged:installState.engaged,alertsInterest:installState.alertsInterest,
+  pushEnabled:!!pushState.subscribed,shownThisVisit:installState.shown,
+  blockedUi:installBlockedUi(),judgeActive:document.body.classList.contains('judge')};
 }
 function maybeShowInstall(){
- const{box,btn,sub}=installEls();if(!box||installState.shown)return;
- const ctx=installContext();
- const show=window.TaoPWA?TaoPWA.shouldShowInstall(ctx):false;
- if(!show)return;
- const mode=TaoPWA.installMode(ctx);
- if(mode==='ios'){btn.textContent='How to install';sub.textContent='Tap Share → Add to Home Screen. Alerts and miner control from your home screen.';}
- else{btn.textContent='Install';sub.textContent='Alerts and miner control from your home screen.';}
+ const{box,btn,sub,title}=installEls();if(!box||installState.shown||!window.TaoPWA)return;
+ const d=TaoPWA.installDecision(installContext());
+ if(!d.show)return;
+ title.textContent='Install TaoPocket';
+ btn.textContent=d.mode==='ios'?'How to install':'Install';
+ sub.textContent=TaoPWA.installCopy(d.copy);
  box.hidden=false;installState.shown=true;
+ try{localStorage.setItem('taopocket-install-prompt-count',String(Number(localStorage.getItem('taopocket-install-prompt-count')||0)+1));}catch(e){}
  requestAnimationFrame(()=>box.classList.add('open'));
 }
 function dismissInstall(){
  const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}
- try{localStorage.setItem('taopocket-install-dismissed-at',String(Date.now()));}catch(e){}
+ installState.installedNext=false;
+ try{localStorage.setItem('taopocket-install-dismissed-at',String(Date.now()));
+     localStorage.setItem('taopocket-install-last-outcome','dismissed');}catch(e){}
 }
 async function doInstall(){
+ if(installState.installedNext){ // onboarding chain: installed -> enable pop-ups
+  const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}
+  installState.installedNext=false;openAppPanel('notes');return;
+ }
  const ctx=installContext();const mode=window.TaoPWA?TaoPWA.installMode(ctx):'none';
  if(mode==='ios'){toast('Install TaoPocket','Tap the Share button, then “Add to Home Screen”. TaoPocket will sit on your home screen like an app.');return;}
  if(mode!=='prompt'||!installState.prompt)return;
@@ -926,10 +952,31 @@ async function doInstall(){
  try{
   await evt.prompt();
   const choice=await evt.userChoice;
+  try{localStorage.setItem('taopocket-install-last-outcome',choice&&choice.outcome||'unknown');}catch(e){}
   if(choice&&choice.outcome==='accepted'){const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}toast('Installing TaoPocket','TaoPocket is being added to your home screen.');}
   else dismissInstall();
  }catch(e){dismissInstall();}
 }
 window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();installState.prompt=e;maybeShowInstall();});
-window.addEventListener('appinstalled',()=>{installState.prompt=null;const{box}=installEls();if(box){box.classList.remove('open');box.hidden=true;}try{localStorage.setItem('taopocket-install-dismissed-at',String(Date.now()));}catch(e){}});
-setTimeout(maybeShowInstall,window.TaoPWA?TaoPWA.INSTALL_DELAY_MS:60000);
+window.addEventListener('appinstalled',()=>{
+ installState.prompt=null;
+ try{localStorage.setItem('taopocket-install-last-outcome','installed');}catch(e){}
+ // Onboarding chain: installed -> now enable pop-up notifications.
+ const{box,btn,sub,title}=installEls();
+ if(box&&!pushState.subscribed){
+  title.textContent='Installed ✓';btn.textContent='Enable pop-ups';
+  sub.textContent='Now enable pop-up notifications so STOP/RESTART buzz this phone.';
+  box.hidden=false;installState.installedNext=true;
+  requestAnimationFrame(()=>box.classList.add('open'));
+ }else if(box){box.classList.remove('open');box.hidden=true;}
+});
+/* Engagement signals: core surfaces make the install benefit obvious. */
+document.addEventListener('click',(e)=>{
+ const el=e.target.closest?e.target.closest('a,button'):null;if(!el)return;
+ const oc=el.getAttribute('onclick')||'';
+ if(/enterSite|openAppPanel|openDeployer|showLanding/.test(oc))installState.engaged=true;
+ if(/togglePush/.test(oc)||el.classList.contains('tg-cta')){installState.engaged=true;installState.alertsInterest=true;}
+ if(installState.engaged)maybeShowInstall();
+},true);
+/* Visible-time clock: timer pauses while tab is hidden. */
+setInterval(()=>{if(document.visibilityState==='visible'){installState.visibleMs+=1000;maybeShowInstall();}},1000);

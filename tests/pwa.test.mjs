@@ -1,5 +1,5 @@
-// PWA logic tests: install-prompt timing/dismissal, standalone
-// detection, context-aware blocked-notification instructions.
+// PWA logic tests: smart install triggers/suppression/copy,
+// standalone detection, context-aware blocked instructions.
 // Loads the exact browser file (assets/pwa-logic.js) in a vm.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,6 +11,8 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox);
 const P = sandbox.TaoPWA;
+const NOW = 1_800_000_000_000;
+const base = { hasPrompt: true, now: NOW, dismissedAt: 0, visitCount: 1, promptCount: 0 };
 
 test("standalone detection", () => {
   assert.equal(P.isStandaloneDisplay(true, undefined), true);
@@ -27,17 +29,45 @@ test("install mode: prompt / ios / none", () => {
   assert.equal(P.installMode({}), "none"); // desktop without prompt event
 });
 
-test("install banner waits ~1 minute, respects 7-day dismissal", () => {
-  const now = 1_800_000_000_000;
-  const base = { hasPrompt: true, now, dismissedAt: 0 };
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 5_000 }), false);
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 59_999 }), false);
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 60_000 }), true);
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 120_000, dismissedAt: now - 60_000 }), false);
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 120_000, dismissedAt: now - 6 * 86400_000 }), false);
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 120_000, dismissedAt: now - 8 * 86400_000 }), true);
-  assert.equal(P.shouldShowInstall({ ...base, elapsedMs: 120_000, standalone: true }), false);
-  assert.equal(P.shouldShowInstall({ ios: true, now, dismissedAt: 0, elapsedMs: 61_000 }), true);
+test("smart triggers: engaged 40s, returning 25s, unengaged 90s", () => {
+  // Engaged first-timer: not before 40s visible, yes at 40s.
+  assert.equal(P.installDecision({ ...base, engaged: true, elapsedMs: 39_999 }).show, false);
+  const eng = P.installDecision({ ...base, engaged: true, elapsedMs: 40_000 });
+  assert.equal(eng.show, true); assert.equal(eng.reason, "engaged");
+  // Returning visitor: sooner, even unengaged.
+  assert.equal(P.installDecision({ ...base, visitCount: 2, elapsedMs: 24_999 }).show, false);
+  const ret = P.installDecision({ ...base, visitCount: 3, elapsedMs: 25_000 });
+  assert.equal(ret.show, true); assert.equal(ret.reason, "returning-visitor");
+  // First-time unengaged: full 90s.
+  assert.equal(P.installDecision({ ...base, elapsedMs: 60_000 }).show, false);
+  assert.equal(P.installDecision({ ...base, elapsedMs: 89_999 }).show, false);
+  assert.equal(P.installDecision({ ...base, elapsedMs: 90_000 }).show, true);
+  // iOS instructions variant follows same timing.
+  assert.equal(P.installDecision({ ...base, hasPrompt: false, ios: true, engaged: true, elapsedMs: 45_000 }).mode, "ios");
+});
+
+test("smart suppression: installed, snooze, caps, judge, busy UI", () => {
+  const ready = { ...base, engaged: true, elapsedMs: 120_000 };
+  assert.equal(P.installDecision({ ...ready, standalone: true }).reason, "already-installed");
+  assert.equal(P.installDecision({ ...ready, hasPrompt: false }).reason, "no-install-route");
+  assert.equal(P.installDecision({ ...ready, shownThisVisit: true }).reason, "already-shown-this-visit");
+  assert.equal(P.installDecision({ ...ready, promptCount: 3 }).reason, "prompt-cap-reached");
+  assert.equal(P.installDecision({ ...ready, promptCount: 2 }).show, true);
+  assert.equal(P.installDecision({ ...ready, dismissedAt: NOW - 6 * 86400_000 }).reason, "snoozed");
+  assert.equal(P.installDecision({ ...ready, dismissedAt: NOW - 8 * 86400_000 }).show, true);
+  assert.equal(P.installDecision({ ...ready, judgeActive: true }).reason, "defer-judge-test");
+  assert.equal(P.installDecision({ ...ready, blockedUi: true }).reason, "defer-ui-busy");
+});
+
+test("smart copy by context", () => {
+  const ready = { ...base, engaged: true, elapsedMs: 120_000 };
+  assert.equal(P.installDecision(ready).copy, "default");
+  assert.equal(P.installDecision({ ...ready, alertsInterest: true }).copy, "alerts");
+  assert.equal(P.installDecision({ ...ready, alertsInterest: true, pushEnabled: true }).copy, "installed-alerts");
+  assert.equal(P.installDecision({ ...ready, hasPrompt: false, ios: true }).copy, "ios");
+  assert.match(P.installCopy("alerts"), /pop-ups like Telegram/);
+  assert.match(P.installCopy("installed-alerts"), /browser is closed/);
+  assert.match(P.installCopy("ios"), /Add to Home Screen/);
 });
 
 test("blocked instructions match context (installed app has no address bar)", () => {
