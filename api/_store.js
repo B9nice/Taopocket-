@@ -111,6 +111,8 @@ export function freshCore() {
     // never be returned by any public route (see api/_push.js).
     pushSubscriptions: [],
     pushLastSentSeq: 0,
+    // Last push attempt summary (counts only, safe to expose).
+    pushLastResult: null,
     pushRate: { global: [], actors: {} },
     // Dashboard control rate-limit buckets (hashed actor keys only).
     controlRate: { global: [], actors: {} },
@@ -136,6 +138,12 @@ function normalizeCore(raw) {
         s.keys && typeof s.keys.p256dh === "string" && typeof s.keys.auth === "string").slice(0, 100)
     : [];
   doc.pushLastSentSeq = Number.isInteger(doc.pushLastSentSeq) && doc.pushLastSentSeq >= 0 ? doc.pushLastSentSeq : 0;
+  doc.pushLastResult = doc.pushLastResult && typeof doc.pushLastResult === "object"
+    ? { seq: Number(doc.pushLastResult.seq) || 0, at: String(doc.pushLastResult.at || ""),
+        attempted: Number(doc.pushLastResult.attempted) || 0, sent: Number(doc.pushLastResult.sent) || 0,
+        failed: Number(doc.pushLastResult.failed) || 0, subscribers: Number(doc.pushLastResult.subscribers) || 0,
+        skipped: doc.pushLastResult.skipped ? String(doc.pushLastResult.skipped).slice(0, 60) : null }
+    : null;
   if (!doc.pushRate || typeof doc.pushRate !== "object") doc.pushRate = { global: [], actors: {} };
   if (!Array.isArray(doc.pushRate.global)) doc.pushRate.global = [];
   if (!doc.pushRate.actors || typeof doc.pushRate.actors !== "object") doc.pushRate.actors = {};

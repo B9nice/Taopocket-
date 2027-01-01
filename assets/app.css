@@ -592,3 +592,8 @@ body.light h1,body.light h2,body.light h3,body.light .kpi b,body.light .sys-pill
 .tg-steps b{color:#fff;font-size:11.5px}
 .tg-cta{min-height:40px;height:40px;padding:0 16px;font-size:13.5px;border-radius:10px}
 @media(max-width:640px){.tg-steps{grid-template-columns:1fr 1fr}.tg-cta{width:100%}}
+
+/* Product hierarchy (user screenshot 2027-01-01): headline tidy, button after comparison */
+.problem h3{font-size:clamp(16px,2.4vw,20px);line-height:1.35;margin:16px 0 10px;letter-spacing:-.01em}
+.timeline{margin:10px 0}
+.dash-cta{margin:12px 0 2px}

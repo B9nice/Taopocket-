@@ -177,6 +177,17 @@ export async function notifyPushSubscribers(notification, opts = {}) {
     result.skipped = `push_error:${e?.code || "unknown"}`;
     console.error("web push notify failed:", e?.code || "", e?.message || e);
   }
+  // Persist a counts-only summary so a missing pop-up can be
+  // diagnosed (no subscribers vs dedupe vs send failure) without
+  // ever exposing subscription endpoints/keys.
+  try {
+    const seq = Number(String(notification?.id || "").replace("cmd-", "")) || 0;
+    await mutateCore((draft) => {
+      draft.pushLastResult = { seq, at: new Date().toISOString(),
+        attempted: result.attempted, sent: result.sent, failed: result.failed,
+        subscribers: result.subscribers, skipped: result.skipped };
+    });
+  } catch {}
   console.log("web push notify", notification?.id, JSON.stringify(result));
   return result;
 }
@@ -196,9 +207,15 @@ export async function handlePushRequest(req, res) {
   if (req.method === "GET") {
     issueControlSession(req, res);
     const cfg = vapidConfig();
+    let diag = { subscribers: null, pushLastSentSeq: null, pushLastResult: null };
+    try {
+      const { doc } = await readCore();
+      diag = { subscribers: doc.pushSubscriptions.length,
+        pushLastSentSeq: doc.pushLastSentSeq, pushLastResult: doc.pushLastResult };
+    } catch {}
     return res.status(200).json({
       ok: true, route: "push", configured: pushConfigured(),
-      publicKey: cfg ? cfg.publicKey : null,
+      publicKey: cfg ? cfg.publicKey : null, ...diag,
     });
   }
   if (req.method !== "POST") {

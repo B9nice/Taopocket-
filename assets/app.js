@@ -782,7 +782,7 @@ function pushRender(msg){
   status='ON: miner STOP/RESTART will pop up on this phone like Telegram, even when the site is closed.';
  }else{
   label='Enable pop-up notifications';
-  status='Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.';
+  status='OFF — no pop-ups yet. Tap Enable pop-up notifications and Allow, then STOP/RESTART will pop up on this phone like Telegram, even when the site is closed.';
  }
  if(msg)status=msg;
  btns.forEach(b=>{b.textContent=label;b.disabled=disabled||pushState.busy;});
@@ -804,7 +804,16 @@ async function pushInit(){
   try{
    const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
    const sub=await reg.pushManager.getSubscription();
-   pushState.subscribed=Boolean(sub);
+   if(sub){
+    // A browser subscription the server never stored (failed POST,
+    // KV reset) shows ON but receives nothing. Re-register it
+    // (idempotent upsert) and only claim ON if the server has it.
+    try{
+     await fetch('/api/push',{credentials:'include'});
+     await pushApi('subscribe',{subscription:sub.toJSON()});
+     pushState.subscribed=true;
+    }catch(e){pushState.subscribed=false;}
+   }
   }catch(e){pushState.supported=false;}
  }
  pushRender();
