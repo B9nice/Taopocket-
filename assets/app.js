@@ -63,7 +63,8 @@ function mergeServerNotes(list,announce){
  if(typeof persistNotes==='function')persistNotes();
  if(announce&&!firstSeed){
   const n=fresh[fresh.length-1];
-  toast(n.title,n.detail,n.command==='STOP');
+  let inSite=true;try{inSite=JSON.parse(localStorage.getItem('taopocket-prefs-v1')||'{}').chatAlerts!==false;}catch(e){}
+  if(inSite)toast(n.title,n.detail,n.command==='STOP');
   if(typeof pushFallbackPopup==='function')pushFallbackPopup(n);
   addActivity(n.command==='STOP'?'i-alert':'i-refresh',n.title,'Cross-channel notification · NetUID 824');
   return true;
@@ -83,12 +84,19 @@ function toggleSetting(el,name){el.classList.toggle('on');
  const on=el.classList.contains('on');el.setAttribute('aria-pressed',on);
  toast(name+(on?' on':' off'),'Saved on this device.');}
 
+function syncControlButtons(){
+ document.querySelectorAll('[data-control]').forEach(b=>{
+  const cmd=b.dataset.control;
+  b.disabled=!!state.busy||(cmd==='STOP'&&state.known&&!state.enabled)||(cmd==='RESTART'&&state.known&&state.running);
+  b.setAttribute('aria-disabled',b.disabled?'true':'false');
+ });
+}
 /* ---------- render ---------- */
 function minerAction(m){
  if(!m.main)return '<span class="mode offline"><i></i>OFFLINE</span>';
  return state.enabled
-  ?'<button class="btn danger sm op-btn" onclick="confirmAction(\'STOP\')">Stop miner</button>'
-  :'<button class="btn primary sm op-btn" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
+  ?'<button class="btn danger sm op-btn" data-control="STOP" onclick="confirmAction(\'STOP\')">Stop miner</button>'
+  :'<button class="btn primary sm op-btn" data-control="RESTART" onclick="confirmAction(\'RESTART\')">Restart miner</button>';}
 function scoreLabel(){return state.score!=null?state.score+'/100':state.lastScore!=null?state.lastScore+'/100 last known':'First measurement in progress';}
 function uptimeLabel(){return state.uptime!=null?state.uptime+'%':state.uptimeStatus==='collecting'?'Collecting '+(state.agent?Math.min(state.agent.uptimeSampleIntervals||0,10):0)+'/10':'First measurement in progress';}
 function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -148,6 +156,7 @@ function render(){
   '<div class="note-item"><div><b>'+esc(d.n)+'</b><small>'+esc(d.when)+'</small></div>'+
   '<span class="mode '+(d.real?'live':'demo')+'" style="margin-left:auto"><i></i>'+esc(d.st)+'</span></div>').join('');
  const pl=$('productLive');if(pl)pl.innerHTML='<div><small>Miner UID 1</small><b>'+lc+'</b><span>'+(state.fresh?'fresh heartbeat':seen?'last heartbeat '+seen:'checking')+'</span></div><div><small>Health</small><b>'+scoreLabel()+'</b><span>Validator UID 2</span></div><div><small>Uptime</small><b>'+uptimeLabel()+'</b><span>heartbeat-measured</span></div><div><small>NetUID 824</small><b>'+(chartState.proof?esc(chartState.proof.subnetState):'Verifying')+'</b><span>'+(chartState.proof?'block '+fmtN(chartState.proof.currentBlock):'testnet RPC')+'</span></div>';
+ syncControlButtons();
  drawAll();
 }
 
@@ -210,7 +219,7 @@ async function pollSharedState(){
  }catch(e){state.checkFailed=true;render();const k=$('kSince');if(k)k.innerHTML='API ERROR — could not reach miner state, values shown are last known. <button class="btn secondary sm" onclick="pollSharedState()">Retry</button>';}}
 function setBusy(busy,label){
  state.busy=busy;
- document.querySelectorAll('.op-btn').forEach(b=>{b.disabled=busy;});
+ syncControlButtons();
  const b=$('topRestart');
  if(b)b.innerHTML=busy?'<span class="spin"></span>'+(label||'Working…'):'<svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner';
  const sb=$('topStop');

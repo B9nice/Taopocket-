@@ -85,3 +85,25 @@ test("blocked instructions match context (installed app has no address bar)", ()
   assert.match(ios, /Long-press|Settings/);
   assert.doesNotMatch(ios, /address bar/);
 });
+
+test("offline fallback: cached page, API never cached, honest copy", () => {
+  const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const offline = fs.readFileSync(new URL("../offline.html", import.meta.url), "utf8");
+  assert.match(sw, /taopocket-offline-v1/);
+  assert.match(sw, /mode === "navigate"/);
+  assert.match(offline, /You're offline/);
+  assert.match(offline, /needs a connection for live miner data/);
+  assert.doesNotMatch(sw, /cache\.put|cache\.add\(.*api/);
+});
+
+test("settings honesty: no dead toggles, control buttons sync", () => {
+  const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const app = fs.readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /data-pref="autoRestart"|data-pref="dailySummary"/);
+  assert.match(html, /In-site alert notes/);
+  assert.match(html, /Agent watchdog/);
+  assert.match(html, /Daily summary[\s\S]{0,120}ROADMAP/);
+  assert.match(app, /function syncControlButtons\(\)/);
+  assert.match(app, /data-control=\\"STOP\\"|data-control="STOP"/);
+  assert.match(app, /data-control=\\"RESTART\\"|data-control="RESTART"/);
+});

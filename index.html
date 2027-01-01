@@ -667,8 +667,8 @@ canvas.chart.mid{height:170px}
 <li><svg class="ic"><use href="#i-check"/></svg><span><b>Live now on Telegram:</b> <a href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">t.me/Taopocketbot</a> — send /start, then STATUS.</span></li>
 </ul>
 <div class="quick">
-<button onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
-<button onclick="sendCmd('RESTART')">Reply RESTART</button>
+<button class="op-btn" data-control="STOP" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
+<button class="op-btn" data-control="RESTART" onclick="sendCmd('RESTART')">Reply RESTART</button>
 <button onclick="sendCmd('STATUS')">Reply STATUS</button>
 </div>
 <p class="note demo-only" id="pollStatus" style="margin-top:16px">WhatsApp auto-check starting… keep this page open.</p>
@@ -833,8 +833,8 @@ canvas.chart.mid{height:170px}
 
 <main class="dash">
 <div class="topbar"><div class="tblock"><h2 id="panelTitle">Overview</h2><div class="tsub" id="panelSub">Live testnet miner · chain proof</div></div><span class="mode offline" id="minerMode" title="Miner operations control the real testnet agent"><i></i>CHECKING miner</span><span class="mode live" id="chainMode" title="NetUID 824 is read from Bittensor testnet"><i></i>LIVE · NetUID 824</span><div class="sp"></div>
-<button class="btn danger sm op-btn" id="topStop" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
-<button class="btn primary sm op-btn" id="topRestart" onclick="confirmAction('RESTART')"><svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner</button></div>
+<button class="btn danger sm op-btn" id="topStop" data-control="STOP" onclick="confirmAction('STOP')"><svg class="ic sm"><use href="#i-alert"/></svg>Stop miner</button>
+<button class="btn primary sm op-btn" id="topRestart" data-control="RESTART" onclick="confirmAction('RESTART')"><svg class="ic sm"><use href="#i-refresh"/></svg>Restart miner</button></div>
 
 <section class="panel on" id="p-overview">
 <div class="mode-legend" aria-label="Operating modes"><span><span class="mode live"><i></i>LIVE</span> real chain / working channel</span><span><span class="mode demo"><i></i>DEMO</span> guided deployer simulation only</span><span><span class="mode offline"><i></i>OFFLINE</span> not connected yet</span></div>
@@ -941,10 +941,10 @@ canvas.chart.mid{height:170px}
 
 <section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><div class="conn" style="margin:10px 0 12px"><div class="c-ic"><svg class="ic"><use href="#i-bell"/></svg></div><div><b>Phone pop-up alerts</b><p class="js-push-status">One tap, then Allow. STOP/RESTART will pop up like Telegram.</p></div><button class="btn primary sm js-push-btn" onclick="togglePush()">Turn on pop-up alerts</button><button class="btn secondary sm js-push-test-btn" onclick="sendTestPush()" hidden>Send test pop-up</button></div><p class="box-sub">Miner stopped/restarted from any surface — Telegram, this site, WhatsApp. Telegram alerts: tap Start in @Taopocketbot.</p><div id="noteList"></div></div></section>
 
-<section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Preferences saved on this device. Telegram alerts are controlled in @Taopocketbot (Start = on, /alertsoff = off). Auto-restart is the watchdog reviving the agent process.</p>
-<div class="setrow"><div><b>Chat alerts</b><p>Stopped-miner and score-drop alerts</p><button class="btn secondary sm" onclick="sendTestAlert()">Send test alert</button><p id="testAlertPrev" class="note"></p></div><div class="sp"></div><button class="tgl on" data-pref="chatAlerts" onclick="toggleSetting(this,'Chat alerts')" aria-label="Toggle chat alerts" aria-pressed="true"></button></div>
-<div class="setrow"><div><b>Auto-restart</b><p title="If miner stops, TaoPocket waits 60s, sends RESTART once, then alerts you if it fails.">Restart once automatically, then alert you ⓘ<br><small>If miner stops, TaoPocket waits 60s, sends RESTART once, then alerts you if it fails. (Watchdog currently revives agent process.)</small></p></div><div class="sp"></div><button class="tgl" data-pref="autoRestart" onclick="toggleSetting(this,'Auto-restart')" aria-label="Toggle auto restart" aria-pressed="false"></button></div>
-<div class="setrow"><div><b>Daily summary</b><p>One chat summary every morning</p></div><div class="sp"></div><button class="tgl on" data-pref="dailySummary" onclick="toggleSetting(this,'Daily summary')" aria-label="Toggle daily summary" aria-pressed="true"></button></div>
+<section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Preferences saved on this device. Telegram alerts are controlled in @Taopocketbot (Start = on, /alertsoff = off). Phone pop-ups are controlled in Notifications. The toggle below only controls in-site alert notes on this device.</p>
+<div class="setrow"><div><b>In-site alert notes</b><p>State-change notes and toasts in Notifications on this device. Telegram and pop-up alerts are separate.</p><button class="btn secondary sm" onclick="sendTestAlert()">Send test alert</button><p id="testAlertPrev" class="note"></p></div><div class="sp"></div><button class="tgl on" data-pref="chatAlerts" onclick="toggleSetting(this,'In-site alert notes')" aria-label="Toggle in-site alert notes" aria-pressed="true"></button></div>
+<div class="setrow"><div><b>Agent watchdog</b><p>Revives the agent process if the host restarts it. It never overrides your STOP.</p></div><div class="sp"></div><span class="pill ok">ACTIVE</span></div>
+<div class="setrow"><div><b>Daily summary</b><p>One chat summary every morning — not built yet</p></div><div class="sp"></div><span class="pill sky">ROADMAP</span></div>
 <div class="setrow"><div><b>Mainnet</b><p>Locked — requires explicit cost confirmation in production</p></div><div class="sp"></div><span class="pill bad">LOCKED</span></div>
 <div class="setrow"><div><b>Wallet keys</b><p>TaoPocket never asks for seed phrases or private keys</p></div><div class="sp"></div><span class="pill ok">NEVER ASKED</span></div>
 <div class="setrow"><div><b>Testnet subnet</b><p>NetUID 824 · registered block 8,775,234 · identity on chain</p></div><div class="sp"></div><span class="pill ok">STARTED</span></div>
@@ -968,4 +968,4 @@ canvas.chart.mid{height:170px}
 <button class="install-x" onclick="dismissInstall()" aria-label="Not now">✕</button>
 </div>
 <script src="assets/pwa-logic.js?v=pwa2"></script>
-<script src="assets/app.js?v=alerts1"></script></body></html>
+<script src="assets/app.js?v=honest1"></script></body></html>
