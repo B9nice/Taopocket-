@@ -528,6 +528,7 @@ canvas.chart.mid{height:170px}
 <div class="menu-group"><p>Platform</p>
 <button class="menu-btn" onclick="openDeployer()"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deploy a subnet<small>Live checks · you sign</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('miners')"><span class="mi"><svg class="ic"><use href="#i-cpu"/></svg></span><span class="mt">Miner monitoring<small>UID 1 · NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" onclick="openAppPanel('notes')"><span class="mi"><svg class="ic"><use href="#i-bell"/></svg></span><span class="mt">Notifications<small>Alerts + pop-ups</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('subnets')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">Subnets</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('deployments')"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deployment history</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('analytics')"><span class="mi"><svg class="ic"><use href="#i-chart"/></svg></span><span class="mt">Analytics</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
@@ -604,7 +605,7 @@ canvas.chart.mid{height:170px}
 <p>Open <b>@Taopocketbot</b>, tap <b>Start</b> — alerts auto-on. Reply <b>STATUS</b>, <b>STOP</b> or <b>RESTART</b> to control your miner in chat. <b>/alertsoff</b> stops pings.</p>
 <p class="tg-wa">WhatsApp (original idea) coming after Meta review.</p>
 <ol class="tg-steps" aria-label="60-second judge test"><li><b>60s test:</b> STATUS</li><li>STOP → alert</li><li>RESTART → recovery</li><li>Verify NetUID 824</li></ol></div>
-<a class="btn primary tg-cta" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-bell"/></svg>Turn on alerts</a>
+<div class="tg-actions"><a class="btn primary tg-cta" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-send"/></svg>Turn on alerts</a><button class="btn secondary tg-cta js-push-btn" onclick="togglePush()">Enable pop-up notifications</button><small class="js-push-status tg-push-status">OFF — no pop-ups yet. Tap Enable pop-up notifications and Allow.</small></div>
 </div>
 <div class="section-head">
 <span class="tag sky">Product</span>
@@ -938,7 +939,7 @@ canvas.chart.mid{height:170px}
 </div></div>
 </section>
 
-<section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><p class="box-sub">Miner stopped/restarted from any surface — Telegram, this site, WhatsApp. Read state is saved on this device. Telegram alerts: tap Start in @Taopocketbot.</p><div class="conn" style="margin-bottom:14px"><div class="c-ic"><svg class="ic"><use href="#i-bell"/></svg></div><div><b>Phone pop-up notifications</b><p class="js-push-status">Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.</p></div><button class="btn primary sm js-push-btn" onclick="togglePush()">Enable pop-up notifications</button></div><div id="noteList"></div></div></section>
+<section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><div class="conn" style="margin:10px 0 12px"><div class="c-ic"><svg class="ic"><use href="#i-bell"/></svg></div><div><b>Phone pop-up notifications</b><p class="js-push-status">Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.</p></div><button class="btn primary sm js-push-btn" onclick="togglePush()">Enable pop-up notifications</button></div><p class="box-sub">Miner stopped/restarted from any surface — Telegram, this site, WhatsApp. Telegram alerts: tap Start in @Taopocketbot.</p><div id="noteList"></div></div></section>
 
 <section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Preferences saved on this device. Telegram alerts are controlled in @Taopocketbot (Start = on, /alertsoff = off). Auto-restart is the watchdog reviving the agent process.</p>
 <div class="setrow"><div><b>Chat alerts</b><p>Stopped-miner and score-drop alerts</p><button class="btn secondary sm" onclick="sendTestAlert()">Send test alert</button><p id="testAlertPrev" class="note"></p></div><div class="sp"></div><button class="tgl on" data-pref="chatAlerts" onclick="toggleSetting(this,'Chat alerts')" aria-label="Toggle chat alerts" aria-pressed="true"></button></div>
