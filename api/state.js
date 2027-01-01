@@ -109,6 +109,7 @@ export default async function handler(req, res) {
     }
     const out = await applyCommand(command, source, { actorKey, rateLimit: Boolean(actorKey) });
     const alerts = out.alerts || null; // applyCommand alerts subscribers for every source
+    const push = out.push || null; // counts only; endpoints never leave the server
     return res.status(200).json({
       ok: true,
       route: "state",
@@ -122,6 +123,7 @@ export default async function handler(req, res) {
       alreadyDesired: Boolean(out.alreadyDesired),
       verification: out.verification || null,
       alerts,
+      push,
       agent: out.metrics,
       state: out.state,
       reply: out.reply,

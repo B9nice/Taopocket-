@@ -1,0 +1,182 @@
+// TaoPocket Web Push pop-up notifications (Core 1).
+//
+// Real phone pop-ups (like Telegram's) for miner STOP/RESTART, sent
+// in addition to the Telegram alert and the persisted site
+// notification. Uses the maintained `web-push` package for VAPID
+// signing + payload encryption rather than hand-rolling RFC 8291/8292
+// crypto. VAPID_PRIVATE_KEY lives only in Vercel env; the public key
+// is served to the browser so it can subscribe. Subscription
+// endpoints/keys are stored in the authoritative core document and
+// must never be returned by any public route.
+import { readCore, mutateCore, StoreError } from "./_store.js";
+
+export const PUSH_CAP = 100;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_ACTOR_MAX = 10;
+const RATE_GLOBAL_MAX = 60;
+
+export function vapidConfig() {
+  const publicKey = String(process.env.VAPID_PUBLIC_KEY || "").trim();
+  const privateKey = String(process.env.VAPID_PRIVATE_KEY || "").trim();
+  const subject = String(process.env.VAPID_SUBJECT || "https://taopocket.vercel.app").trim();
+  return publicKey && privateKey ? { publicKey, privateKey, subject } : null;
+}
+export const pushConfigured = () => Boolean(vapidConfig());
+
+const b64uBytes = (s) => {
+  if (!/^[A-Za-z0-9_-]+={0,2}$/.test(s)) return -1;
+  try { return Buffer.from(s, "base64url").length; } catch { return -1; }
+};
+
+/** Validate a browser PushSubscription JSON. Returns {ok, subscription|error}. */
+export function validateSubscription(input) {
+  const sub = input && typeof input === "object" ? input : null;
+  const endpoint = String(sub?.endpoint || "").trim();
+  const p256dh = String(sub?.keys?.p256dh || "").trim();
+  const auth = String(sub?.keys?.auth || "").trim();
+  let url;
+  try { url = new URL(endpoint); } catch { return { ok: false, error: "Invalid push endpoint." }; }
+  if (url.protocol !== "https:" || endpoint.length > 2048) {
+    return { ok: false, error: "Push endpoint must be an https URL." };
+  }
+  // p256dh is an uncompressed P-256 point (65 bytes); auth is >=16 bytes.
+  if (b64uBytes(p256dh) !== 65 || b64uBytes(auth) < 16 || b64uBytes(auth) > 64) {
+    return { ok: false, error: "Invalid push subscription keys." };
+  }
+  return { ok: true, subscription: { endpoint, keys: { p256dh, auth } } };
+}
+
+export function upsertSubscription(list, sub, cap = PUSH_CAP) {
+  const rest = (Array.isArray(list) ? list : []).filter((s) => s.endpoint !== sub.endpoint);
+  return [...rest, { ...sub, createdAt: new Date().toISOString() }].slice(-cap);
+}
+export function removeSubscription(list, endpoint) {
+  return (Array.isArray(list) ? list : []).filter((s) => s.endpoint !== endpoint);
+}
+
+/** Payload the service worker renders as a pop-up. */
+export function pushPayloadFor(notification) {
+  return JSON.stringify({
+    title: `TaoPocket — ${notification.title}`,
+    body: notification.detail,
+    icon: "/assets/taopocket-logo.jpg",
+    badge: "/assets/taopocket-logo.jpg",
+    tag: notification.id,
+    url: "/",
+    command: notification.command,
+    at: notification.at,
+  });
+}
+
+/**
+ * Send to every subscription via `sender(sub, payloadString)`.
+ * 404/410 from the push service means the subscription is dead and
+ * must be pruned. Returns counts + dead endpoints (server-side only).
+ */
+export async function sendPushNotifications(subscriptions, payload, sender) {
+  const result = { attempted: 0, sent: 0, failed: 0, prunedEndpoints: [] };
+  for (const sub of subscriptions || []) {
+    result.attempted += 1;
+    try {
+      await sender(sub, payload);
+      result.sent += 1;
+    } catch (e) {
+      result.failed += 1;
+      const status = Number(e?.statusCode || e?.status || 0);
+      if (status === 404 || status === 410) result.prunedEndpoints.push(sub.endpoint);
+    }
+  }
+  return result;
+}
+
+async function defaultSender(sub, payload) {
+  const cfg = vapidConfig();
+  const webpush = (await import("web-push")).default;
+  webpush.setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey);
+  await webpush.sendNotification(
+    { endpoint: sub.endpoint, keys: sub.keys },
+    payload,
+    { TTL: 3600, urgency: "high" }
+  );
+}
+
+function checkPushRate(doc, actorKey, nowMs) {
+  const rate = doc.pushRate;
+  rate.global = rate.global.filter((t) => nowMs - t < RATE_WINDOW_MS);
+  for (const key of Object.keys(rate.actors)) {
+    rate.actors[key] = (rate.actors[key] || []).filter((t) => nowMs - t < RATE_WINDOW_MS);
+    if (!rate.actors[key].length) delete rate.actors[key];
+  }
+  const actor = actorKey ? rate.actors[actorKey] || [] : [];
+  if ((actorKey && actor.length >= RATE_ACTOR_MAX) || rate.global.length >= RATE_GLOBAL_MAX) {
+    throw new StoreError("push_rate_limited", "Too many notification changes. Wait a few minutes and try again.", 429);
+  }
+  rate.global.push(nowMs);
+  if (actorKey) rate.actors[actorKey] = [...actor, nowMs];
+}
+
+/** Subscribe/unsubscribe with rate limiting. Never returns endpoints. */
+export async function setPushSubscription(action, input, actorKey) {
+  let endpoint = null;
+  let subscription = null;
+  if (action === "subscribe") {
+    const v = validateSubscription(input);
+    if (!v.ok) throw new StoreError("invalid_subscription", v.error, 400);
+    subscription = v.subscription;
+    endpoint = subscription.endpoint;
+  } else if (action === "unsubscribe") {
+    endpoint = String(input?.endpoint || "").trim();
+    if (!endpoint || endpoint.length > 2048) {
+      throw new StoreError("invalid_subscription", "Invalid push endpoint.", 400);
+    }
+  } else {
+    throw new StoreError("invalid_action", "Use subscribe or unsubscribe.", 400);
+  }
+  const { doc } = await mutateCore((draft) => {
+    checkPushRate(draft, actorKey || null, Date.now());
+    draft.pushSubscriptions = action === "subscribe"
+      ? upsertSubscription(draft.pushSubscriptions, subscription)
+      : removeSubscription(draft.pushSubscriptions, endpoint);
+  }, { verify: true });
+  return { ok: true, subscribed: action === "subscribe", subscribers: doc.pushSubscriptions.length };
+}
+
+/**
+ * Send one pop-up per real control change, deduped by commandSeq:
+ * the seq is claimed in the authoritative doc before sending, so a
+ * retry/duplicate command can never double-pop. opts.sender is for
+ * tests. Never throws into the command path.
+ */
+export async function notifyPushSubscribers(notification, opts = {}) {
+  const result = { attempted: 0, sent: 0, failed: 0, pruned: 0, skipped: null, subscribers: 0 };
+  try {
+    if (!opts.sender && !vapidConfig()) { result.skipped = "vapid_not_configured"; return result; }
+    const seq = Number(String(notification?.id || "").replace("cmd-", ""));
+    if (!Number.isInteger(seq) || seq < 1) { result.skipped = "invalid_notification"; return result; }
+    const { doc: before } = await readCore();
+    result.subscribers = before.pushSubscriptions.length;
+    if (!result.subscribers) { result.skipped = "no_subscribers"; return result; }
+    let claimed = false;
+    const { doc } = await mutateCore((draft) => {
+      if ((draft.pushLastSentSeq || 0) >= seq) return false;
+      draft.pushLastSentSeq = seq;
+      claimed = true;
+    });
+    if (!claimed) { result.skipped = "duplicate_command_seq"; return result; }
+    const sent = await sendPushNotifications(
+      doc.pushSubscriptions, pushPayloadFor(notification), opts.sender || defaultSender);
+    Object.assign(result, { attempted: sent.attempted, sent: sent.sent, failed: sent.failed, pruned: sent.prunedEndpoints.length });
+    if (sent.prunedEndpoints.length) {
+      await mutateCore((draft) => {
+        for (const ep of sent.prunedEndpoints) {
+          draft.pushSubscriptions = removeSubscription(draft.pushSubscriptions, ep);
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {
+    result.skipped = `push_error:${e?.code || "unknown"}`;
+    console.error("web push notify failed:", e?.code || "", e?.message || e);
+  }
+  console.log("web push notify", notification?.id, JSON.stringify(result));
+  return result;
+}

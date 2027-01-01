@@ -64,6 +64,7 @@ function mergeServerNotes(list,announce){
  if(announce&&!firstSeed){
   const n=fresh[fresh.length-1];
   toast(n.title,n.detail,n.command==='STOP');
+  if(typeof pushFallbackPopup==='function')pushFallbackPopup(n);
   addActivity(n.command==='STOP'?'i-alert':'i-refresh',n.title,'Cross-channel notification · NetUID 824');
   return true;
  }
@@ -755,3 +756,93 @@ function syncPolish(){const now=new Date().toLocaleTimeString();
  const lu=$('lastUpdated');if(lu)lu.textContent='Last checked: '+now+' · live APIs';
  const up=$('kUpProg');if(up)up.style.width=(state.uptime!=null?100:state.agent?Math.min(100,(state.agent.uptimeSampleIntervals||0)*10):15)+'%';}
 setInterval(syncPolish,2000);syncPolish();
+
+/* ---------- Web Push pop-up notifications ----------
+   Real phone pop-ups (like Telegram) for miner STOP/RESTART, even
+   when the site is closed. Needs the user's browser permission;
+   iOS additionally needs Add to Home Screen first. */
+const pushState={supported:false,permission:'default',subscribed:false,configured:null,busy:false};
+function pushEls(){return{btns:document.querySelectorAll('.js-push-btn'),stats:document.querySelectorAll('.js-push-status')};}
+function pushRender(msg){
+ const{btns,stats}=pushEls();
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let label,status,disabled=false;
+ if(!pushState.supported){
+  label='Pop-ups not supported here';disabled=true;
+  status=ios&&!standalone
+   ?'On iPhone: tap Share → Add to Home Screen, open TaoPocket from the home screen, then enable pop-ups.'
+   :'This browser cannot show TaoPocket pop-ups. Telegram alerts still work.';
+ }else if(pushState.permission==='denied'){
+  label='Pop-ups blocked — check browser settings';disabled=true;
+  status='Notifications are blocked for this site. On Android Chrome: tap the lock/tune icon in the address bar → Permissions → Notifications → Allow, then reload.';
+ }else if(pushState.subscribed){
+  label='Pop-up notifications ON — tap to turn off';
+  status='ON: miner STOP/RESTART will pop up on this phone like Telegram, even when the site is closed.';
+ }else{
+  label='Enable pop-up notifications';
+  status='Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.';
+ }
+ if(msg)status=msg;
+ btns.forEach(b=>{b.textContent=label;b.disabled=disabled||pushState.busy;});
+ stats.forEach(s=>{s.textContent=status;});
+}
+function b64uToBytes(s){const pad='='.repeat((4-s.length%4)%4);const raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function pushApi(action,extra){
+ const r=await fetch('/api/push',{method:'POST',credentials:'include',
+  headers:{'Content-Type':'application/json','x-taopocket-control':'1'},
+  body:JSON.stringify({action,...extra})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||d.ok===false)throw new Error(d.error||'Pop-up notification request failed.');
+ return d;
+}
+async function pushInit(){
+ pushState.supported=('serviceWorker'in navigator)&&('PushManager'in window)&&('Notification'in window);
+ if(pushState.supported){
+  pushState.permission=Notification.permission;
+  try{
+   const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+   const sub=await reg.pushManager.getSubscription();
+   pushState.subscribed=Boolean(sub);
+  }catch(e){pushState.supported=false;}
+ }
+ pushRender();
+}
+async function togglePush(){
+ if(pushState.busy||!pushState.supported)return;
+ pushState.busy=true;pushRender('Working…');
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  const existing=await reg.pushManager.getSubscription();
+  if(existing){
+   await pushApi('unsubscribe',{endpoint:existing.endpoint});
+   await existing.unsubscribe();
+   pushState.subscribed=false;
+   toast('Pop-ups off','This phone will no longer get TaoPocket pop-ups. Telegram alerts are separate.');
+  }else{
+   const perm=await Notification.requestPermission();
+   pushState.permission=perm;
+   if(perm!=='granted'){pushRender();toast('Pop-ups not enabled','Permission was not granted, so no pop-ups can be sent to this phone.',true);return;}
+   const cfg=await(await fetch('/api/push',{credentials:'include'})).json();
+   if(!cfg.configured||!cfg.publicKey)throw new Error('Pop-up notifications are not configured on the server yet.');
+   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(cfg.publicKey)});
+   await pushApi('subscribe',{subscription:sub.toJSON()});
+   pushState.subscribed=true;
+   toast('Pop-ups ON','Miner STOP/RESTART will now pop up on this phone, even when the site is closed.');
+  }
+ }catch(e){
+  toast('Pop-ups failed',String(e&&e.message||e),true);
+ }finally{
+  pushState.busy=false;pushRender();
+ }
+}
+/* Open-tab fallback: permission granted but no push subscription yet
+   still gets a system pop-up for new control changes while the tab
+   is open. This is NOT closed-site push and is never labelled so. */
+function pushFallbackPopup(n){
+ try{
+  if(pushState.subscribed||!('Notification'in window)||Notification.permission!=='granted')return;
+  new Notification('TaoPocket — '+n.title,{body:n.detail,icon:'/assets/taopocket-logo.jpg',tag:n.id});
+ }catch(e){}
+}
+pushInit();

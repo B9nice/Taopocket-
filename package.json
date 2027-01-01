@@ -1,11 +1,12 @@
 {
   "dependencies": {
-    "@vercel/blob": "3.0.1"
+    "@vercel/blob": "3.0.1",
+    "web-push": "3.6.7"
   },
   "name": "taopocket",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/phase1.test.mjs tests/deployer.test.mjs"
+    "test": "node --test tests/phase1.test.mjs tests/deployer.test.mjs tests/push.test.mjs"
   }
 }

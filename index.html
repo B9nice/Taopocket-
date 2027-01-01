@@ -13,7 +13,7 @@
 <meta name="twitter:title" content="TaoPocket — Your miner, in your pocket">
 <meta name="twitter:description" content="Monitor Bittensor miners from your phone, get Telegram alerts now (WhatsApp coming after Meta review), restart with one reply, and verify TaoPocket's live testnet subnet NetUID 824.">
 <meta name="twitter:image" content="https://taopocket.vercel.app/assets/taopocket-logo.svg">
-<link rel="icon" type="image/svg+xml" href="assets/taopocket-logo.svg"><link rel="apple-touch-icon" href="assets/taopocket-logo.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/taopocket-logo.svg"><link rel="apple-touch-icon" href="assets/taopocket-logo.jpg"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0A1424"><meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://test.finney.opentensor.ai" crossorigin>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -770,6 +770,7 @@ canvas.chart.mid{height:170px}
 <div class="conn-grid">
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-layers"/></svg></div><div><b>Testnet subnet <span class="mode live"><i></i>LIVE</span></b><p>NetUID 824, registered block 8,775,234, identity on chain, live proof above.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram bot <span class="mode live"><i></i>LIVE</span></b><p>Live now, controlling the real testnet miner agent (UID 1).</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-bell"/></svg></div><div><b>Phone pop-up notifications</b><p class="js-push-status">Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.</p></div><button class="btn primary sm js-push-btn" onclick="togglePush()">Enable pop-up notifications</button></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>COMING SOON</span></b><p>Original idea. Meta webhook verified; public number pending portfolio review. Twilio sandbox answers meanwhile.</p></div></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-cpu"/></svg></div><div><b>Miner agent <span class="mode live"><i></i>LIVE · testnet</span></b><p>Real miner/validator agents on NetUID 824. Test TAO only — no real TAO moves.</p></div></div>
 </div><h3 style="margin-top:22px">Verify the agent</h3><p class="box-sub">Source: <a href="https://github.com/B9nice/Taopocket-" target="_blank" rel="noopener" style="color:var(--tang-2);font-weight:650">github.com/B9nice/Taopocket-</a>. No deployed-agent hash is published, so we do not invent one — verify the allowlist in source:</p>
@@ -929,11 +930,12 @@ canvas.chart.mid{height:170px}
 <div class="conn-grid">
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-send"/></svg></div><div><b>Telegram — live now <span class="mode live"><i></i>LIVE</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Public bot, same live agent state. Anyone can test STATUS / RESTART without registering a phone number. Tap <b>Start</b> in the bot and alerts turn on automatically — you get a Telegram ping when the miner stops or restarts from this dashboard. <span id="tgSubCount"></span></p></div><a class="btn secondary sm" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Open bot</a></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-message"/></svg></div><div><b>WhatsApp public number <span class="mode offline"><i></i>COMING SOON</span></b><p>Original idea. Meta verified TaoPocket's webhook. Registering the public spare number is paused while Meta reviews the business portfolio (typically 24–48h). Not live yet — we will not claim otherwise.</p></div></div>
+<div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-bell"/></svg></div><div><b>Phone pop-up notifications</b><p class="js-push-status">Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.</p></div><button class="btn primary sm js-push-btn" onclick="togglePush()">Enable pop-up notifications</button></div>
 <div class="conn"><div class="c-ic"><svg class="ic"><use href="#i-smartphone"/></svg></div><div><b>Twilio WhatsApp sandbox <span class="mode demo"><i></i>SANDBOX</span> <span class="mode offline agent-mode"><i></i>CHECKING</span></b><p>Sandbox WhatsApp messages controlling the testnet miner; reply wording is Twilio trial template, public WhatsApp pending Meta review. Keep this page open, message +1 737 250 8034, send join twilio-trial if asked, then STATUS. Checked about every 12 seconds.</p></div></div>
 </div></div>
 </section>
 
-<section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><p class="box-sub">Miner stopped/restarted, heartbeat missing, score dropping, deployment events. Read state is saved on this device. Telegram alerts: tap Start in @Taopocketbot.</p><div id="noteList"></div></div></section>
+<section class="panel" id="p-notes"><div class="box"><div class="chart-head"><h3 style="margin:0">Notifications</h3><button class="btn secondary sm" onclick="readAllNotes()">Mark all read</button></div><p class="box-sub">Miner stopped/restarted from any surface — Telegram, this site, WhatsApp. Read state is saved on this device. Telegram alerts: tap Start in @Taopocketbot.</p><div class="conn" style="margin-bottom:14px"><div class="c-ic"><svg class="ic"><use href="#i-bell"/></svg></div><div><b>Phone pop-up notifications</b><p class="js-push-status">Get a phone pop-up when the miner stops/restarts — like Telegram, even when the site is closed.</p></div><button class="btn primary sm js-push-btn" onclick="togglePush()">Enable pop-up notifications</button></div><div id="noteList"></div></div></section>
 
 <section class="panel" id="p-settings"><div class="box"><h3>Account &amp; security</h3><p class="box-sub">Preferences saved on this device. Telegram alerts are controlled in @Taopocketbot (Start = on, /alertsoff = off). Auto-restart is the watchdog reviving the agent process.</p>
 <div class="setrow"><div><b>Chat alerts</b><p>Stopped-miner and score-drop alerts</p><button class="btn secondary sm" onclick="sendTestAlert()">Send test alert</button><p id="testAlertPrev" class="note"></p></div><div class="sp"></div><button class="tgl on" data-pref="chatAlerts" onclick="toggleSetting(this,'Chat alerts')" aria-label="Toggle chat alerts" aria-pressed="true"></button></div>
@@ -955,4 +957,4 @@ canvas.chart.mid{height:170px}
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <div class="modal-back" id="infoModal" role="dialog" aria-modal="true"><div class="modal"><h3 id="infoTitle">Info</h3><div id="infoBody" style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px"></div><div class="m-actions"><button class="btn primary" onclick="closeInfo()">Close</button></div></div></div>
-<script src="assets/app.js?v=notify1"></script></body></html>
+<script src="assets/app.js?v=push1"></script></body></html>

@@ -8,6 +8,7 @@
 import { readCore, mutateCore, storeBackend, storeConsistency, StoreError } from "./_store.js";
 import { agentMetrics } from "./_agent.js";
 import { ensureAgentTick } from "./_serverless-agent.js";
+import { notifyPushSubscribers } from "./_push.js";
 
 export const COMMANDS = ["STATUS", "RESTART", "STOP", "HELP"];
 export { storeBackend as stateBackend, storeConsistency };
@@ -172,9 +173,17 @@ export async function applyCommand(command, source, opts = {}) {
   const alerts = changed
     ? await notifyTelegramSubscribers(command, source, state, metrics, { excludeChatId: opts.actorChatId })
     : { attempted: 0, sent: 0, failed: 0, skipped: "no_change", subscribers: 0 };
+  // Same real change also pops up on subscribed phones (Web Push),
+  // deduped by commandSeq inside notifyPushSubscribers.
+  const push = changed
+    ? await notifyPushSubscribers(
+        notificationFor(command, source, state.commandSeq, doc.lastCommandAt),
+        { sender: opts.pushSender })
+    : { attempted: 0, sent: 0, failed: 0, pruned: 0, skipped: "no_change", subscribers: 0 };
   return {
     state,
     alerts,
+    push,
     metrics,
     reply: replyForState(command, state, metrics, { alreadyDesired }),
     changed,

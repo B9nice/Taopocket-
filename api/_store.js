@@ -107,6 +107,11 @@ export function freshCore() {
     // Persisted cross-channel site notifications (control changes from
     // any source), newest last, deduped by commandSeq id.
     notifications: [],
+    // Web Push pop-up subscriptions. Server-only: endpoints/keys must
+    // never be returned by any public route (see api/_push.js).
+    pushSubscriptions: [],
+    pushLastSentSeq: 0,
+    pushRate: { global: [], actors: {} },
     // Dashboard control rate-limit buckets (hashed actor keys only).
     controlRate: { global: [], actors: {} },
   };
@@ -126,6 +131,14 @@ function normalizeCore(raw) {
   doc.notifications = Array.isArray(doc.notifications)
     ? doc.notifications.filter((n) => n && typeof n.id === "string" && typeof n.title === "string").slice(-50)
     : [];
+  doc.pushSubscriptions = Array.isArray(doc.pushSubscriptions)
+    ? doc.pushSubscriptions.filter((s) => s && typeof s.endpoint === "string" &&
+        s.keys && typeof s.keys.p256dh === "string" && typeof s.keys.auth === "string").slice(0, 100)
+    : [];
+  doc.pushLastSentSeq = Number.isInteger(doc.pushLastSentSeq) && doc.pushLastSentSeq >= 0 ? doc.pushLastSentSeq : 0;
+  if (!doc.pushRate || typeof doc.pushRate !== "object") doc.pushRate = { global: [], actors: {} };
+  if (!Array.isArray(doc.pushRate.global)) doc.pushRate.global = [];
+  if (!doc.pushRate.actors || typeof doc.pushRate.actors !== "object") doc.pushRate.actors = {};
   if (!doc.controlRate || typeof doc.controlRate !== "object") doc.controlRate = { global: [], actors: {} };
   if (!Array.isArray(doc.controlRate.global)) doc.controlRate.global = [];
   if (!doc.controlRate.actors || typeof doc.controlRate.actors !== "object") doc.controlRate.actors = {};
