@@ -20,6 +20,7 @@ import {
 } from "./_miner.js";
 import { authorizeDashboardControl, issueControlSession, controlAuthConfigured } from "./_auth.js";
 import { ensureAgentTick } from "./_serverless-agent.js";
+import { handlePushRequest } from "./_push.js";
 
 async function readJsonBody(req) {
   if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
@@ -41,6 +42,10 @@ function publicMetrics(metrics) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
+    // /api/push rewrites here (12-function Hobby cap; see _push.js).
+    if (new URL(req.url || "/", "http://localhost").searchParams.get("route") === "push") {
+      return await handlePushRequest(req, res);
+    }
     if (req.method === "GET") {
       issueControlSession(req, res);
       // Dashboard poll is real traffic: revive a dead VM agent with one

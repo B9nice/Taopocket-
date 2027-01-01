@@ -19,7 +19,7 @@ const {
   notifyPushSubscribers,
 } = await import("../api/_push.js");
 const { notificationFor, stateFromDoc } = await import("../api/_miner.js");
-const pushHandler = (await import("../api/push.js")).default;
+const pushHandler = (await import("../api/_push.js")).handlePushRequest;
 
 const b64u = (n) => crypto.randomBytes(n).toString("base64url");
 const goodSub = (host = "push.example.com") => ({

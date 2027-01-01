@@ -180,3 +180,51 @@ export async function notifyPushSubscribers(notification, opts = {}) {
   console.log("web push notify", notification?.id, JSON.stringify(result));
   return result;
 }
+
+/**
+ * HTTP handler for /api/push, served via a vercel.json rewrite to
+ * /api/state?route=push — the Hobby plan caps deployments at 12
+ * serverless functions and TaoPocket is already at the cap, so the
+ * push endpoint shares the state function instead of adding one.
+ * GET returns {configured, publicKey} (public key only, issues the
+ * demo-session cookie); POST subscribe/unsubscribe requires
+ * same-origin + custom header + signed demo session + rate limit.
+ * Responses carry counts only, never endpoints/keys.
+ */
+export async function handlePushRequest(req, res) {
+  const { authorizeDashboardControl, issueControlSession } = await import("./_auth.js");
+  if (req.method === "GET") {
+    issueControlSession(req, res);
+    const cfg = vapidConfig();
+    return res.status(200).json({
+      ok: true, route: "push", configured: pushConfigured(),
+      publicKey: cfg ? cfg.publicKey : null,
+    });
+  }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ ok: false, error: "Method not allowed." });
+  }
+  const auth = authorizeDashboardControl(req);
+  if (!auth.ok) return res.status(auth.status).json({ ok: false, code: auth.code, error: auth.error });
+  let body = req.body;
+  if (!body || typeof body !== "object" || Buffer.isBuffer(body)) {
+    try {
+      let raw = "";
+      if (Buffer.isBuffer(body)) raw = body.toString("utf8");
+      else if (typeof body === "string") raw = body;
+      else {
+        const chunks = [];
+        for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        raw = Buffer.concat(chunks).toString("utf8");
+      }
+      body = raw ? JSON.parse(raw) : {};
+    } catch {
+      return res.status(400).json({ ok: false, error: "Invalid JSON body." });
+    }
+  }
+  const action = String(body.action || "").trim().toLowerCase();
+  const input = action === "subscribe" ? body.subscription : { endpoint: body.endpoint };
+  const out = await setPushSubscription(action, input, auth.actorKey);
+  return res.status(200).json({ ok: true, route: "push", ...out });
+}
