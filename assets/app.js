@@ -324,7 +324,7 @@ function deploy(){
 
 /* ---------- navigation ---------- */
 const SUBS={overview:'LIVE miner · LIVE NetUID 824 proof',miners:'LIVE testnet agent · last known shown when stopped',subnets:'LIVE NetUID 824',deployments:'LIVE registration · guided simulation separated',rewards:'Testnet figures · no profit promise',analytics:'Measured agent history · sources labelled',whatsappP:'Telegram LIVE now · WhatsApp coming soon',notes:'Only events that matter',settings:'Preferences and safety locks'};
-const TITLES={overview:'Overview',miners:'Miners',subnets:'Subnets',deployments:'Deployments',rewards:'Rewards',
+const TITLES={overview:'Overview',miners:'Miners',subnets:'Subnets',deployments:'Deploy a subnet',rewards:'Rewards',
  analytics:'Analytics',whatsappP:'Chat control',notes:'Notifications',settings:'Settings'};
 const ICONS={overview:'i-grid',miners:'i-cpu',subnets:'i-layers',deployments:'i-rocket',rewards:'i-wallet',
  analytics:'i-chart',whatsappP:'i-send',notes:'i-bell',settings:'i-settings'};
@@ -705,6 +705,7 @@ renderNotes();render();
 
 /* redesign: persisted prefs + notes, app panel deep link */
 function openAppPanel(p){closeMenu();openApp();showPanel(p);}
+function openDeployer(){closeMenu();$('app').style.display='none';$('site').style.display='block';showLanding('deploy');setTimeout(()=>{const el=$('deployForm');if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-76,behavior:'smooth'});},80);}
 const PREF_KEY='taopocket-prefs-v1',NOTE_KEY='taopocket-notes-read-v1';
 function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');
  document.querySelectorAll('[data-pref]').forEach(el=>{const on=p[el.dataset.pref];if(typeof on==='boolean'){el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);}});}catch(e){}}

@@ -511,7 +511,7 @@ canvas.chart.mid{height:170px}
 <nav class="site"><div class="wrap">
 <a class="logo" href="#welcome" onclick="showSplash();return false" aria-label="TaoPocket welcome"><img src="assets/taopocket-logo.svg" alt="">Tao<b>Pocket</b></a>
 <div class="links" role="tablist" aria-label="TaoPocket sections">
-<button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button><button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button><button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button><button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Proof</button><button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
+<button class="ltab" data-ltab="product" role="tab" aria-selected="false" onclick="showLanding('product')">Product</button><button class="ltab" data-ltab="features" role="tab" aria-selected="false" onclick="showLanding('features')">Features</button><button class="ltab" data-ltab="how" role="tab" aria-selected="false" onclick="showLanding('how')">How it works</button><button class="ltab" data-ltab="deploy" role="tab" aria-selected="false" onclick="showLanding('deploy')">Deploy</button><button class="ltab" data-ltab="security" role="tab" aria-selected="false" onclick="showLanding('security')">Security</button>
 </div>
 <button class="judge-toggle" id="themeToggle" aria-pressed="false" onclick="toggleTheme()">Theme</button><button class="judge-toggle" id="judgeToggle" aria-pressed="false" onclick="toggleJudge()">Judge View</button>
 <button class="hamb" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu(this)"><span aria-hidden="true">☰</span></button>
@@ -526,9 +526,10 @@ canvas.chart.mid{height:170px}
 <button class="menu-btn" data-ltab="features" onclick="showLanding('features')"><span class="mi"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt">Features</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" data-ltab="how" onclick="showLanding('how')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">How it works</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
 <div class="menu-group"><p>Platform</p>
+<button class="menu-btn" onclick="openDeployer()"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deploy a subnet<small>Live checks · you sign</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('miners')"><span class="mi"><svg class="ic"><use href="#i-cpu"/></svg></span><span class="mt">Miner monitoring<small>UID 1 · NetUID 824</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('subnets')"><span class="mi"><svg class="ic"><use href="#i-layers"/></svg></span><span class="mt">Subnets</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
-<button class="menu-btn" onclick="openAppPanel('deployments')"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deployments</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
+<button class="menu-btn" onclick="openAppPanel('deployments')"><span class="mi"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="mt">Deployment history</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button>
 <button class="menu-btn" onclick="openAppPanel('analytics')"><span class="mi"><svg class="ic"><use href="#i-chart"/></svg></span><span class="mt">Analytics</span><svg class="ic sm mchev"><use href="#i-chev"/></svg></button></div>
 <div class="menu-group"><p>Integrations</p>
 <a class="menu-btn" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener" onclick="closeMenu()"><span class="mi"><svg class="ic"><use href="#i-send"/></svg></span><span class="mt">Telegram<small>LIVE now · alerts + control</small></span><svg class="ic sm mchev"><use href="#i-chev"/></svg></a>
@@ -709,7 +710,7 @@ canvas.chart.mid{height:170px}
 <p id="proofError" style="display:none;margin-top:13px;font-size:13.5px;color:var(--warn);line-height:1.6"></p>
 </div>
 
-<div class="deploy">
+<div class="deploy" id="deployForm" style="scroll-margin-top:84px">
 <span class="mode live"><i></i>LIVE · Real testnet checks</span> <span class="mode live"><i></i>YOU SIGN · No custody</span>
 <h3 style="margin-top:13px">Deploy your own testnet subnet</h3>
 <p class="deploy-sub">TaoPocket checks the chain live, then <strong style="color:#fff">you</strong> sign the registration with your own coldkey using btcli. TaoPocket never sees your seed phrase or password and cannot spend for you. Testnet only — test TAO has no cash value, and the registration cost is a sunk lock into your subnet pool, not a refundable deposit.</p>
@@ -816,7 +817,7 @@ canvas.chart.mid{height:170px}
 <button class="snav on" data-p="overview" onclick="showPanel('overview')"><svg class="ic"><use href="#i-grid"/></svg>Overview</button>
 <button class="snav" data-p="miners" onclick="showPanel('miners')"><svg class="ic"><use href="#i-cpu"/></svg>Miners</button>
 <button class="snav" data-p="subnets" onclick="showPanel('subnets')"><svg class="ic"><use href="#i-layers"/></svg>Subnets</button>
-<button class="snav" data-p="deployments" onclick="showPanel('deployments')"><svg class="ic"><use href="#i-rocket"/></svg>Deployments</button>
+<button class="snav" data-p="deployments" onclick="showPanel('deployments')"><svg class="ic"><use href="#i-rocket"/></svg>Deploy a subnet</button>
 <div class="nav-label">Insights</div>
 <button class="snav" data-p="rewards" onclick="showPanel('rewards')"><svg class="ic"><use href="#i-wallet"/></svg>Rewards</button>
 <button class="snav" data-p="analytics" onclick="showPanel('analytics')"><svg class="ic"><use href="#i-chart"/></svg>Analytics</button>
@@ -883,7 +884,7 @@ canvas.chart.mid{height:170px}
 
 <section class="panel" id="p-deployments">
 <div class="box"><h3>Deployment workflow <span class="mode live"><i></i>LIVE 824</span> <span class="mode live"><i></i>YOU SIGN</span></h3><p class="box-sub">How a real testnet registration runs in TaoPocket: live checks, you sign with your coldkey in btcli, then verify the NetUID owner on chain. NetUID 824 completed this for real.</p>
-<div class="flow-steps" id="workflowSteps"></div></div>
+<div class="flow-steps" id="workflowSteps"></div><div class="quick" style="margin-top:12px"><button onclick="openDeployer()"><svg class="ic sm"><use href="#i-rocket"/></svg>Deploy a subnet — open the form</button></div></div>
 <div class="box deploy-history"><h3>Deployment history</h3><p class="box-sub">Real and simulated deployments are always labelled separately.</p><div id="deployList"></div></div>
 </section>
 
@@ -957,4 +958,4 @@ canvas.chart.mid{height:170px}
 <div class="m-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button>
 <button class="btn primary" id="modalConfirm">Confirm</button></div></div></div>
 <div class="modal-back" id="infoModal" role="dialog" aria-modal="true"><div class="modal"><h3 id="infoTitle">Info</h3><div id="infoBody" style="color:var(--mut);font-size:14px;line-height:1.65;margin-top:9px"></div><div class="m-actions"><button class="btn primary" onclick="closeInfo()">Close</button></div></div></div>
-<script src="assets/app.js?v=push1"></script></body></html>
+<script src="assets/app.js?v=deploy1"></script></body></html>
