@@ -541,7 +541,7 @@ canvas.chart.mid{height:170px}
 </div>
 <div class="judge-card"><div><b>Judge View</b><small id="judgeDesc">Hide simulation &amp; sandbox — show only what works now</small></div><button class="judge-switch judge-toggle" aria-pressed="false" aria-label="Toggle Judge View" onclick="toggleJudge()"><span class="js-label">Judge View</span><span class="js-track"><span class="js-thumb"></span></span></button></div>
 </div></nav>
-<div class="judge-banner" role="status"><b>Judge Mode:</b> 5 things to try in 5 minutes — 1) Telegram STATUS 2) Dashboard heartbeat 3) NetUID 824 proof refresh 4) STOP → Telegram alert 5) RESTART → fresh heartbeat. Simulation &amp; sandbox hidden.</div>
+<div class="judge-banner" role="status"><b>Judge Mode — 60-second test:</b> 1) Telegram STATUS 2) STOP → alert arrives 3) RESTART → recovery confirmed 4) Deployer live check + verify NetUID 824. Simulation &amp; sandbox hidden.</div>
 
 <header class="hero landing-welcome" id="top"><div class="wrap"><div class="hero-grid">
 <div>
@@ -583,7 +583,7 @@ canvas.chart.mid{height:170px}
 <div class="pgrid">
 <div class="pcard"><small>Miner status</small><b><span class="dot pulse" id="pvDot"></span><span id="pvStatus">Checking…</span></b><span class="sub" id="pvSince">alpha-01 · Miner UID 1 · checking heartbeat</span></div>
 <div class="pcard"><small>Health score</small><b id="pvScore" style="font-size:14px">Measuring…</b><span class="sub">Validator UID 2 score</span></div>
-<div class="pcard"><small>Uptime · measured</small><b id="pvUp" style="font-size:14px">Measuring…</b><span class="sub">from agent heartbeats</span></div>
+<div class="pcard"><small>Uptime · measured</small><b id="pvUp" style="font-size:14px">Measuring…</b><span class="sub">Measured since 31 Dec — agent-host restarts count as downtime. Shown honestly, never rounded up.</span></div>
 <div class="pcard"><small>Miner risk</small><b id="pvRisk">Unknown</b><span class="sub" id="pvRiskD">from heartbeat age</span></div>
 </div>
 <div class="chart-wrap"><small>Validator score · live agent history — tap points</small>
@@ -600,7 +600,7 @@ canvas.chart.mid{height:170px}
 <div class="tg-card tg-card-main" id="telegramFirst" style="margin-top:0">
 <div class="tg-ic"><svg class="ic lg"><use href="#i-send"/></svg></div>
 <div class="tg-text"><b>Telegram is live now — your notification + control room <span class="mode live"><i></i>LIVE</span></b>
-<p>Open <b>@Taopocketbot</b> once and tap <b>Start</b> — alerts turn on automatically. When the miner is stopped or restarted from this dashboard, the bot pings you on Telegram. Reply STATUS, STOP or RESTART in chat to control it without opening this website. Send /alertsoff anytime to stop pings. WhatsApp was TaoPocket’s original idea and is coming after Meta review.</p></div>
+<p>Open <b>@Taopocketbot</b> once and tap <b>Start</b> — alerts turn on automatically. When the miner is stopped or restarted from this dashboard, the bot pings you on Telegram. Reply STATUS, STOP or RESTART in chat to control it without opening this website. Send /alertsoff anytime to stop pings. WhatsApp was TaoPocket’s original idea and is coming after Meta review.</p><p><b>60-second judge test:</b> 1) Telegram <b>STATUS</b> &nbsp;2) <b>STOP</b> → alert arrives &nbsp;3) <b>RESTART</b> → recovery confirmed &nbsp;4) Deployer live check + verify <b>NetUID 824</b>.</p></div>
 <a class="btn primary tg-cta" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-bell"/></svg>Turn on alerts</a>
 </div>
 <div class="section-head">
@@ -608,7 +608,7 @@ canvas.chart.mid{height:170px}
 <h2 class="title">Miners run on servers. Owners live on their phones.</h2>
 <p class="sub">A miner can stop at 2am and quietly lose a day of emissions before anyone notices. TaoPocket closes that gap: watch health from anywhere, get told the moment something breaks, and fix it from the chat app already in your hand.</p>
 </div>
-<div class="product-live" id="productLive" aria-live="polite"><div><small>Miner UID 1</small><b>Checking</b><span>live heartbeat</span></div></div><p class="note">Live product preview — same API as dashboard, refreshed automatically. <button class="btn secondary sm" onclick="openApp()">Open live dashboard</button></p><div class="problem"><h3>Catch downtime in 30 seconds, not 7 hours. Recover with one reply. Never open a terminal.</h3>
+<div class="product-live" id="productLive" aria-live="polite"><div><small>Miner UID 1</small><b>Checking</b><span>live heartbeat</span></div></div><p class="note">Uptime: Measured since 31 Dec — agent-host restarts count as downtime. Shown honestly, never rounded up. Live product preview — same API as dashboard, refreshed automatically. <button class="btn secondary sm" onclick="openApp()">Open live dashboard</button></p><div class="problem"><h3>Catch downtime in 30 seconds, not 7 hours. Recover with one reply. Never open a terminal.</h3>
 <div class="timeline"><div class="tl-row old"><b>Old way</b><span>⛏️ Miner stops</span><i>→</i><span>🍳 Notice at breakfast</span><i>→</i><span>💻 SSH from laptop</span><i>→</i><span>🔄 Restart</span><i>→</i><span>⏰ Hours lost</span></div>
 <div class="tl-row new"><b>TaoPocket</b><span>⛏️ Miner stops</span><i>→</i><span>📱 Phone buzzes</span><i>→</i><span>💬 Reply “RESTART”</span><i>→</i><span>✅ Back fast*</span></div>
 <p class="note">*Recovery is only claimed after agent acknowledgement + fresh heartbeat.</p></div></div>
@@ -621,7 +621,7 @@ canvas.chart.mid{height:170px}
 <h2 class="title">Everything a miner owner checks daily</h2>
 <p class="sub">One calm place for health, rewards, subnets and deployments — designed phone-first, honest about what is live.</p>
 </div>
-<div class="judge-quick"><b>Judge Quick Test — 30 seconds, no signup</b><p>Try it now: Message <b>@Taopocketbot</b> on Telegram → send <b>STATUS</b> → see live miner state.</p><a class="btn primary" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Open @Taopocketbot</a> <span class="mode offline agent-mode"><i></i>CHECKING</span></div>
+<div class="judge-quick"><b>Judge Quick Test — 60 seconds, no signup</b><p>1) Message <b>@Taopocketbot</b> on Telegram → <b>STATUS</b> &nbsp;2) <b>STOP</b> → alert arrives &nbsp;3) <b>RESTART</b> → recovery confirmed &nbsp;4) Deployer live check + verify <b>NetUID 824</b>.</p><a class="btn primary" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">Open @Taopocketbot</a> <span class="mode offline agent-mode"><i></i>CHECKING</span></div>
 <div class="cards">
 <div class="card"><div class="ic-wrap"><svg class="ic lg"><use href="#i-heart"/></svg></div><h3>Miner monitoring</h3><p>Heartbeat, health, uptime and validator trend.</p><div class="live-preview"><small>LIVE UI PREVIEW</small><b class="lp-status">Checking…</b><span class="lp-health">Health —</span><span class="lp-up">Uptime —</span></div><div class="card-foot"><span class="mode live"><i></i>LIVE</span></div></div>
 <div class="card"><div class="ic-wrap sky"><svg class="ic lg"><use href="#i-send"/></svg></div><h3>Telegram control</h3><p>Live now. Public bot, same live state. Tap Start, alerts on.</p><div class="live-preview chat-preview"><span class="msg">STATUS</span><span class="msg me lp-tg">Checking miner…</span></div><div class="card-foot"><a class="pill ok" href="https://t.me/Taopocketbot?start=alerts" target="_blank" rel="noopener">t.me/Taopocketbot · LIVE</a></div></div>
@@ -836,7 +836,7 @@ canvas.chart.mid{height:170px}
 <div class="kpis">
 <div class="kpi"><div class="k-head"><small>Miner status</small><svg class="ic k-ic"><use href="#i-activity"/></svg></div><b><span class="dot pulse" id="kDot"></span><span id="kStatus">Checking…</span></b><span id="kSince">Checking heartbeat…</span><span class="src">Source: miner agent heartbeat + validator score, refreshed every 10s</span></div>
 <div class="kpi"><div class="k-head"><small>Health score</small><svg class="ic k-ic"><use href="#i-heart"/></svg></div><b id="kScore" style="font-size:15px">First measurement in progress</b><div class="prog"><i id="kScoreProg"></i></div><span class="up" id="kScoreD">Checking validator score…</span><span class="src" id="kScoreSrc">Validator UID 2 score from real challenge answers + heartbeat freshness</span></div>
-<div class="kpi"><div class="k-head"><small>Uptime · measured</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp" style="font-size:15px">First measurement in progress</b><div class="prog"><i id="kUpProg"></i></div><span id="kUpD">Measured from agent heartbeats</span><span class="src">Source: Miner UID 1 heartbeat history since first seen</span></div>
+<div class="kpi"><div class="k-head"><small>Uptime · measured</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kUp" style="font-size:15px">First measurement in progress</b><div class="prog"><i id="kUpProg"></i></div><span id="kUpD">Measured from agent heartbeats</span><span class="src">Measured since 31 Dec — agent-host restarts count as downtime. Shown honestly, never rounded up.</span></div>
 <div class="kpi"><div class="k-head"><small>Validator score</small><svg class="ic k-ic"><use href="#i-check"/></svg></div><b id="kVal" style="font-size:15px">First measurement in progress</b><span id="kValD">Validator UID 2</span><span class="src">Real challenge scoring · stale shown as last known</span></div>
 <div class="kpi"><div class="k-head"><small>Last heartbeat</small><svg class="ic k-ic"><use href="#i-clock"/></svg></div><b id="kHb" style="font-size:15px">First measurement in progress</b><span id="kHbD">Checking…</span><span class="src">Miner UID 1 agent heartbeat · stale after 90s</span></div>
 <div class="kpi"><div class="k-head"><small>Miner risk</small><svg class="ic k-ic"><use href="#i-wallet"/></svg></div><b id="kRisk">Unknown</b><span id="kRiskD">Checking heartbeat</span><span class="src">Derived from live heartbeat age and validator score · test TAO has no cash value</span></div>
@@ -855,7 +855,7 @@ canvas.chart.mid{height:170px}
 <div class="mh-grid">
 <div><small>Health score</small><b id="mHealth">—</b><span id="mHealthD">Validator UID 2</span></div>
 <div><small>Validator score</small><b id="mVal">—</b><span id="mValD">challenge rounds</span></div>
-<div><small>Uptime</small><b id="mUp">—</b><span>heartbeat-measured</span></div>
+<div><small>Uptime</small><b id="mUp">—</b><span>Measured since 31 Dec — agent-host restarts count as downtime. Shown honestly, never rounded up.</span></div>
 <div><small>Last heartbeat</small><b id="mHb">—</b><span id="mHbD">checking</span></div>
 <div><small>Risk</small><b id="mRisk">Unknown</b><span>live state</span></div>
 </div></div>
@@ -905,7 +905,7 @@ canvas.chart.mid{height:170px}
 <span style="color:var(--faint);font-size:11.5px" id="sampleNote">Recorded validator rounds only — no synthetic points</span></div>
 <div class="an-stats" id="anStats"></div>
 <div class="box"><div class="chart-head"><h3 style="margin:0">Score &amp; uptime</h3><div class="legend" id="lgMain"></div></div>
-<div class="chart-meta"><span>Validator UID 2 challenge score (left, /100) · heartbeat-measured uptime (right, %)</span></div>
+<div class="chart-meta"><span>Validator UID 2 challenge score (left, /100) · heartbeat-measured uptime (right, %). Measured since 31 Dec — agent-host restarts count as downtime. Shown honestly, never rounded up.</span></div>
 <div class="chart-wrap analytics" style="margin:0"><canvas class="chart tall" id="cMain" aria-label="Validator score and uptime over time"></canvas><div class="chart-tip" id="cMainTip"></div></div></div>
 <div class="grid2">
 <div class="box"><div class="chart-head"><h3 style="margin:0">Task latency</h3><div class="legend" id="lgLat"></div></div>

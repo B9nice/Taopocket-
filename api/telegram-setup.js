@@ -30,11 +30,11 @@ const LOGO_URL =
   "https://taopocket.vercel.app/assets/taopocket-logo.jpg";
 const BOT_NAME = "TaoPocket";
 const BOT_DESCRIPTION =
-  "TaoPocket lets a Bittensor miner owner control a miner from chat. WhatsApp is the main product; this Telegram bot is the public judge fallback. Send STATUS, RESTART, STOP or HELP. Send /alerts for a Telegram ping when the miner stops/restarts from the dashboard. Live testnet miner UID 1 on NetUID 824 — no wallet keys, real TAO, or mainnet. https://taopocket.vercel.app";
+  "TaoPocket: miner alerts and control from Telegram, live now. WhatsApp was the original idea, coming after Meta review. Tap Start and alerts turn on automatically. Send STATUS, RESTART, STOP or HELP. Live testnet miner UID 1 on NetUID 824 — no wallet keys, real TAO, or mainnet. https://taopocket.vercel.app";
 const BOT_SHORT_DESCRIPTION =
-  "WhatsApp-first Bittensor miner control. Telegram judge fallback for live testnet Miner UID 1: STATUS / RESTART.";
+  "Miner alerts + control from Telegram (live). WhatsApp coming. Testnet Miner UID 1: STATUS / STOP / RESTART.";
 const BOT_COMMANDS = [
-  { command: "start", description: "Start TaoPocket judge fallback" },
+  { command: "start", description: "Start TaoPocket + turn alerts on" },
   { command: "status", description: "Check testnet miner UID 1 status" },
   { command: "restart", description: "Restart testnet miner UID 1" },
   { command: "stop", description: "Stop testnet miner UID 1" },

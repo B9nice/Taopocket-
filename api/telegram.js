@@ -1,9 +1,9 @@
-// TaoPocket Telegram — public judge fallback webhook (Vercel serverless).
+// TaoPocket Telegram — main live notification/control channel (Vercel serverless).
 //
-// WhatsApp remains TaoPocket's main control surface. This Telegram bot is
-// a public fallback so hackathon judges can test the same allowlisted
-// commands without registering a phone number while Meta reviews the
-// public WhatsApp number. Commands control the live testnet miner agent.
+// Telegram is live now: alerts plus STATUS / STOP / RESTART control of the
+// live testnet miner agent, no phone-number registration needed. WhatsApp
+// was the original idea and joins as a second channel after Meta portfolio
+// review (public WhatsApp is offline until then).
 //
 // Secrets live ONLY in Vercel environment variables, never in code/chat:
 //   TELEGRAM_BOT_TOKEN       (from BotFather)
@@ -65,7 +65,7 @@ export function telegramReplyFor(text, state) {
   if (!command) return null;
   if (command === "HELP") {
     return [
-      "👋 Welcome to TaoPocket. WhatsApp is the main product; this Telegram bot is live now.",
+      "👋 Welcome to TaoPocket. Telegram is live now; WhatsApp (the original idea) is coming after Meta review.",
       "🔔 Alerts are ON for this chat: I will ping you here when the miner is stopped or restarted from the dashboard. Send /alertsoff to stop pings.",
       "Control from here, no website needed: STATUS · RESTART · STOP · HELP",
       "Live testnet miner UID 1 on NetUID 824 — no keys, real TAO, or mainnet.",
@@ -143,7 +143,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       route: "telegram",
-      purpose: "public judge fallback; WhatsApp remains the main product",
+      purpose: "main live notification/control channel; WhatsApp original idea coming after Meta review",
       configured: cfg,
       readyToReceive: cfg.botToken,
       commands: ["/start", "STATUS", "RESTART", "STOP", "HELP", "/alerts", "/alertsoff"],

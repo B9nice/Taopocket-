@@ -10,7 +10,7 @@ Built for the **2026 Bittensor Global Hackathon — Track 2: Tools and Infrastru
 - **Design identity:** Navy `#13203A` · Sky `#CFE2F3` · Tangerine `#FF8A3D`
 - **License:** MIT
 
-> **Honest status (30 December 2026):** real Miner UID 1 and Validator UID 2 agents run for TaoPocket's registered Bittensor testnet subnet (NetUID 824): Miner UID 1 heartbeats and answers challenges, Validator UID 2 scores correctness/latency/freshness, and dashboard health/uptime are measured from those heartbeats. The subnet deployer is a real user-signed testnet path: paste a public coldkey for live cost/balance/rate-limit checks at `/api/deployer`, then sign `btcli tx register-subnet --network test` in your own wallet (TaoPocket holds no keys and cannot spend; a labelled rehearsal remains available). WhatsApp sandbox messages are real through the Twilio polling fallback, but the Twilio trial template limits reply wording. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). Telegram ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is the live public channel now (webhook registered server-side on 30 December 2026), so anyone can test the same commands without registering a phone number. WhatsApp was the original idea and is coming after Meta review. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
+> **Honest status (1 January 2027):** real Miner UID 1 and Validator UID 2 agents run for TaoPocket's registered Bittensor testnet subnet (NetUID 824): Miner UID 1 heartbeats and answers challenges, Validator UID 2 scores correctness/latency/freshness, and dashboard health/uptime are measured from those heartbeats. The subnet deployer is a real user-signed testnet path: paste a public coldkey for live cost/balance/rate-limit checks at `/api/deployer`, then sign `btcli tx register-subnet --network test` in your own wallet (TaoPocket holds no keys and cannot spend; a labelled rehearsal remains available). Public WhatsApp is OFFLINE while Meta review is pending; a Twilio sandbox route answers real WhatsApp messages as a footnote only (page must stay open, trial template limits reply wording) — it is not the judge path. A Meta WhatsApp Cloud API webhook is built and Meta verified the webhook; registering the public spare number is paused while Meta reviews the TaoPocket business portfolio (review requested 30 December 2026, typically 24–48 hours). Telegram ([t.me/Taopocketbot](https://t.me/Taopocketbot), `/api/telegram`) is the live public channel now (webhook registered server-side on 30 December 2026), so anyone can test the same commands without registering a phone number. WhatsApp was the original idea and is coming after Meta review. No wallet keys, seed phrases, real TAO, or mainnet actions are touched.
 
 ## The problem
 
@@ -35,11 +35,11 @@ Message TaoPocket on Telegram today (WhatsApp after Meta review) and use allowli
 
 Natural variants such as “send status please” are also understood.
 
-Three delivery routes are implemented:
+Telegram is the main live channel. WhatsApp — the original idea — is coming after Meta review (public WhatsApp OFFLINE until then), with a Twilio sandbox footnote meanwhile:
 
-- **Twilio sandbox polling fallback (working now):** keep the TaoPocket page open; it checks `/api/poll` about every 12 seconds, finds fresh commands sent to the sandbox number, and replies on real WhatsApp. Try it: keep the live page open, WhatsApp **+1 737 250 8034**, send `join twilio-trial` if asked, then send `STATUS`. Limit: replies work while the page is open, and the Twilio trial account forces replies through a pre-approved template, so the wording on the phone is template-limited.
-- **Telegram — live now ([t.me/Taopocketbot](https://t.me/Taopocketbot)):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP`, `/alerts`, `/alertsoff` and natural variants, replies with live testnet-miner status/restart/stop/help text plus tap buttons, checks the optional `X-Telegram-Bot-Api-Secret-Token` header, and deduplicates `update_id`s in a warm instance. Anyone can open the bot link and test — no phone-number registration. Telegram is the live channel today; WhatsApp, the original idea, joins after Meta review. Bot link: https://t.me/Taopocketbot.
+- **Telegram — live now ([t.me/Taopocketbot](https://t.me/Taopocketbot)):** `/api/telegram` accepts Telegram webhook updates for `/start`, `STATUS`, `RESTART`, `STOP`, `HELP`, `/alerts`, `/alertsoff` and natural variants, replies with live testnet-miner status/restart/stop/help text plus tap buttons, checks the `X-Telegram-Bot-Api-Secret-Token` header (commands fail closed without the webhook secret), guards against duplicate `update_id`s, and applies every command to the one authoritative KV state document shared with the dashboard. Anyone can open the bot link and test — no phone-number registration. Telegram is the live channel today; WhatsApp, the original idea, joins after Meta review. Bot link: https://t.me/Taopocketbot.
 - **Meta WhatsApp Cloud API webhook (original idea, built, pending Meta review):** `/api/meta-whatsapp` verifies Meta's webhook handshake, checks the `X-Hub-Signature-256` signature when an app secret is configured, deduplicates message IDs, and sends proper free-form replies inside Meta's 24-hour customer-service window. Meta verified the webhook on 30 December 2026. The remaining steps are registering a public spare number after Meta's portfolio review, adding the access token / phone-number ID / app secret to Vercel, publishing the app, and a phone `STATUS` test. This route needs no open webpage and no judge phone-number registration: anyone can message the public TaoPocket number first.
+- **Twilio sandbox (footnote only, not the judge path):** while public WhatsApp is OFFLINE pending Meta review, a sandbox route checks `/api/poll` about every 12 seconds while the TaoPocket page stays open and replies on real WhatsApp (**+1 737 250 8034**, `join twilio-trial` if asked, then `STATUS`). Limit: replies work only while the page is open, and the Twilio trial account forces replies through a pre-approved template, so the wording on the phone is template-limited.
 
 ### 2. Subnet deployer (live checks, user-signed) + real testnet subnet
 
@@ -48,11 +48,11 @@ Three delivery routes are implemented:
 
 **Live proof endpoint:** `GET /api/testnet-proof` reads Bittensor testnet RPC (`test.finney.opentensor.ai`) directly and returns NetUID 824 subnet state (Started), current block, registered block, owner coldkey/hotkey, owner test-TAO balance and on-chain identity. The website proof card refreshes it every 12 seconds; if RPC is unreachable it shows an honest unverified state instead of fabricated values.
 
-Pick a template (Text / Image / Prediction / Data), name the subnet, and seven guided safety checks run before a simulated NetUID is issued in the UI. That UI flow is still a simulation of the launch process; TaoPocket NetUID 824 above was registered/started/identified on testnet with btcli. 
+The deployer flow is real and no-custody: enter a public coldkey and subnet name, TaoPocket runs live checks (registration cost, your test-TAO balance, rate limit, name) against testnet RPC, then shows the exact `btcli --network test` register/start commands for you to sign in your own wallet — TaoPocket holds no keys, cannot spend, and refuses server-side registration. Afterwards, verify your new NetUID's owner on chain via `/api/deployer?verifyNetuid=` (try NetUID 824). A collapsed, clearly labelled rehearsal (simulation, registers nothing) remains available for practice only.
 
 ### 3. Miner management dashboard
 
-Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, Chat controls (Telegram live, WhatsApp coming) with command log, Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Operating modes are consistent across the product: **LIVE** means real chain data or a working channel, **DEMO** means the optional deployer rehearsal only, and **OFFLINE** means not connected yet. Health is the Validator UID 2 score, uptime is measured from agent heartbeats; Analytics charts use only recorded data: Validator UID 2 score/uptime/latency/correctness/heartbeat-age history (15m/1h/6h/all ranges, crosshair tooltips, toggleable series) plus the live NetUID 824 metagraph read from SubtensorModule storage via testnet RPC (tempo/step progress, per-neuron emission/incentive/consensus/dividends/validator-trust/weights/last-update). Emission is the on-chain testnet allocation vector — test TAO, no cash value, not a payout promise; zero incentive/dividends are shown as-is until the chain distributes at a tempo step.  when the miner is stopped/stale they are shown as last known values, never as live readings.
+Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, Chat controls (Telegram live, WhatsApp coming), Notifications, and Settings. Mobile bottom navigation; desktop sidebar. Operating modes are consistent across the product: **LIVE** means real chain data or a working channel, **DEMO** means the optional deployer rehearsal only, and **OFFLINE** means not connected yet. Health is the Validator UID 2 score, uptime is measured from agent heartbeats; Analytics charts use only recorded data: Validator UID 2 score/uptime/latency/correctness/heartbeat-age history (15m/1h/6h/all ranges, crosshair tooltips, toggleable series) plus the live NetUID 824 metagraph read from SubtensorModule storage via testnet RPC (tempo/step progress, per-neuron emission/incentive/consensus/dividends/validator-trust/weights/last-update). Emission is the on-chain testnet allocation vector — test TAO, no cash value, not a payout promise; zero incentive/dividends are shown as-is until the chain distributes at a tempo step.  when the miner is stopped/stale they are shown as last known values, never as live readings.
 
 ## How it works
 
@@ -60,8 +60,8 @@ Overview, Miners (fleet + health), Subnets, Deployments, Rewards, Analytics, Cha
 Owner's chat app (Telegram now, WhatsApp coming)
       │  STATUS / RESTART / STOP / HELP
       ▼
-Meta Cloud API webhook  ──►  /api/meta-whatsapp ─┐
-Telegram (live now)    ──►  /api/telegram      ─┤
+Telegram (live now)    ──►  /api/telegram      ─┐
+Meta Cloud API webhook  ──►  /api/meta-whatsapp ─┤
 Twilio sandbox          ──►  /api/poll (12s)    ─┤
 Dashboard buttons       ──►  POST /api/state    ─┘        │
       ▲                                                    ▼
@@ -69,17 +69,17 @@ Dashboard buttons       ──►  POST /api/state    ─┘        │
                                         dashboard polls /api/state every 5s
 ```
 
-- `index.html` — the whole landing page + dashboard in one dependency-free file, with hand-drawn canvas charts. It also polls `/api/poll` for the Twilio fallback and shows the auto-check status.
-- `api/poll.js` — Twilio polling route. Lists recent sandbox messages, answers fresh commands (10-minute window), guards against duplicates using Twilio outbound history, and falls back to the trial content template when Twilio rejects free-form sends (error 21654).
+- `index.html` — the whole landing page + dashboard in one dependency-free file, with hand-drawn canvas charts. It also polls `/api/poll` for the Twilio sandbox footnote route and shows the auto-check status.
+- `api/poll.js` — Twilio polling route. Lists recent sandbox messages, answers fresh commands (10-minute window), guards against duplicates using Twilio outbound history, and uses the trial content template when Twilio rejects free-form sends (error 21654).
 - `api/meta-whatsapp.js` — Meta Cloud API webhook: verification handshake, signature check, command parsing, free-form reply via the Graph API.
-- `api/telegram.js` — Telegram Bot API webhook for the live public channel: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP` plus opt-in `/alerts`/`/alertsoff`, secret-header check, duplicate `update_id` guard, inline command buttons. Alert subscribers live in the same authoritative state document as miner control/heartbeat (private Vercel Blob CAS, KV REST also supported), so subscriptions survive cold starts and serverless instance changes; dashboard/WhatsApp STOP or RESTART pings subscribers, Telegram-origin commands do not duplicate-alert.
+- `api/telegram.js` — Telegram Bot API webhook for the live public channel: `/start`/`STATUS`/`RESTART`/`STOP`/`HELP` plus opt-in `/alerts`/`/alertsoff`, secret-header check, duplicate `update_id` guard, inline command buttons. Alert subscribers live in the same authoritative KV (Upstash Redis) state document as miner control/heartbeat, so subscriptions survive cold starts and serverless instance changes; dashboard/WhatsApp STOP or RESTART pings subscribers, Telegram-origin commands do not duplicate-alert.
 - `api/telegram-setup.js` — idempotent server-side setup: `POST` calls Telegram `setWebhook` (hard-coded TaoPocket URL only) and sets bot name/description/short description/commands/profile photo (`assets/taopocket-logo.jpg`, Navy/Sky/Tangerine) using env secrets, returning sanitized webhook/profile info; `GET` is read-only webhook/profile info.
 - `api/whatsapp.js` — small TwiML webhook endpoint kept for a future Twilio webhook configuration.
-- `api/state.js` + `api/_miner.js` + `api/_store.js` + `api/_agent.js` + `api/_auth.js` — **authoritative testnet-miner state** (Phase 1 core fix). One CAS document holds desired control state, agent heartbeat/validator data and Telegram alert subscribers. Dashboard, Telegram, Meta WhatsApp and Twilio apply commands directly to that document after provider/session authentication — no HTTP hop to a central instance and no local fallback that can contradict it.
+- `api/state.js` + `api/_miner.js` + `api/_store.js` + `api/_agent.js` + `api/_auth.js` — **authoritative testnet-miner state** (Phase 1 core fix). One CAS document holds desired control state, agent heartbeat/validator data and Telegram alert subscribers. Dashboard, Telegram, Meta WhatsApp and Twilio apply commands directly to that document after provider/session authentication — no HTTP hop to a central instance and no local copy that can contradict it.
 
 **Lifecycle (never inferred from one flag):** `enabled` = operator desired state; `heartbeatFresh` = agent heartbeat within 90s; `running` = enabled + fresh heartbeat + agent acknowledgement of the current command; `lifecycle` = `RUNNING` / `STARTING` / `STOPPING` / `STOPPED` / `OFFLINE` / `UNKNOWN`. RESTART is never reported as recovered while the agent process is offline. Health score is live only with fresh heartbeat + fresh validator score (otherwise last-known or unavailable); heartbeat uptime is reported only after 10 measured intervals in the current agent epoch (otherwise `collecting`/unavailable). No fabricated score/uptime defaults remain.
 
-**Storage:** KV/Upstash Redis REST (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, Lua CAS) is the recommended production store and takes priority when configured. Private Vercel Blob (`BLOB_READ_WRITE_TOKEN`, ETag `ifMatch` CAS + origin reads) is supported as a fallback, but **Hobby Blob is not suitable for heartbeat state**: its 2,000 advanced operations/month allowance is exhausted by heartbeat/validator writes within days, after which Vercel suspends Blob access account-wide (observed 31 Dec 2026: writes failing with "This store has been suspended", reads 403, warm-instance memory masking the failure). Install Upstash Redis from the Vercel Marketplace (free tier) or set the KV env vars before relying on miner control. Control writes are verified read-after-write. Preview/development deployments use a separate state namespace so they cannot write production miner state. With no durable store in a Vercel deployment, mutations fail closed. Legacy state/alert documents are seeded read-only and never deleted; the production document keeps legacy top-level agent fields for rollback.
+**Storage:** KV/Upstash Redis REST (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, Lua CAS) is the authoritative production store. Private Vercel Blob (`BLOB_READ_WRITE_TOKEN`, ETag `ifMatch` CAS + origin reads) is legacy only, and **Hobby Blob is not suitable for heartbeat state**: its 2,000 advanced operations/month allowance is exhausted by heartbeat/validator writes within days, after which Vercel suspends Blob access account-wide (observed 31 Dec 2026: writes failing with "This store has been suspended", reads 403, warm-instance memory masking the failure). Install Upstash Redis from the Vercel Marketplace (free tier) or set the KV env vars before relying on miner control. Control writes are verified read-after-write. Preview/development deployments use a separate state namespace so they cannot write production miner state. With no durable store in a Vercel deployment, mutations fail closed. Legacy state/alert documents are seeded read-only and never deleted; the production document keeps legacy top-level agent fields for rollback.
 
 **Control auth:** dashboard STOP/RESTART requires the signed HttpOnly demo-session cookie issued by `GET /api/state`, same-origin, a custom header, and per-actor/global rate limits (6 and 30 transitions per 10 minutes). This blocks direct unauthenticated API calls and cross-site abuse while keeping the judge demo account-free; it is not identity authentication. Telegram requires `TELEGRAM_WEBHOOK_SECRET`, Meta requires `META_APP_SECRET`, and Twilio TwiML requires a valid `X-Twilio-Signature`; missing provider secrets fail closed for commands.
 
@@ -95,13 +95,13 @@ No build step and no dependencies. Open `index.html` in a browser, or serve the 
 npx serve .
 ```
 
-The dashboard and deployer live checks work immediately. Public WhatsApp replies need the serverless routes deployed (for example on Vercel) with the environment variables below.
+The dashboard and deployer live checks work immediately. Telegram replies (live now) and public WhatsApp replies (after Meta review) need the serverless routes deployed (for example on Vercel) with the environment variables below.
 
 ## Environment variables
 
 Copy `.env.example` and fill values in your hosting provider's environment settings — never commit real values.
 
-Twilio fallback:
+Twilio sandbox (footnote route):
 
 - `TWILIO_ACCOUNT_SID`
 - `TWILIO_AUTH_TOKEN`
@@ -147,7 +147,7 @@ Miner control / state:
 
 - `AGENT_SECRET` — required; HMAC secret for signed miner/validator agent posts
 - `TAOPOCKET_CONTROL_SECRET` — optional dedicated dashboard demo-session signing secret (otherwise derived from `AGENT_SECRET`)
-- `BLOB_READ_WRITE_TOKEN` or `KV_REST_API_URL` + `KV_REST_API_TOKEN` — durable authoritative state store
+- `KV_REST_API_URL` + `KV_REST_API_TOKEN` — authoritative state store (Upstash Redis); `BLOB_READ_WRITE_TOKEN` is legacy only
 - `TAOPOCKET_STATE_NAMESPACE` — optional; preview/development already default to isolated namespaces
 
 ## Safety
@@ -155,15 +155,15 @@ Miner control / state:
 - Allowlisted commands only (`STATUS`, `RESTART`, `STOP`, `HELP`) — no shell, no arbitrary execution.
 - TaoPocket never asks for wallet keys or seed phrases.
 - Testnet only for NetUID 824 (1 test TAO registration cost). No real TAO, no mainnet. Mainnet is shown locked; the 1,000 TAO subnet lock is never touched.
-- Simulation data is labelled as simulation everywhere; no fabricated live statistics and no profit promises. No tool can guarantee mining profit.
+- The optional deployer rehearsal is labelled as simulation everywhere it appears; no fabricated live statistics and no profit promises. No tool can guarantee mining profit.
 - Secrets live only in hosting environment variables, never in code or chat.
 - Production requires owner authentication and a database-backed command audit log before any real miner is controlled.
 
 ## Roadmap
 
-1. Phone-test Telegram `/start` + `STATUS` on t.me/Taopocketbot (webhook registered 30 December 2026); complete Meta number registration after portfolio review; publish the app; phone-test WhatsApp `STATUS` end to end.
+1. Telegram `/start` + `STATUS`/`STOP`/`RESTART` are live on t.me/Taopocketbot (Start auto-enables alerts). Complete Meta number registration after portfolio review; publish the app; phone-test WhatsApp `STATUS` end to end.
 2. Open-source miner-server agent: heartbeat, stop detection, safe restart allowlist, signed commands.
-3. Command audit log and stronger transactional state on top of the current durable Blob-backed miner state.
+3. Command audit log and stronger transactional state on top of the current authoritative KV-backed miner state.
 4. Guided hyperparameter tuning after user-signed registration; TaoPocket NetUID 824 is already registered, started, and identity-set on testnet.
 5. Owner authentication, per-owner miner linking, and alert rules (score drop, earnings drop).
 6. Mainnet only behind explicit cost display and owner confirmation.
