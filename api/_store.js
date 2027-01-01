@@ -104,6 +104,9 @@ export function freshCore() {
     history: [],
     // Telegram /alerts subscribers.
     alertSubscribers: [],
+    // Persisted cross-channel site notifications (control changes from
+    // any source), newest last, deduped by commandSeq id.
+    notifications: [],
     // Dashboard control rate-limit buckets (hashed actor keys only).
     controlRate: { global: [], actors: {} },
   };
@@ -119,6 +122,9 @@ function normalizeCore(raw) {
   doc.history = Array.isArray(doc.history) ? doc.history.slice(-500) : [];
   doc.alertSubscribers = Array.isArray(doc.alertSubscribers)
     ? [...new Set(doc.alertSubscribers.map(String).filter((id) => /^-?\d+$/.test(id)))].slice(0, 1000)
+    : [];
+  doc.notifications = Array.isArray(doc.notifications)
+    ? doc.notifications.filter((n) => n && typeof n.id === "string" && typeof n.title === "string").slice(-50)
     : [];
   if (!doc.controlRate || typeof doc.controlRate !== "object") doc.controlRate = { global: [], actors: {} };
   if (!Array.isArray(doc.controlRate.global)) doc.controlRate.global = [];

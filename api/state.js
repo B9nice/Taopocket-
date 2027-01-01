@@ -15,7 +15,7 @@
 // Telegram/WhatsApp channels apply commands directly to the same
 // authoritative store after provider webhook authentication.
 import {
-  COMMANDS, applyCommand, notifyTelegramSubscribers, readAuthoritative,
+  COMMANDS, applyCommand, readAuthoritative,
   stateBackend, stateFromDoc, storeConsistency,
 } from "./_miner.js";
 import { authorizeDashboardControl, issueControlSession, controlAuthConfigured } from "./_auth.js";
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
       actorKey = auth.actorKey;
     }
     const out = await applyCommand(command, source, { actorKey, rateLimit: Boolean(actorKey) });
-    const alerts = await notifyTelegramSubscribers(command, source, out.state, out.metrics);
+    const alerts = out.alerts || null; // applyCommand alerts subscribers for every source
     return res.status(200).json({
       ok: true,
       route: "state",

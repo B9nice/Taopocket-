@@ -195,14 +195,14 @@ export default async function handler(req, res) {
         : "👋 Welcome to TaoPocket. Alerts could not be saved just now — send /alerts to turn them on. Commands: STATUS · RESTART · STOP · HELP";
     } else {
       reply = alertAction === "subscribe"
-        ? "🔔 TaoPocket alerts ON. I will ping you here when the testnet miner is stopped or restarted from the dashboard. Send /alertsoff to stop."
-        : "🔕 TaoPocket alerts OFF. You will not get dashboard stop/restart pings. Send /alerts to turn them back on.";
+        ? "🔔 TaoPocket alerts ON. I will ping you here when the testnet miner is stopped or restarted from the site, Telegram or WhatsApp. Send /alertsoff to stop."
+        : "🔕 TaoPocket alerts OFF. You will not get stop/restart pings. Send /alerts to turn them back on.";
       if (!sub.ok) reply = "TaoPocket: could not save your alert setting. Please try /alerts again.";
     }
     if (sub.ok) console.log("telegram alert subscription", alertAction, "subscribers", sub.subscribers);
   } else if (command) {
     try {
-      const shared = await sharedCommand(command, "telegram");
+      const shared = await sharedCommand(command, "telegram", { actorChatId: chatId });
       sharedState = shared.state;
       reply = command === "HELP" ? telegramReplyFor(text, sharedState) : shared.reply;
     } catch (e) {

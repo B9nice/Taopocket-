@@ -229,3 +229,36 @@ test("GET /api/agent and /api/state tick before responding (no stale OFFLINE)", 
   assert.equal(r2.body.agent.lifecycle, r2.body.state.lifecycle);
   assert.equal(r2.body.revision, r2.body.state.revision, "post-tick revision, not cached pre-tick doc");
 });
+
+test("cross-channel notifications: persisted, source-labelled, deduped", async () => {
+  const { notificationFor, sourceLabel } = await import("../api/_miner.js");
+  assert.equal(sourceLabel("telegram"), "Telegram");
+  assert.equal(sourceLabel("dashboard"), "the site dashboard");
+  assert.equal(sourceLabel("meta-whatsapp"), "WhatsApp");
+  assert.equal(notificationFor("STOP", "telegram", 7, iso(0)).title, "Miner stopped via Telegram");
+  assert.equal(notificationFor("RESTART", "dashboard", 8, iso(0)).id, "cmd-8");
+
+  await mutateCore((d) => {
+    d.enabled = true; d.commandSeq = 20; d.notifications = [];
+    d.heartbeatAt = iso(2_000); d.epochStartedAt = iso(600_000); d.epochBeats = 20; d.epochMissedBeats = 0;
+    d.validator = { score: 100, at: iso(2_000) }; d.controlRate = { global: [], actors: {} };
+    d.alertSubscribers = [];
+  });
+  // Telegram-origin STOP now persists a site notification.
+  const stop = await applyCommand("STOP", "telegram", { actorChatId: 123 });
+  assert.equal(stop.changed, true);
+  assert.equal(stop.state.notifications.length, 1);
+  assert.equal(stop.state.notifications[0].title, "Miner stopped via Telegram");
+  assert.equal(stop.state.notifications[0].id, `cmd-${stop.state.commandSeq}`);
+  // Idempotent repeat: no duplicate notification, no alert attempt.
+  const again = await applyCommand("STOP", "telegram", { actorChatId: 123 });
+  assert.equal(again.alreadyDesired, true);
+  assert.equal(again.state.notifications.length, 1);
+  assert.equal(again.alerts.skipped, "no_change");
+  // Dashboard RESTART adds its own source-labelled entry.
+  const restart = await applyCommand("RESTART", "dashboard", { actorKey: "actor-b", rateLimit: true });
+  assert.equal(restart.state.notifications.length, 2);
+  assert.equal(restart.state.notifications[1].title, "Miner restarted via the site dashboard");
+  const ids = restart.state.notifications.map((n) => n.id);
+  assert.equal(new Set(ids).size, ids.length, "notification ids unique per commandSeq");
+});

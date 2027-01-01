@@ -39,6 +39,8 @@ export function stateFromDoc(doc, metrics = agentMetrics(doc)) {
     controlPending: metrics.controlPending,
     controlAcknowledged: metrics.controlAcknowledged,
     commandSeq: metrics.commandSeq,
+    lastCommandAt: doc.lastCommandAt || null,
+    notifications: Array.isArray(doc.notifications) ? doc.notifications.slice(-20) : [],
     lastKnownScore: metrics.lastKnownHealthScore,
     uptimePct: metrics.uptimePct,
     uptimeStatus: metrics.uptimeStatus,
@@ -84,6 +86,29 @@ function checkRate(doc, actorKey, nowMs) {
   if (actorKey) rate.actors[actorKey] = [...actor, nowMs];
 }
 
+export function sourceLabel(source) {
+  const src = String(source || "api").toLowerCase();
+  if (src.includes("telegram")) return "Telegram";
+  if (src.includes("whatsapp")) return "WhatsApp";
+  if (src === "dashboard") return "the site dashboard";
+  return String(source || "another surface");
+}
+
+/** One persisted site notification per real control change. */
+export function notificationFor(command, source, commandSeq, at) {
+  const via = sourceLabel(source);
+  return {
+    id: `cmd-${commandSeq}`,
+    command,
+    source: String(source || "api").slice(0, 40),
+    title: command === "STOP" ? `Miner stopped via ${via}` : `Miner restarted via ${via}`,
+    detail: command === "STOP"
+      ? "Testnet miner UID 1 (NetUID 824) was stopped. Send RESTART in Telegram or tap Restart on the site to enable it."
+      : "Testnet miner UID 1 (NetUID 824) was restarted. Recovery is only confirmed by a fresh heartbeat.",
+    at,
+  };
+}
+
 /**
  * Apply one allowlisted command.
  * opts.actorKey: hashed dashboard actor for rate limiting (channel
@@ -121,6 +146,9 @@ export async function applyCommand(command, source, opts = {}) {
       draft.lastCommand = command;
       draft.lastSource = String(source || "api").slice(0, 40);
       draft.lastCommandAt = new Date().toISOString();
+      const note = notificationFor(command, source, draft.commandSeq, draft.lastCommandAt);
+      draft.notifications = [...(Array.isArray(draft.notifications) ? draft.notifications : [])
+        .filter((n) => n.id !== note.id), note].slice(-50);
       return true;
     },
     { verify: true }
@@ -138,8 +166,15 @@ export async function applyCommand(command, source, opts = {}) {
     );
   }
   const state = stateFromDoc(finalDoc, metrics);
+  // Cross-channel: every real control change alerts Telegram
+  // subscribers (except the chat that sent it — it already gets the
+  // direct reply) and is persisted above as a site notification.
+  const alerts = changed
+    ? await notifyTelegramSubscribers(command, source, state, metrics, { excludeChatId: opts.actorChatId })
+    : { attempted: 0, sent: 0, failed: 0, skipped: "no_change", subscribers: 0 };
   return {
     state,
+    alerts,
     metrics,
     reply: replyForState(command, state, metrics, { alreadyDesired }),
     changed,
@@ -233,23 +268,23 @@ export async function alertSubscriberCount() {
   return doc.alertSubscribers.length;
 }
 
-export async function notifyTelegramSubscribers(command, source, state, metrics) {
+export async function notifyTelegramSubscribers(command, source, state, metrics, opts = {}) {
   const result = { attempted: 0, sent: 0, failed: 0, skipped: null, subscribers: 0 };
   if (command !== "STOP" && command !== "RESTART") { result.skipped = "not_alert_command"; return result; }
-  if (String(source || "").toLowerCase().includes("telegram")) { result.skipped = "telegram_origin"; return result; }
   const token = String(process.env.TELEGRAM_BOT_TOKEN || "").trim();
   if (!token) { result.skipped = "bot_token_not_configured"; return result; }
   const { doc } = await readCore();
-  const subscribers = doc.alertSubscribers || [];
+  const subscribers = (doc.alertSubscribers || [])
+    .filter((id) => String(id) !== String(opts.excludeChatId ?? ""));
   result.subscribers = subscribers.length;
   if (!subscribers.length) { result.skipped = "no_subscribers"; return result; }
-  const from = source === "dashboard" ? "the dashboard" : String(source || "another surface");
+  const from = sourceLabel(source);
   const m = metrics || agentMetrics(doc);
   const text = command === "STOP"
-    ? `⚠️ TaoPocket alert: STOP saved from ${from}. Miner lifecycle ${m.lifecycle}; ${heartbeatText(m).toLowerCase()}. Send RESTART here to enable it. Send /alertsoff to stop alerts.`
+    ? `⚠️ TaoPocket alert: miner stopped via ${from}. Miner lifecycle ${m.lifecycle}; ${heartbeatText(m).toLowerCase()}. Send RESTART here to enable it. Send /alertsoff to stop alerts.`
     : m.running
-      ? `✅ TaoPocket alert: miner RUNNING after RESTART from ${from}. ${scoreText(m)}. Send /alertsoff to stop alerts.`
-      : `⏳ TaoPocket alert: RESTART saved from ${from}, but miner is ${m.lifecycle} and has not recovered yet. ${heartbeatText(m)}. Send /alertsoff to stop alerts.`;
+      ? `✅ TaoPocket alert: miner RUNNING after RESTART via ${from}. ${scoreText(m)}. Send /alertsoff to stop alerts.`
+      : `⏳ TaoPocket alert: RESTART saved via ${from}, but miner is ${m.lifecycle} and has not recovered yet. ${heartbeatText(m)}. Send /alertsoff to stop alerts.`;
   for (const chatId of subscribers) {
     result.attempted += 1;
     try {

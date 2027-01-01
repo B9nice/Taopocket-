@@ -47,6 +47,28 @@ function addActivity(icon,title,detail){
  $('activityList').innerHTML=state.activity.slice(0,6).map(a=>
   '<div class="activity-item"><div class="a-ic"><svg class="ic sm"><use href="#'+a.icon+'"/></svg></div><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div><time>'+a.t+'</time></div>').join('');}
 function notify(t,d){try{const p=JSON.parse(localStorage.getItem('taopocket-prefs-v1')||'{}');if(p.chatAlerts===false)return;}catch(e){}if(state.notes[0]&&state.notes[0].t===t)return;state.notes.unshift({t,d,read:false,at:new Date().toISOString()});renderNotes();if(typeof persistNotes==='function')persistNotes();}
+/* Cross-channel notifications: server persists one entry per real
+   control change (any source). First known poll seeds the panel
+   silently; later polls toast only genuinely new ids. */
+function mergeServerNotes(list,announce){
+ if(!Array.isArray(list)||!list.length)return false;
+ const known=new Set(state.notes.map(n=>n.id).filter(Boolean));
+ const fresh=list.filter(n=>n&&n.id&&!known.has(n.id));
+ if(!fresh.length)return false;
+ const firstSeed=!state._serverNotesSeeded;
+ state._serverNotesSeeded=true;
+ fresh.slice().reverse().forEach(n=>{
+  state.notes.unshift({id:n.id,t:n.title,d:n.detail+' · '+new Date(n.at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),read:false,at:n.at});});
+ state.notes=state.notes.slice(0,30);renderNotes();
+ if(typeof persistNotes==='function')persistNotes();
+ if(announce&&!firstSeed){
+  const n=fresh[fresh.length-1];
+  toast(n.title,n.detail,n.command==='STOP');
+  addActivity(n.command==='STOP'?'i-alert':'i-refresh',n.title,'Cross-channel notification · NetUID 824');
+  return true;
+ }
+ return false;
+}
 function renderNotes(){const un=state.notes.filter(n=>!n.read).length;
  [$('noteBdg')].forEach(b=>{if(b){b.textContent=un;b.style.display=un?'':'none';}});
  document.querySelectorAll('.more-sheet .bdg').forEach(b=>{b.textContent=un;b.style.display=un?'':'none';});
@@ -145,10 +167,11 @@ function applySharedState(d,announce,isCache){const tc=$('tgSubCount');if(tc&&ty
  state.lastSource=d.state.lastSource;
  state.updatedAt=d.state.updatedAt||null;
  if(a.heartbeatAt)state.lastSeenAt=a.heartbeatAt;
+ const noteToasted=mergeServerNotes(d.state.notifications,announce&&wasKnown);
  // Never announce on the first poll: opening/touching tabs did not
  // change the miner. Only real lifecycle transitions after a known
  // baseline produce toast/notification/activity.
- if(announce&&wasKnown&&wasLifecycle!==state.lifecycle){
+ if(announce&&wasKnown&&wasLifecycle!==state.lifecycle&&!noteToasted){
   const src=d.state.lastSource||'shared state';
   logCmd(state.lifecycle+' — via '+src);
   msg(state.running?'✅ Miner alpha-01 (UID 1) is RUNNING on NetUID 824.\nHealth '+scoreLabel()+'.'
